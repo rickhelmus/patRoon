@@ -15,7 +15,7 @@ getTPsLibraryParamDefs <- paramConfigDefsFact(list(
     ),
     skipInvalid = list(
         default = TRUE,
-        description = "Skip invalid parents",
+        description = "Skip parents without sufficient chemical information (e.g. SMILES)",
         type = "flag"
     ),
     prefCalcChemProps = list(

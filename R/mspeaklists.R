@@ -711,6 +711,14 @@ setMethod("filter", "MSPeakLists", function(obj, MSLevel = 1:2, absMinIntensity 
     return(obj)
 })
 
+#' @rdname filter
+#' @export
+setMethod("filterP", "MSPeakLists", function(obj, param = NULL, ...)
+{
+    do.call(filter, c(list(obj),
+                      prepAndVerifyParamForCall(param, "FilterMSPeakListsParam", ..., exOptsToDots = TRUE)))
+})
+
 #' @describeIn MSPeakLists Deconvolutes MS peak lists by retaining only those mass peaks whose extracted ion
 #'   chromatogram (EIC) correlates well with that of the precursor. This helps to remove mass peaks originating from
 #'   co-eluting compounds and is highly recommended for data-independent acquisition (DIA, SWATH, etc.) data.

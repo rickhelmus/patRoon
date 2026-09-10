@@ -54,6 +54,9 @@ setGeneric("initMSReadBackend", function(backend, genMobilities) standardGeneric
 
 setGeneric("getMSPLEICsInfo", function(MSPeakLists, fGroups, ...) standardGeneric("getMSPLEICsInfo"))
 
+#' @rdname MSConversion
+setGeneric("convertMSFilesP", function(obj, param, ...) standardGeneric("convertMSFilesP"))
+
 ### Features and feature groups
 
 #' @name featureGroups-class

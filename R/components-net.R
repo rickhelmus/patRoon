@@ -809,6 +809,24 @@ setMethod("generateComponentsNet", "featureGroupsSet", function(fGroups, ionizat
                           mzFragBelow = mzFragBelow, setArgs = msplArgs, classGenerator = componentsNetSet)
 })
 
+#' @rdname generateComponentsNet
+#' @export
+setMethod("generateComponentsPNet", "featureGroups", function(obj, param, ..., ionization = NULL, MSPeakLists = NULL)
+{
+    do.call(generateComponentsNet, c(list(obj, ionization = ionization, MSPeakLists = MSPeakLists),
+                                     prepAndVerifyParamForCall(param, "ComponentsNetParam", ...)))
+})
+
+#' @rdname generateComponentsNet
+#' @export
+setMethod("generateComponentsP", c("featureGroups", "ComponentsNetParam"), function(obj, param, ..., ionization = NULL,
+                                                                                    MSPeakLists = NULL)
+{
+    do.call(generateComponentsNet, c(list(obj, ionization = ionization, MSPeakLists = MSPeakLists),
+                                     prepAndVerifyParamForCall(param, "ComponentsNetParam", ...)))
+})
+
+
 #' @describeIn componentsNet Plots an interactive network graph for the feature components of an analysis.
 #'
 #' @param obj The \code{componentsNet} object to plot.

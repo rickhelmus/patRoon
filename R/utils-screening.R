@@ -483,12 +483,13 @@ doScreenSuspects <- function(fGroups, suspects, rtWindow, mzWindow, mzWindowRel,
 
 # method definition for screening methods of screenSuspects()
 doScreenSuspectsAmend <- function(fGroups, suspects, rtWindow, mzWindow, mzWindowRel, IMSMatchParams, adduct,
-                                  skipInvalid, prefCalcChemProps, neutralChemProps, onlyHits, amend = FALSE)
+                                  skipInvalid, prefCalcChemProps, neutralChemProps, onlyHits, includeParents,
+                                  amend = FALSE)
 {
-    aapply(checkmate::assertFlag, . ~ onlyHits + amend)
-    
+    aapply(checkmate::assertFlag, . ~ onlyHits + includeParents + amend)
+
     fGroupsScreened <- callNextMethod(fGroups, suspects, rtWindow, mzWindow, mzWindowRel, IMSMatchParams, adduct,
-                                      skipInvalid, prefCalcChemProps, neutralChemProps, onlyHits)
+                                      skipInvalid, prefCalcChemProps, neutralChemProps, onlyHits, includeParents)
     if (!amend)
         return(fGroupsScreened)
     

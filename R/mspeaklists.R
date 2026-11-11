@@ -722,10 +722,10 @@ setMethod("filter", "MSPeakLists", function(obj, MSLevel = 1:2, absMinIntensity 
 
 #' @rdname filter
 #' @export
-setMethod("filterP", "MSPeakLists", function(obj, param = NULL, ...)
+setMethod("filterP", "MSPeakLists", function(obj, param = NULL, ..., annotatedBy = NULL)
 {
-    do.call(filter, c(list(obj),
-                      prepAndVerifyParamForCall(param, "FilterMSPeakListsParam", ..., exOptsToDots = TRUE)))
+    do.call(filter, c(list(obj, annotatedBy = annotatedBy),
+                      prepAndVerifyParamForCall(param, "FilterMSPeakListsParam", ...)))
 })
 
 #' @describeIn MSPeakLists Deconvolutes MS peak lists by retaining only those mass peaks whose extracted ion

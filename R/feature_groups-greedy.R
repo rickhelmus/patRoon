@@ -120,7 +120,7 @@ doGroupFeaturesGreedy <- function(feat, rtWindow, mzWindow, mobWindow, scoreWeig
                                     match(replicate, reps), rtWindow, mzWindow, mobWindow, scoreWeights)]
 
     if (verbose)
-        printf("Done! Found %d groups.\n", if (nrow(fTable) > 0) max(fTable$groupID) else 0L)
+        printf("Done! Found %d groups.\n", if (nrow(fTable) > 0) max(fTable$groupID) + 1L else 0L)
     
     gInfo <- fTable[, .(ret = mean(ret), mz = mean(mz)), by = "groupID"]
     if (hasMob)

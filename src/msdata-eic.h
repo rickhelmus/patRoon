@@ -200,18 +200,18 @@ public:
     
     void clear(bool keepMZProfiles = false, bool keepEIMs = false)
     {
-        scanInds.clear();
-        mzs.clear();
-        mzMins.clear();
-        mzMaxs.clear();
-        intensities.clear();
-        intensitiesBP.clear();
-        intensitiesBPMob.clear();
-        mobMins.clear();
-        mobMaxs.clear();
-        mzsBP.clear();
-        mobilities.clear();
-        mobilitiesBP.clear();
+        clearAndReleaseVec(scanInds);
+        clearAndReleaseVec(mzs);
+        clearAndReleaseVec(mzMins);
+        clearAndReleaseVec(mzMaxs);
+        clearAndReleaseVec(intensities);
+        clearAndReleaseVec(intensitiesBP);
+        clearAndReleaseVec(intensitiesBPMob);
+        clearAndReleaseVec(mobMins);
+        clearAndReleaseVec(mobMaxs);
+        clearAndReleaseVec(mzsBP);
+        clearAndReleaseVec(mobilities);
+        clearAndReleaseVec(mobilitiesBP);
         curPoint.clear();
         maxIntensity = 0;
         enoughTimeAboveThr = false;
@@ -222,9 +222,9 @@ public:
         mobSummer.clear();
         updateSumMZIndex = updateSumMobIndex = 0;
         if (!keepMZProfiles)
-            mzProfiles.clear();
+            clearAndReleaseVec(mzProfiles);
         if (!keepEIMs)
-            EIMs.clear();
+            clearAndReleaseVec(EIMs);
     }
     
     size_t size(void) const { return scanInds.size(); }

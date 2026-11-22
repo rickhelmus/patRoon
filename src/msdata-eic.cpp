@@ -663,18 +663,18 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
         std::vector<SpectrumRawTypes::Mass> mzs;
         std::vector<SpectrumRawTypes::Intensity> intensities;
         std::vector<SpectrumRawTypes::Mobility> mobilities;
-        std::vector<size_t> MSMSFrameIndices;
+        std::vector<SpectrumRawTypes::Scan> MSMSFrameIndices;
         AllPeaks() = default;
         AllPeaks(size_t size, bool withMob, bool withIMSMSMS) : indices(size), mzs(size), intensities(size),
                                                                 mobilities((withMob) ? size : 0),
                                                                 MSMSFrameIndices((withIMSMSMS) ? size : 0) { }
         void clear(void)
         {
-            indices.clear();
-            mzs.clear();
-            intensities.clear();
-            mobilities.clear();
-            MSMSFrameIndices.clear();
+            clearAndReleaseVec(indices);
+            clearAndReleaseVec(mzs);
+            clearAndReleaseVec(intensities);
+            clearAndReleaseVec(mobilities);
+            clearAndReleaseVec(MSMSFrameIndices);
         }
     };
     
@@ -779,6 +779,7 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
     timer.start("Preparing EICs (AllPeaks)");
     const auto totalPeaks = std::accumulate(allSpectra[0].begin(), allSpectra[0].end(), 0,
                                             [](size_t sum, const SpectrumRaw &spec) { return sum + spec.size(); });
+    Rcpp::Rcout << "Total peaks: " << totalPeaks << std::endl;
     
     bool anySpecHasMob = false; // NOTE: assume all MS spectra have or have not IMS data (UNDONE?)
     for (size_t i=0; i<allSpectra[0].size(); ++i)
@@ -824,11 +825,13 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
         peaksi += allSpectra[0][i].size();
         allSpectra[0][i].clear();
     }
-    allSpectra.clear();
+    clearAndReleaseVec(allSpectra);
     timer.stop();
     
+    Rcpp::Rcout << "AllPeaks: " << allPeaks.indices.size() << "/" << allPeaks.mzs.size() << "/" << allPeaks.intensities.size() << "/" << allPeaks.mobilities.size() << "/" << allPeaks.MSMSFrameIndices.size() << std::endl;
+    
     timer.start("Sorting all peaks");
-    auto sortedInds = getSortedInds(allPeaks.mzs);
+    auto sortedInds = getSortedInds<std::vector<SpectrumRawTypes::Mass>, SpectrumRawTypes::Scan>(allPeaks.mzs);
     
     AllPeaks allPeaksSorted(allPeaks.indices.size(), anySpecHasMob, anySpecHasMob && doCheckMS2Prec);
     for (size_t i=0; i<sortedInds.size(); ++i)
@@ -846,7 +849,7 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
         }
     }
     allPeaks.clear();
-    sortedInds.clear();
+    clearAndReleaseVec(sortedInds);
     timer.stop();
     
     timer.start("Processing EICs");

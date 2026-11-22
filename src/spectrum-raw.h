@@ -114,7 +114,7 @@ public:
     
     auto size(void) const { return mzs.size(); }
     bool empty(void) const { return mzs.empty(); }
-    void clear(void) { mzs.clear(); intensities.clear(); mobilities.clear(); }
+    void clear(void) { clearAndReleaseVec(mzs); clearAndReleaseVec(intensities); clearAndReleaseVec(mobilities); }
     
     void sort(SpectrumRawTypes::MSSortType stype);
 };

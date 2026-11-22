@@ -33,9 +33,9 @@ template <typename C> C median(std::vector<C> v)
 
 // get sorted indices
 // inspired from https://stackoverflow.com/a/40183830
-template <typename C> std::vector<size_t> getSortedInds(const C &cont, bool ascending = true)
+template <typename C, typename R = size_t> std::vector<R> getSortedInds(const C &cont, bool ascending = true)
 {
-    std::vector<size_t> ret(cont.size());
+    std::vector<R> ret(cont.size());
     std::iota(ret.begin(), ret.end(), 0);
     if (ascending)
     {
@@ -261,6 +261,11 @@ template <typename NumType> std::vector<int> clusterNums(const std::vector<NumTy
     }
     
     return ret;
+}
+
+template <typename T> void clearAndReleaseVec(std::vector<T>& values)
+{
+    std::vector<T>().swap(values);
 }
 
 #endif

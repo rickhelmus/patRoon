@@ -116,7 +116,7 @@ doWfFeatSet <- function(object, func, slotNameIn, slotNameOut, paramClass, param
             else
             {
                 so[[slotNameOut]] <- doWfStepFunc(func, setNames(so[slotNameIn], names(slotNameIn)), param,
-                                                  inputs = c(inputs, resolved$inputs))
+                                                  inputs = inputs)
                 stepRows[[length(stepRows) + 1L]] <<- data.table(func = func, timestamp = Sys.time(),
                                                                  paramClass = paramClass,
                                                                  param = list(param),

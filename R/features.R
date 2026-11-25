@@ -71,6 +71,26 @@ features <- setClass("features",
                                hasIMS = "logical", fromIMS = "logical"),
                      contains = c("VIRTUAL", "workflowStep"))
 
+# Serialization declarations live with their class. Stable core feature columns
+# are type checked; algorithm-specific properties remain permitted.
+.featuresJSONSchema <- list(class = "features", version = 1L,
+    description = "Feature tables and analysis metadata.", include = NULL,
+    fields = list(features = "table-list", analysisInfo = "table", featureQualityNames = "string[]",
+                  hasIMS = "logical", fromIMS = "logical", algorithm = "string"),
+    optional = c("featureQualityNames", "hasIMS", "fromIMS"),
+    tables = list(
+        features = list(columns = list(mz = list(type = "double", optional = FALSE),
+                                       rt = list(type = "double", optional = FALSE),
+                                       intensity = list(type = "double", optional = FALSE)), additional = TRUE),
+        analysisInfo = list(columns = list(analysis = list(type = "character", optional = FALSE)), additional = TRUE)))
+.featuresJSONMapping <- list(
+    features = list(get = function(x) x@features, set = function(x, v) { x@features <- v; x }),
+    analysisInfo = list(get = function(x) x@analysisInfo, set = function(x, v) { x@analysisInfo <- v; x }),
+    featureQualityNames = list(get = function(x) x@featureQualityNames, set = function(x, v) { x@featureQualityNames <- v; x }),
+    hasIMS = list(get = function(x) x@hasIMS, set = function(x, v) { x@hasIMS <- v; x }),
+    fromIMS = list(get = function(x) x@fromIMS, set = function(x, v) { x@fromIMS <- v; x }),
+    algorithm = list(get = function(x) x@algorithm, set = function(x, v) { x@algorithm <- v; x }))
+
 setMethod("initialize", "features", function(.Object, ...)
 {
     .Object <- callNextMethod(.Object, ...)

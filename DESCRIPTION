@@ -343,6 +343,7 @@ Collate:
     'report-html-utils.R'
     'report-legacy.R'
     'report.R'
+    'serialization.R'
     'utils-TPs.R'
     'utils-checkmate.R'
     'utils-exported.R'

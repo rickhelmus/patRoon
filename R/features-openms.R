@@ -10,6 +10,13 @@ NULL
 #' @export
 featuresOpenMS <- setClass("featuresOpenMS", contains = "features")
 
+# This concrete codec currently adds no fields; workflowStep's algorithm field
+# is inherited through the base features mapping.
+.featuresOpenMSSchema <- list(class = "featuresOpenMS", version = 1L,
+    description = "Features identified by OpenMS.", include = "features",
+    fields = list(), optional = character(), tables = list())
+.featuresOpenMSMapping <- list()
+
 setMethod("initialize", "featuresOpenMS",
           function(.Object, ...) callNextMethod(.Object, algorithm = "openms", ...))
 

@@ -1,5 +1,6 @@
 *
 !DESCRIPTION
 !docker/install_deps.R
+!docker/install_deps.sh
 !docker/rstudio/ccache.conf
 !docker/rstudio/Makevars

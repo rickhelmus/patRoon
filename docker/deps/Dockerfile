@@ -8,10 +8,9 @@ ENV SETUPDIR=/usr/local/setup
 
 RUN --mount=type=cache,id=cache_apt,target=/var/cache/apt --mount=type=cache,id=lib_apt,target=/var/lib/apt apt-get update -y && \
     apt-get install -y --no-install-recommends libssl-dev libssh2-1-dev wget libnode-dev openbabel \
-        libxml2-dev openjdk-17-jdk libmagick++-dev pandoc git texinfo libfribidi-dev ghostscript \
+        libxml2-dev libxslt1-dev openjdk-17-jdk libmagick++-dev pandoc git texinfo libfribidi-dev ghostscript \
         zlib1g-dev libxml2-dev libnetcdf-dev libglpk-dev tzdata libnetcdf-dev netcdf-bin ccache bzip2 xz-utils \
-        python3-venv python3-pip python3-dev libqt6network6t64 libsvm3 libxerces-c3.2t64 libboost-regex1.74.0 \
-        libsnappy1v5 && \
+        python3-venv python3-pip python3-dev libqt6network6 libsvm3 libxerces-c3.2t64 libsnappy1v5 && \
     mkdir -p $SETUPDIR && \
     wget -P $SETUPDIR https://github.com/OpenMS/OpenMS/releases/download/release%2F3.5.0/OpenMS-3.5.0-Debian-Linux-x86_64.deb && \
     apt-get install -y --no-install-recommends $SETUPDIR/OpenMS-3.5.0-Debian-Linux-x86_64.deb && \
@@ -24,6 +23,7 @@ USER rstudio
 WORKDIR /home/rstudio
 
 COPY --chown=rstudio docker/install_deps.R .
+COPY --chown=rstudio docker/install_deps.sh .
 COPY --chown=rstudio docker/rstudio/ccache.conf /home/rstudio/.ccache/
 COPY --chown=rstudio docker/rstudio/Makevars /home/rstudio/.R/
 
@@ -34,7 +34,7 @@ RUN  echo 'options(java.parameters = "-Djava.awt.headless=true")' >> .Rprofile &
 
 ARG GIT_BRANCH=master
 ENV GIT_BRANCH=${GIT_BRANCH}
-RUN --mount=type=cache,id=ccache,target=/home/rstudio/ccache,uid=1000,gid=1000 Rscript install_deps.R && rm -f install_deps.R DESCRIPTION
+RUN --mount=type=cache,id=ccache,target=/home/rstudio/ccache,uid=1000,gid=1000 Rscript install_deps.R && sh install_deps.sh && rm -f install_deps.R install_deps.sh DESCRIPTION
 
 RUN Rscript -e 'remove.packages("patRoon")' && rm -rf /home/rstudio/.R/Makevars
 

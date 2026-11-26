@@ -5,6 +5,7 @@ FROM rocker/rstudio:4.6
 ENV SETUPDIR=/usr/local/setup
 
 # NOTE: we remove system libs in /usr/lib from OpenMS (libc etc, all except libOpenMS*) that shouldn't be installed --> they conflict with RStudio
+# NOTE: this should be updated when we upgrade OpenMS
 
 RUN --mount=type=cache,id=cache_apt,target=/var/cache/apt --mount=type=cache,id=lib_apt,target=/var/lib/apt apt-get update -y && \
     apt-get install -y --no-install-recommends libssl-dev libssh2-1-dev wget libnode-dev openbabel \
@@ -15,7 +16,7 @@ RUN --mount=type=cache,id=cache_apt,target=/var/cache/apt --mount=type=cache,id=
     wget -P $SETUPDIR https://github.com/OpenMS/OpenMS/releases/download/release%2F3.5.0/OpenMS-3.5.0-Debian-Linux-x86_64.deb && \
     apt-get install -y --no-install-recommends $SETUPDIR/OpenMS-3.5.0-Debian-Linux-x86_64.deb && \
     rm -rf $SETUPDIR && \
-    find /usr/lib -maxdepth 1 -type f ! -name 'libO*' ! -name 'libth*' ! -name 'libC*' -print0 | xargs -0 rm && \
+    find /usr/lib -maxdepth 1 -type f ! -name 'libO*' ! -name 'libth*' ! -name 'libC*' ! -name 'libicu*' ! name 'libboost_regex*' -print0 | xargs -0 rm && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* && \
     echo 'PATH=/home/rstudio/bin:${PATH}' >> /usr/local/lib/R/etc/Renviron && R CMD javareconf
 
@@ -34,7 +35,7 @@ RUN  echo 'options(java.parameters = "-Djava.awt.headless=true")' >> .Rprofile &
 
 ARG GIT_BRANCH=master
 ENV GIT_BRANCH=${GIT_BRANCH}
-RUN --mount=type=cache,id=ccache,target=/home/rstudio/ccache,uid=1000,gid=1000 Rscript install_deps.R && sh install_deps.sh && rm -f install_deps.R install_deps.sh DESCRIPTION
+RUN --mount=type=cache,id=ccache,target=/home/rstudio/ccache,uid=1000,gid=1000 Rscript install_deps.R && bash install_deps.sh && rm -f install_deps.R install_deps.sh DESCRIPTION
 
 RUN Rscript -e 'remove.packages("patRoon")' && rm -rf /home/rstudio/.R/Makevars
 

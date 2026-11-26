@@ -94,6 +94,18 @@ scriptGeneratorP$methods(
         callPrefix <- paste0(strrep(" ", indent), if (!is.null(var)) paste0(var, " <- ") else "", func, "(")
         singleLineLength <- nchar(callPrefix) + nchar(argText) + nchar(")")
 
+        if (any(grepl("\n", args, fixed = TRUE)))
+        {
+            # Expanded rendering for arguments containing newlines (eg a nested pipe): put func( on its own
+            # line, one argument per line at indent + 4 and the closing ) at indent. Newlines inside the
+            # arguments are kept as-is, so nested calls must be rendered with the correct absolute indent.
+            innerIndent <- strrep(" ", indent + 4)
+            argLines <- paste0(innerIndent, args)
+            if (length(argLines) > 1)
+                argLines[-length(argLines)] <- paste0(argLines[-length(argLines)], ",")
+            return(paste0(callPrefix, "\n", paste0(argLines, collapse = "\n"), "\n", strrep(" ", indent), ")"))
+        }
+
         if (singleLineLength > 120)
         {
             argStart <- nchar(callPrefix)
@@ -585,7 +597,7 @@ genScriptTPInitBlockP <- function(ionization, IMS, settingsTP, adductArg, amendS
     if (!settingsTP$TPsAlgo %in% c("ann_form", "ann_comp"))
     {
         generator$addPipeComment("Screen TPs")
-        suspTPs <- "convertToSuspects(.$TPs, includeParents = FALSE)"
+        suspTPs <- "convertToSuspects(.$TPs)"
         if (IMS$mode != "none" && settingsTP$suspCCSPred != "none")
         {
             # nested pipe inside the suspects argument

@@ -71,7 +71,7 @@
     - make workflow wrapper also be able to call features method only of calculatePeakQualities()?
 - move MF, SIR, GF etc params to feature_annotations-param.R?
 - assignMobilities: set default peak detection to piek to have easy defaults?
-- predictRespFacotrsP(): where to put pHAq, eluent, calibrants, organicModifier?
+- predictRespFactorsP(): where to put pHAq, eluent, calibrants, organicModifier?
     - these should be specified and cannot be default
     - but moving them to params could be interesting when using the same method often
     - somehow have non-default params?
@@ -83,6 +83,8 @@
     - only have formulasSets method now... add a dummy method for formulas that throwns an informative error?
 - add verbose (and other general flags?) to suspect filter param
 - rename params --> see md file
+- piek: suspects/adducts should be function args
+- estimateIDConfidenceP(): put settings file in param? Or put all rules directly into param?
 
 
 ## NEWS / docs

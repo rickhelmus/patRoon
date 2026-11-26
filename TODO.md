@@ -50,6 +50,7 @@
 - newProject()
     - reportCSV/reportPDF, DA method saving and recalibration: just use wfWrap()
 - better handle errors where the user supplies objects through ... (MSPeakLists etc) that are automatically filled in from slots (eg generateComponentsNet())
+- add filterP method wrappers for all missing params
 
 
 ## Params
@@ -85,6 +86,11 @@
 - rename params --> see md file
 - piek: suspects/adducts should be function args
 - estimateIDConfidenceP(): put settings file in param? Or put all rules directly into param?
+
+## newProject()
+
+- estimateIDConf: now always done for all, ignoring UI settings --> make it configurable or remove UI settings?
+    - either add separate calls or add `what` like argument
 
 
 ## NEWS / docs

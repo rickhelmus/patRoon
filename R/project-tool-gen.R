@@ -1077,7 +1077,10 @@ doCreateProject <- function(CCSCalibrant, anaInfoTabs, settings, noDate = FALSE)
     if ("HTML" %in% settings$report$reportGen)
         genReportSettingsFile(file.path(settings$general$destination, "report.yml"))
     
-    code <- getScriptCode(CCSCalibrant, aid, settings, noDate)
+    code <- if (identical(settings$general$interface, "new"))
+        getScriptCodeP(CCSCalibrant, aid, settings, noDate)
+    else
+        getScriptCode(CCSCalibrant, aid, settings, noDate)
     if (!nzchar(settings$general$scriptFile))
     {
         # insert at end of current document

@@ -327,6 +327,7 @@ Collate:
     'project-tool-annotation.R'
     'project-tool-features.R'
     'project-tool-gen.R'
+    'project-tool-gen-P.R'
     'project-tool-general.R'
     'project-tool-pre_treatment.R'
     'project-tool-report.R'

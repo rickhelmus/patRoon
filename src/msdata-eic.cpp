@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <chrono>
 #include <iomanip>
+#include <limits>
 
 #include "msdata.hpp"
 #include "msdata-eic.h"
@@ -222,6 +223,140 @@ template<typename T> Rcpp::List convertEICProfilesToR(const T &profiles, const c
         ret[i] = mat;
     }
     return ret;
+}
+
+struct MergedEICRange
+{
+    NumRange<SpectrumRawTypes::Mass> mz;
+    NumRange<SpectrumRawTypes::Mobility> mob;
+};
+
+struct TimeSegment
+{
+    NumRange<SpectrumRawTypes::Time> time;
+    std::vector<MergedEICRange> ranges; // sorted by mz.start, disjoint in m/z
+};
+
+// Merge a list of MergedEICRange entries (sorted by mz.start) into disjoint m/z clusters,
+// accumulating the mobility bounding box of each cluster.
+std::vector<MergedEICRange> mergeEICRanges(std::vector<MergedEICRange> entries)
+{
+    std::vector<MergedEICRange> merged;
+    if (entries.empty())
+        return merged;
+    std::sort(entries.begin(), entries.end(),
+              [](const MergedEICRange &a, const MergedEICRange &b) { return a.mz.start < b.mz.start; });
+    merged.push_back(entries.front());
+    for (size_t i=1; i<entries.size(); ++i)
+    {
+        const auto &e = entries[i];
+        auto &last = merged.back();
+        // open-ended mz.end (== 0) absorbs everything to its right
+        if (last.mz.end == 0.0 || e.mz.start <= last.mz.end)
+        {
+            if (last.mz.end != 0.0 && (e.mz.end == 0.0 || e.mz.end > last.mz.end))
+                last.mz.end = e.mz.end;
+            // mobility bounding box: 0 means open, so merged is open if either is open
+            last.mob.start = (last.mob.start <= 0.0 || e.mob.start <= 0.0) ? 0.0 : std::min(last.mob.start, e.mob.start);
+            last.mob.end = (last.mob.end == 0.0 || e.mob.end == 0.0) ? 0.0 : std::max(last.mob.end, e.mob.end);
+        }
+        else
+            merged.push_back(e);
+    }
+    return merged;
+}
+
+// Build the per-time-segment merged m/z clusters used by sfunc() in getEICList() to pre-filter peaks. When
+// startTimes/endTimes are scalar a single segment is produced. Otherwise the time axis is partitioned so that each
+// spectrum only considers the m/z clusters of EICs that are actually active at its retention time. To guard against a
+// worst-case explosion of segments (every EIC having a distinct time window) the time axis is bucketed into at most
+// maxSegments uniform bins.
+static std::vector<TimeSegment> buildTimeSegments(const std::vector<SpectrumRawTypes::Mass> &startMZs,
+                                                  const std::vector<SpectrumRawTypes::Mass> &endMZs,
+                                                  const std::vector<SpectrumRawTypes::Time> &startTimes,
+                                                  const std::vector<SpectrumRawTypes::Time> &endTimes,
+                                                  const std::vector<SpectrumRawTypes::Mobility> &startMobs,
+                                                  const std::vector<SpectrumRawTypes::Mobility> &endMobs,
+                                                  SpectrumRawTypes::Time maxTime, SpectrumRawTypes::Mass extMZ,
+                                                  SpectrumRawTypes::Mobility extMob)
+{
+    const auto inf = std::numeric_limits<SpectrumRawTypes::Time>::infinity();
+    const size_t EICCount = startMZs.size();
+    const bool hasMob = !startMobs.empty();
+    const bool scalarTime = (startTimes.size() == 1);
+
+    const auto eicMZLo = [&](size_t i) { return startMZs[i] - extMZ; };
+    const auto eicMZHi = [&](size_t i) { return (endMZs[i] == 0.0) ? 0.0 : (endMZs[i] + extMZ); };
+    const auto eicMobLo = [&](size_t i) { return (hasMob) ? (startMobs[i] - extMob) : 0.0; };
+    const auto eicMobHi = [&](size_t i) { return (!hasMob || endMobs[i] == 0.0) ? 0.0 : (endMobs[i] + extMob); };
+    const auto eicTLo = [&](size_t i) { return (scalarTime) ? startTimes[0] : startTimes[i]; };
+    const auto eicTHi = [&](size_t i)
+    {
+        const auto te = (scalarTime) ? endTimes[0] : endTimes[i];
+        return (te == 0.0) ? inf : te;
+    };
+
+    // Determine the time boundaries that partition the axis into segments.
+    std::vector<SpectrumRawTypes::Time> bounds;
+    if (scalarTime)
+        bounds = { -inf, inf }; // single segment covering everything
+    else
+    {
+        const auto gMinT = *std::min_element(startTimes.begin(), startTimes.end());
+        auto gMaxT = maxTime;
+        for (size_t i=0; i<EICCount; ++i)
+        {
+            if (endTimes[i] != 0.0 && endTimes[i] > gMaxT)
+                gMaxT = endTimes[i];
+        }
+        // collect unique boundaries
+        std::vector<SpectrumRawTypes::Time> uniq;
+        uniq.reserve(2 * EICCount + 2);
+        uniq.push_back(-inf);
+        uniq.push_back(inf);
+        for (size_t i=0; i<EICCount; ++i)
+        {
+            uniq.push_back(startTimes[i]);
+            if (endTimes[i] != 0.0)
+                uniq.push_back(endTimes[i]);
+        }
+        std::sort(uniq.begin(), uniq.end());
+        uniq.erase(std::unique(uniq.begin(), uniq.end()), uniq.end());
+        if (uniq.size() <= 1024)
+            bounds = std::move(uniq);
+        else
+        {
+            // bucket into uniform bins to bound the number of segments
+            const size_t maxSegments = 256;
+            const auto step = (gMaxT - gMinT) / static_cast<SpectrumRawTypes::Time>(maxSegments);
+            bounds.reserve(maxSegments + 2);
+            bounds.push_back(-inf);
+            for (size_t b=1; b<maxSegments; ++b)
+                bounds.push_back(gMinT + step * static_cast<SpectrumRawTypes::Time>(b));
+            bounds.push_back(inf);
+        }
+    }
+
+    std::vector<TimeSegment> segs;
+    segs.reserve(bounds.size() - 1);
+    for (size_t s=0; s + 1 < bounds.size(); ++s)
+    {
+        const auto tLo = bounds[s], tHi = bounds[s + 1];
+        std::vector<MergedEICRange> active;
+        for (size_t i=0; i<EICCount; ++i)
+        {
+            // Use the same inclusive RT tolerance as scan selection and EIC processing.
+            if (timeLTE(eicTLo(i), tHi) && timeGTE(eicTHi(i), tLo))
+                active.push_back({ makeNumRange(static_cast<SpectrumRawTypes::Mass>(eicMZLo(i)),
+                                                static_cast<SpectrumRawTypes::Mass>(eicMZHi(i))),
+                                   makeNumRange(static_cast<SpectrumRawTypes::Mobility>(eicMobLo(i)),
+                                                static_cast<SpectrumRawTypes::Mobility>(eicMobHi(i))) });
+        }
+        // map the +inf sentinel back to the 0 == open-ended convention used by NumRange
+        const auto segEnd = (tHi == inf) ? static_cast<SpectrumRawTypes::Time>(0.0) : tHi;
+        segs.push_back({ makeNumRange(tLo, segEnd), mergeEICRanges(std::move(active)) });
+    }
+    return segs;
 }
 
 }
@@ -704,6 +839,64 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
     if (smoothWindowMob == 0 || eicMode != EICMode::FULL)
         smoothExtMob = 0;
     
+    SimpleTimer timer(true);
+    
+#if 1
+    // Build a per-time-segment set of merged m/z clusters (each with a mobility bounding box)
+    // so that sfunc() can pre-filter peaks tightly per spectrum.
+    timer.start("Building time segments");
+    const auto timeSegments = buildTimeSegments(startMZs, endMZs, startTimes, endTimes, startMobs, endMobs,
+                                                (specMetaMS.times.empty()) ? 0.0 : specMetaMS.times.back(),
+                                                smoothExtMZ, smoothExtMob);
+    timer.stop();
+    
+    const auto sfunc = [&](const SpectrumRaw &spec, const SpectrumRawSelection &ssel, size_t)
+    {
+        // locate the time segment covering this spectrum's retention time
+        const auto t = specMetaMS.times[ssel.index];
+        auto sit = std::upper_bound(timeSegments.begin(), timeSegments.end(), t,
+                                    [](SpectrumRawTypes::Time tt, const TimeSegment &s) { return tt < s.time.start; });
+        if (sit == timeSegments.begin())
+            return SpectrumRaw(); // before all EIC time windows
+        --sit;
+        if (sit->time.end != 0.0 && t >= sit->time.end)
+            return SpectrumRaw(); // after all EIC time windows
+        
+        const auto &ranges = sit->ranges;
+        if (ranges.empty())
+            return SpectrumRaw();
+        if (ranges.size() == 1 && ranges[0].mz.start <= 0.0 && ranges[0].mz.end == 0.0 &&
+            ranges[0].mob.start <= 0.0 && ranges[0].mob.end == 0.0)
+            return spec; // no filtering needed: a single fully-open cluster
+        
+        const bool hasMob = spec.hasMobilities();
+        
+        SpectrumRaw specf;
+        size_t ri = 0; // forward-only pointer into the (m/z-sorted) clusters
+        // NOTE: specs are mz sorted
+        for (size_t i=0; i<spec.size(); ++i)
+        {
+            const auto mz = spec.getMZs()[i];
+            while (ri < ranges.size() && ranges[ri].mz.end != 0.0 && ranges[ri].mz.end < mz)
+                ++ri;
+            if (ri == ranges.size())
+                break; // beyond the last (closed) cluster: all remaining peaks are too high
+            if (mz < ranges[ri].mz.start)
+                continue; // in a gap between clusters
+            
+            if (hasMob)
+            {
+                const auto mob = spec.getMobilities()[i];
+                if (mob < ranges[ri].mob.start || (ranges[ri].mob.end != 0.0 && mob > ranges[ri].mob.end))
+                    continue;
+                specf.append(mz, spec.getIntensities()[i], mob);
+            }
+            else
+                specf.append(mz, spec.getIntensities()[i]);
+        }
+        return specf;
+    };
+#else
     const auto minMZ = (*(std::min_element(startMZs.begin(), startMZs.end()))) - smoothExtMZ;
     const auto maxMZ = (*(std::max_element(endMZs.begin(), endMZs.end()))) + smoothExtMZ;
     const auto minMob = (startMobs.empty()) ? 0 : (*(std::min_element(startMobs.begin(), startMobs.end())) - smoothExtMob);
@@ -736,8 +929,7 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
         }
         return specf;
     };
-    
-    SimpleTimer timer(false);
+#endif
     
     // get scan selections: if EICCount is small, we minimize them to save file reads. For larger counts, we just read
     // the full min/max time range, as figuring out the specifics will take relatively long.

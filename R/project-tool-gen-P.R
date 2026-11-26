@@ -4,13 +4,14 @@
 
 scriptGeneratorP <- setRefClass("scriptGeneratorP",
                                fields = list(settings = "list", txtCon = "ANY", pipeActive = "logical",
-                                             pipePending = "character"))
+                                             pipePending = "character", pipePendingOp = "character"))
 scriptGeneratorP$methods(
     initialize = function(...)
     {
         txtCon <<- textConnection(NULL, "w")
         pipeActive <<- FALSE
         pipePending <<- NA_character_
+        pipePendingOp <<- NA_character_
         return(callSuper(...))
     },
 
@@ -150,14 +151,22 @@ scriptGeneratorP$methods(
     },
 
     # Pipe functionality: a linearized workflow is generated as 'wf <- workflow(...) %>% step1 %>% ... %>% stepN'.
-    # Steps are buffered in pipePending and only written (with a trailing %>%) once the next step/comment/NL arrives;
-    # endPipe() writes the last step without a trailing pipe operator.
+    # Steps are buffered in pipePending (with its operator in pipePendingOp) and only written once the next
+    # step/comment/NL arrives; endPipe() writes the last step without a trailing pipe operator. The operator
+    # defaults to %>% but can be %T>% (tee pipe, via setPipeOp) for steps that should not consume the piped value.
+    setPipeOp = function(op)
+    {
+        if (pipeActive && !is.na(pipePending))
+            pipePendingOp <<- op
+    },
+
     flushPipePending = function()
     {
         if (pipeActive && !is.na(pipePending))
         {
-            addText(paste0(pipePending, " %>%"))
+            addText(paste0(pipePending, " ", pipePendingOp))
             pipePending <<- NA_character_
+            pipePendingOp <<- NA_character_
         }
     },
 
@@ -165,25 +174,28 @@ scriptGeneratorP$methods(
     {
         pipeActive <<- TRUE
         pipePending <<- NA_character_
+        pipePendingOp <<- NA_character_
         addText(paste0(lhs, " <- ", formatCall(NULL, func, args, 0), " %>%"))
     },
 
-    addPipeStep = function(func, args, condition = TRUE)
+    addPipeStep = function(func, args, condition = TRUE, op = "%>%")
     {
         if (!condition)
             return(NULL)
 
         flushPipePending()
         pipePending <<- formatCall(NULL, func, args, 4)
+        pipePendingOp <<- op
     },
 
-    addPipeRaw = function(txt, condition = TRUE)
+    addPipeRaw = function(txt, condition = TRUE, op = "%>%")
     {
         if (!condition)
             return(NULL)
 
         flushPipePending()
         pipePending <<- paste0(strrep(" ", 4), txt)
+        pipePendingOp <<- op
     },
 
     addPipeComment = function(txt, condition = TRUE)
@@ -201,6 +213,7 @@ scriptGeneratorP$methods(
         {
             addText(pipePending)
             pipePending <<- NA_character_
+            pipePendingOp <<- NA_character_
         }
         pipeActive <<- FALSE
     },
@@ -250,6 +263,7 @@ scriptGeneratorP$methods(
             list(name = "onlyHits", value = oh),
             list(name = "amend", value = am, condition = !is.null(am))
         ), 4)
+        pipePendingOp <<- "%>%"
     }
 )
 
@@ -513,6 +527,11 @@ genScriptMSPLBlockP <- function(generator)
     generator$addPipeStep("generateMSPeakListsP", list(
         list(value = "MSPeakListsParam()")
     ))
+
+    generator$addPipeComment("Rule based filtering of MS peak lists. You may want to tweak this. See the manual for more information.")
+    generator$addPipeStep("filterP", list(
+        list(value = "FilterMSPeakListsParam()")
+    ))
 }
 
 genScriptComponBlockP <- function(ionization, settingsAnnon, generator)
@@ -629,11 +648,6 @@ genScriptAnnBlockP <- function(ionization, IMS, settingsAnn, adductArg, doSusps,
 
     generator$addPipeComment("Annotation")
 
-    generator$addPipeComment("Rule based filtering of MS peak lists. You may want to tweak this. See the manual for more information.")
-    generator$addPipeStep("filterP", list(
-        list(value = "FilterMSPeakListsParam()")
-    ))
-
     if (doForms)
     {
         generator$addPipeComment("Calculate formula candidates")
@@ -645,9 +659,6 @@ genScriptAnnBlockP <- function(ionization, IMS, settingsAnn, adductArg, doSusps,
 
     if (doComps)
     {
-        if (settingsAnn$compoundsAlgo == "Library")
-            generator$addPipeComment("Load MS library. You may want to filter it, please see the manuals for more details.")
-
         addMFDB <- settingsAnn$compoundsAlgo == "MetFrag" && addMFDB
 
         generator$addPipeComment("Calculate compound structure candidates")
@@ -660,9 +671,7 @@ genScriptAnnBlockP <- function(ionization, IMS, settingsAnn, adductArg, doSusps,
             adductArg,
             list(name = "database", value = ".$TPs", condition = addMFDB),
             list(name = "config", value = "getSIRIUSConfig()", condition = settingsAnn$compoundsAlgo == "SIRIUS"),
-            list(name = "MSLibrary",
-                 value = sprintf("loadMSLibrary(\"%s\", \"%s\")", settingsAnn$MSLibraryPath, settingsAnn$MSLibraryFormat),
-                 condition = settingsAnn$compoundsAlgo == "Library")
+            list(name = "MSLibrary", value = "mslibrary", condition = settingsAnn$compoundsAlgo == "Library")
         ))
         if (settingsAnn$compoundsAlgo == "MetFrag" && doForms)
         {
@@ -737,7 +746,9 @@ genScriptReportBlockP <- function(settingsReport, generator)
     }
 }
 
-# Legacy reports are generated after the pipe (they work on featureGroups and related objects, not on workflow)
+# Legacy reports are added to the pipe with the tee pipe (%T>%): they work on featureGroups and related objects
+# (accessed via .$...), not on the workflow object itself. The tee operator is set on the *previous* step, so the
+# workflow value keeps flowing through the chain (the legacy calls use the . placeholder and return NULL).
 genScriptReportLegacyBlockP <- function(settingsAnn, settingsReport, doTPs, generator)
 {
     if (!("legacy" %in% settingsReport$reportGen))
@@ -745,27 +756,34 @@ genScriptReportLegacyBlockP <- function(settingsAnn, settingsReport, doTPs, gene
 
     doForms <- nzchar(settingsAnn$formulasAlgo); doComps <- nzchar(settingsAnn$compoundsAlgo)
     componVal <- if (doTPs || (nzchar(settingsAnn$componAlgo) && (!settingsAnn$selectIons || settingsAnn$componAlgo == "nontarget")))
-        "wf$components"
+        ".$components"
     else
         "NULL"
 
-    generator$addHeader("reporting (legacy interface)")
-    generator$addComment("Generate reports with legacy interface.")
-    generator$addCall(NULL, "reportCSV", condition = "CSV" %in% settingsReport$reportLegacy, list(
-        list(value = "wf$fGroups"),
-        list(name = "path", value = "report", quote = TRUE),
-        list(name = "formulas", value = "wf$formulas", isNULL = !doForms),
-        list(name = "compounds", value = "wf$compounds", isNULL = !doComps),
-        list(name = "components", value = componVal)
-    ))
-    generator$addCall(NULL, "reportPDF", condition = "PDF" %in% settingsReport$reportLegacy, list(
-        list(value = "wf$fGroups"),
-        list(name = "path", value = "report", quote = TRUE),
-        list(name = "formulas", value = "wf$formulas", isNULL = !doForms),
-        list(name = "compounds", value = "wf$compounds", isNULL = !doComps),
-        list(name = "MSPeakLists", value = "wf$MSPeakLists", isNULL = !doForms && !doComps),
-        list(name = "components", value = componVal)
-    ))
+    doCSV <- "CSV" %in% settingsReport$reportLegacy; doPDF <- "PDF" %in% settingsReport$reportLegacy
+    if (doCSV || doPDF)
+        generator$setPipeOp("%T>%") # tee operator on the previous step, before comments flush it
+    generator$addPipeComment("Reporting (legacy interface)")
+    generator$addPipeComment("Generate reports with legacy interface.")
+    # NOTE: every legacy call needs a tee operator (%T>%): magrittr would otherwise insert the previous return
+    # value (NULL) as first argument of the next call. formatCall(indent = 0) is unindented; addPipeRaw adds indent.
+    if (doCSV)
+        generator$addPipeRaw(generator$formatCall(NULL, "reportCSV", list(
+            list(value = ".$fGroups"),
+            list(name = "path", value = "report", quote = TRUE),
+            list(name = "formulas", value = ".$formulas", isNULL = !doForms),
+            list(name = "compounds", value = ".$compounds", isNULL = !doComps),
+            list(name = "components", value = componVal)
+        ), 0), op = "%T>%")
+    if (doPDF)
+        generator$addPipeRaw(generator$formatCall(NULL, "reportPDF", list(
+            list(value = ".$fGroups"),
+            list(name = "path", value = "report", quote = TRUE),
+            list(name = "formulas", value = ".$formulas", isNULL = !doForms),
+            list(name = "compounds", value = ".$compounds", isNULL = !doComps),
+            list(name = "MSPeakLists", value = ".$MSPeakLists", isNULL = !doForms && !doComps),
+            list(name = "components", value = componVal)
+        ), 0), op = "%T>%")
 }
 
 getScriptCodeP <- function(CCSCalibrant, anaInfoData, settings, noDate)
@@ -802,6 +820,16 @@ getScriptCodeP <- function(CCSCalibrant, anaInfoData, settings, noDate)
 
     if (doSusps || doPiekSusps || doISTDs)
         genScriptSuspListsBlockP(ionization, settings$general$IMS, settings$features, doSusps, doPiekSusps, doISTDs, generator)
+
+    if (settings$annotation$compoundsAlgo == "Library")
+    {
+        generator$addNL()
+        generator$addComment("Load MS library. You may want to filter it, please see the manuals for more details.")
+        generator$addCall("mslibrary", "loadMSLibrary", list(
+            list(value = settings$annotation$MSLibraryPath, quote = TRUE),
+            list(value = settings$annotation$MSLibraryFormat, quote = TRUE)
+        ))
+    }
 
     generator$addHeader("workflow")
     if (ionization != "both")
@@ -854,9 +882,9 @@ getScriptCodeP <- function(CCSCalibrant, anaInfoData, settings, noDate)
     if (length(settings$report$reportGen) > 0)
         genScriptReportBlockP(settings$report, generator)
 
-    generator$endPipe()
-
     genScriptReportLegacyBlockP(settings$annotation, settings$report, doTPs, generator)
+
+    generator$endPipe()
 
     generator$addNL()
 

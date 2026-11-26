@@ -9,7 +9,8 @@
 #' @importFrom grDevices adjustcolor colorRampPalette dev.off png
 #' @importFrom stats cutree dist hclust heatmap lm median rect.hclust sd setNames as.dendrogram order.dendrogram as.dist as.formula weighted.mean cor p.adjust t.test
 #' @importFrom Rdpack reprompt
-#' @importFrom magrittr %>%
+#' @importFrom magrittr %>% %T>%
+#' @export %T>%
 #' @import methods
 #' @import data.table
 #' @import shiny

@@ -91,7 +91,8 @@
 
 - estimateIDConf: now always done for all, ignoring UI settings --> make it configurable or remove UI settings?
     - either add separate calls or add `what` like argument
-
+- add "retrieve MS peak lists" comment back
+- fix other comments, newlines etc
 
 ## NEWS / docs
 

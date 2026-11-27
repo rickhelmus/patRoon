@@ -1080,7 +1080,7 @@ doCreateProject <- function(CCSCalibrant, anaInfoTabs, settings, noDate = FALSE)
     if (settings$general$interface == "workflow")
     {
         exportAllParams(type = "R", outDir = file.path(settings$general$destination, "config"),
-                        params = settingsToParamsP(settings, CCSCalibrant))
+                        params = settingsToParamsP(settings, CCSCalibrant), clear = TRUE)
     }
 
     code <- if (identical(settings$general$interface, "workflow"))

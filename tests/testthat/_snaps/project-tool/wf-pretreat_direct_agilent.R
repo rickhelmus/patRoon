@@ -5,11 +5,11 @@ library(patRoon)
 # initialization
 # -------------------------
 
-workPath <- "<WORK_PATH>/test-np/new-pretreat_direct_agilent"
+workPath <- "<WORK_PATH>/test-np/wf-pretreat_direct_agilent"
 setwd(workPath)
 
 # Load analysis table
-anaInfo <- read.csv("<WORK_PATH>/test-np/new-pretreat_direct_agilent/analyses.csv")
+anaInfo <- read.csv("<WORK_PATH>/test-np/wf-pretreat_direct_agilent/analyses.csv")
 
 # Set to FALSE to skip data pre-treatment
 doDataPretreatment <- TRUE
@@ -26,18 +26,13 @@ CCSParams <- getCCSParams(method = "agilent", calibrant = "calibrant.d")
 # -------------------------
 
 wf <- workflow(anaInfo) %>%
-    # Features
-    # Find all features
-    # NOTE: see the reference manual for many more options
+
+    # ---- Features ----
     findFeaturesP("piek") %>%
-    # Group and align features between analyses
     groupFeaturesP("greedy") %>%
-    # Basic rule based filtering
     filterP(FilterFeatGroupsParam()) %>%
-    # Update group properties
     updateGroups(what = c("ret", "mz", "mobility"), intWeight = FALSE) %>%
-    # Assign CCS values
     assignMobilitiesP(AssignMobilitiesFeatureGroupsParam(CCSParams = CCSParams)) %>%
-    # Reporting
-    # Advanced report settings can be edited in the report.yml file.
+
+    # ---- Reporting ----
     report(settingsFile = "report.yml", openReport = TRUE)

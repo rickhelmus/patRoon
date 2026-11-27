@@ -206,6 +206,14 @@ scriptGeneratorP$methods(
         flushPipePending()
         addText(paste0(strrep(" ", 4), "# ", txt))
     },
+    
+    addPipeHeader = function(title)
+    {
+        flushPipePending()
+        dashes <- strrep("-", 4)
+        addNL()
+        addText(paste0(strrep(" ", 4), "# ", dashes, " ", title, " ", dashes))
+    },
 
     endPipe = function()
     {
@@ -472,14 +480,10 @@ genScriptFeaturesBlockP <- function(ionization, IMS, settingsFeat, generator)
     featAlgo <- if (fa == "XCMS") "xcms3" else tolower(fa)
     groupAlgo <- if (ga == "XCMS") "xcms3" else tolower(ga)
 
-    generator$addPipeComment("Features")
+    generator$addPipeHeader("Features")
 
     if (ga != "SIRIUS") # NOTE: never the case with sets
     {
-        generator$addPipeComment("Find all features")
-        generator$addPipeComment("NOTE: see the reference manual for many more options",
-                                 condition = fa != "Bruker")
-
         piekSusps <- fa == "piek" && settingsFeat$piekParams$filter == "suspects"
         generator$addPipeStep("findFeaturesP", list(
             list(value = featAlgo, quote = TRUE),
@@ -495,17 +499,14 @@ genScriptFeaturesBlockP <- function(ionization, IMS, settingsFeat, generator)
             ))
     }
 
-    generator$addPipeComment("Group and align features between analyses")
     generator$addPipeStep("groupFeaturesP", list(
         list(value = groupAlgo, quote = TRUE)
     ))
 
-    generator$addPipeComment("Basic rule based filtering")
     generator$addPipeStep("filterP", list(
         list(value = "FilterFeatGroupsParam()")
     ))
 
-    generator$addPipeComment("Update group properties")
     generator$addPipeStep("updateGroups", list(
         list(name = "what", value = c("ret", "mz", "mobility"), quote = TRUE),
         list(name = "intWeight", value = FALSE)
@@ -515,7 +516,6 @@ genScriptFeaturesBlockP <- function(ionization, IMS, settingsFeat, generator)
     # be done better later
     if (IMS$mode == "direct" && IMS$CCSMethod != "none")
     {
-        generator$addPipeComment("Assign CCS values")
         generator$addPipeStep("assignMobilitiesP", list(
             list(value = "AssignMobilitiesFeatureGroupsParam(CCSParams = CCSParams)") # UNDONE: no CCSParams?
         ))
@@ -524,11 +524,11 @@ genScriptFeaturesBlockP <- function(ionization, IMS, settingsFeat, generator)
 
 genScriptMSPLBlockP <- function(generator)
 {
+    generator$addPipeHeader("retrieve MS peak lists")
     generator$addPipeStep("generateMSPeakListsP", list(
         list(value = "MSPeakListsParam()")
     ))
 
-    generator$addPipeComment("Rule based filtering of MS peak lists. You may want to tweak this. See the manual for more information.")
     generator$addPipeStep("filterP", list(
         list(value = "FilterMSPeakListsParam()")
     ))
@@ -536,8 +536,7 @@ genScriptMSPLBlockP <- function(generator)
 
 genScriptComponBlockP <- function(ionization, settingsAnnon, generator)
 {
-    generator$addPipeComment("Componentization")
-    generator$addPipeComment("Perform automatic generation of components")
+    generator$addPipeHeader("Componentization")
     generator$addPipeStep("generateComponentsP", list(
         list(value = tolower(settingsAnnon$componAlgo), quote = TRUE),
         list(name = "ionization", value = ionization, quote = TRUE, condition = ionization != "both")
@@ -560,7 +559,7 @@ genScriptFGNormBlockP <- function(ionization, settingsFeat, adductArg, generator
 {
     adductArg$condition <- adductArg$condition && settingsFeat$fGroupsAdv$featNorm == "istd"
 
-    generator$addPipeComment("Normalization")
+    generator$addPipeHeader("Normalization")
 
     if (settingsFeat$fGroupsAdv$featNorm == "istd")
     {
@@ -581,13 +580,7 @@ genScriptFGNormBlockP <- function(ionization, settingsFeat, adductArg, generator
 
 genScriptScreenBlockP <- function(ionization, settingsFeat, adductArg, amendScrForTPs, generator)
 {
-    generator$addPipeComment("Suspect screening")
-
-    # UNDONE: check relevancy comments below
-    if (amendScrForTPs)
-        generator$addPipeComment("NOTE: onlyHits is set to FALSE to ensure TPs can be found below")
-    else
-        generator$addPipeComment("Set onlyHits to FALSE to retain features without suspects (eg for full NTA)")
+    generator$addPipeHeader("Suspect screening")
     if (ionization != "both")
         generator$addPipeComment("Set adduct to NULL if suspect list contains an adduct column")
 
@@ -601,8 +594,7 @@ genScriptTPInitBlockP <- function(ionization, IMS, settingsTP, adductArg, amendS
 {
     adductArg$condition <- adductArg$condition && settingsTP$TPsAlgo == "logic"
 
-    generator$addPipeComment("Transformation products")
-    generator$addPipeComment("Obtain TPs")
+    generator$addPipeHeader("Transformation products")
     generator$addPipeStep("generateTPsP", list(
         list(value = tolower(settingsTP$TPsAlgo), quote = TRUE),
         list(name = "parents", value = settingsTP$TPSuspectList, quote = TRUE,
@@ -615,12 +607,13 @@ genScriptTPInitBlockP <- function(ionization, IMS, settingsTP, adductArg, amendS
 
     if (!settingsTP$TPsAlgo %in% c("ann_form", "ann_comp"))
     {
-        generator$addPipeComment("Screen TPs")
-        suspTPs <- "convertToSuspects(.$TPs)"
+        # NOTE: screenSuspectsP accepts a transformationProducts object directly (it is converted internally), so
+        # convertToSuspects() is only needed when assigning mobilities/CCS to the suspect list first
+        suspTPs <- ".$TPs"
         if (IMS$mode != "none" && settingsTP$suspCCSPred != "none")
         {
             # nested pipe inside the suspects argument
-            suspTPs <- paste0(suspTPs, " %>%\n",
+            suspTPs <- paste0("convertToSuspects(.$TPs) %>%\n",
                               generator$formatCall(NULL, "assignMobilities", list(
                                   list(name = "from", value = settingsTP$suspCCSPred, quote = TRUE),
                                   list(name = "CCSParams", value = "CCSParams", condition = IMS$CCSMethod != "none"),
@@ -628,15 +621,13 @@ genScriptTPInitBlockP <- function(ionization, IMS, settingsTP, adductArg, amendS
                                   list(name = "overwrite", value = FALSE)
                               ), 12))
         }
-        if (amendScrForTPs)
-            generator$addPipeComment("Amend with TP screening")
         generator$addScreenPipeStep(suspTPs, adductArg, TRUE, am = if (amendScrForTPs) TRUE else NULL)
     }
 }
 
 genScriptFeatMobBlockP <- function(IMS, settingsFeat, doSusps, generator)
 {
-    generator$addPipeComment("Mobility assignment")
+    generator$addPipeHeader("Mobility assignment")
     generator$addPipeStep("assignMobilitiesP", list(
         list(value = "AssignMobilitiesFeatureGroupsParam(CCSParams = CCSParams)") # UNDONE: no CCSParams?
     ))
@@ -646,11 +637,10 @@ genScriptAnnBlockP <- function(ionization, IMS, settingsAnn, adductArg, doSusps,
 {
     doForms <- nzchar(settingsAnn$formulasAlgo); doComps <- nzchar(settingsAnn$compoundsAlgo)
 
-    generator$addPipeComment("Annotation")
+    generator$addPipeHeader("Annotation")
 
     if (doForms)
     {
-        generator$addPipeComment("Calculate formula candidates")
         generator$addPipeStep("generateFormulasP", list(
             list(value = tolower(settingsAnn$formulasAlgo), quote = TRUE),
             adductArg
@@ -660,11 +650,6 @@ genScriptAnnBlockP <- function(ionization, IMS, settingsAnn, adductArg, doSusps,
     if (doComps)
     {
         addMFDB <- settingsAnn$compoundsAlgo == "MetFrag" && addMFDB
-
-        generator$addPipeComment("Calculate compound structure candidates")
-
-        if (settingsAnn$compoundsAlgo == "SIRIUS")
-            generator$addPipeComment("Please see the handbook for SIRIUS login options. If you want to disable automatic login set login=FALSE")
 
         generator$addPipeStep("generateCompoundsP", list(
             list(value = tolower(settingsAnn$compoundsAlgo), quote = TRUE),
@@ -684,12 +669,6 @@ genScriptAnnBlockP <- function(ionization, IMS, settingsAnn, adductArg, doSusps,
             doConv <- IMS$CCSMethod != "none"; doPred <- settingsAnn$compCCSPred != "none"
             if (doConv || doPred)
             {
-                if (doConv && doPred)
-                    generator$addPipeComment("Predict and convert mobility and CCS data")
-                else if (doConv)
-                    generator$addPipeComment("Convert mobility and CCS data (if possible)")
-                else
-                    generator$addPipeComment("Predict CCS data")
                 generator$addPipeStep("assignMobilitiesP", list(
                     list(value = "AssignMobilitiesCompoundsParam()"),
                     adductArg,
@@ -706,7 +685,6 @@ genScriptAnnBlockP <- function(ionization, IMS, settingsAnn, adductArg, doSusps,
         (doSusps && "suspects" %in% settingsAnn$estIDConf && (doForms || doComps))
     if (doIDConf)
     {
-        generator$addPipeComment("Estimate ID confidence levels")
         generator$addPipeStep("estimateIDConfidenceP", list(
             list(value = "EstimateIDConfidenceParam()"),
             list(name = "IDFile", value = "idlevelrules.yml", quote = TRUE)
@@ -716,14 +694,12 @@ genScriptAnnBlockP <- function(ionization, IMS, settingsAnn, adductArg, doSusps,
 
 genScriptTPCompBlockP <- function(doFormAnn, doCompAnn, TPsAlgo, generator)
 {
-    generator$addPipeComment("Parent and TP linkage")
-
+    generator$addPipeHeader("Parent and TP linkage")
     generator$addPipeComment("You probably want to prioritize the data before componentization. Please see the handbook for more info.")
     generator$addPipeStep("generateComponentsP", list(
         list(value = "tp", quote = TRUE)
     ))
 
-    # UNDONE: comment fine?
     generator$addPipeComment("You may want to configure the filtering step below. By default it does nothing.")
     generator$addPipeStep("filterP", list(
         list(value = "FilterComponentsTPsParam()")
@@ -737,8 +713,7 @@ genScriptReportBlockP <- function(settingsReport, generator)
 {
     if ("HTML" %in% settingsReport$reportGen)
     {
-        generator$addPipeComment("Reporting")
-        generator$addPipeComment("Advanced report settings can be edited in the report.yml file.")
+        generator$addPipeHeader("Reporting")
         generator$addPipeStep("report", list(
             list(name = "settingsFile", value = "report.yml", quote = TRUE),
             list(name = "openReport", value = TRUE)
@@ -763,11 +738,11 @@ genScriptReportLegacyBlockP <- function(settingsAnn, settingsReport, doTPs, gene
     doCSV <- "CSV" %in% settingsReport$reportLegacy; doPDF <- "PDF" %in% settingsReport$reportLegacy
     if (doCSV || doPDF)
         generator$setPipeOp("%T>%") # tee operator on the previous step, before comments flush it
-    generator$addPipeComment("Reporting (legacy interface)")
-    generator$addPipeComment("Generate reports with legacy interface.")
+    generator$addPipeHeader("Reporting (legacy interface)")
     # NOTE: every legacy call needs a tee operator (%T>%): magrittr would otherwise insert the previous return
     # value (NULL) as first argument of the next call. formatCall(indent = 0) is unindented; addPipeRaw adds indent.
     if (doCSV)
+    {
         generator$addPipeRaw(generator$formatCall(NULL, "reportCSV", list(
             list(value = ".$fGroups"),
             list(name = "path", value = "report", quote = TRUE),
@@ -775,7 +750,9 @@ genScriptReportLegacyBlockP <- function(settingsAnn, settingsReport, doTPs, gene
             list(name = "compounds", value = ".$compounds", isNULL = !doComps),
             list(name = "components", value = componVal)
         ), 0), op = "%T>%")
+    }
     if (doPDF)
+    {
         generator$addPipeRaw(generator$formatCall(NULL, "reportPDF", list(
             list(value = ".$fGroups"),
             list(name = "path", value = "report", quote = TRUE),
@@ -784,6 +761,7 @@ genScriptReportLegacyBlockP <- function(settingsAnn, settingsReport, doTPs, gene
             list(name = "MSPeakLists", value = ".$MSPeakLists", isNULL = !doForms && !doComps),
             list(name = "components", value = componVal)
         ), 0), op = "%T>%")
+    }
 }
 
 getScriptCodeP <- function(CCSCalibrant, anaInfoData, settings, noDate)

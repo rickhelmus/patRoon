@@ -48,8 +48,6 @@
     - `as.data.table` / `as.data.frame`
         - specify which object(s), and merge results if >1
             - or implement this in fGroups method?
-- newProject()
-    - reportCSV/reportPDF, DA method saving and recalibration: just use wfWrap()
 - better handle errors where the user supplies objects through ... (MSPeakLists etc) that are automatically filled in from slots (eg generateComponentsNet())
 - add filterP method wrappers for all missing params
 
@@ -94,6 +92,7 @@
     - either add separate calls or add `what` like argument
 - add "retrieve MS peak lists" comment back
 - fix other comments, newlines etc
+- optionally export config to json instead of .R?
 
 ## NEWS / docs
 

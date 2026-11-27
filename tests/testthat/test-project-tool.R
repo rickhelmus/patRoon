@@ -119,6 +119,9 @@ testNewProj <- function(..., name, CCSCalib = "", aid = list())
     settings$general$destination <- path
     scriptFile <- makeNewProj(settings, CCSCalib, aid)
     
+    # generated script must be valid R code
+    expect_silent(parse(scriptFile))
+    
     # diffobj package is used to create diffs so we don't need snapshot whole scripts for each test
     # UNDONE: this seems to slow down things, at least on macOS --> disabled for now
     # cat(as.character(diffobj::diffFile(file.path(defaultTestDir, "process.R"), file.path(path, settings$general$scriptFile),
@@ -137,7 +140,31 @@ testNewProj <- function(..., name, CCSCalib = "", aid = list())
         inp <- gsub(getWorkPath(), "<WORK_PATH>", inp, fixed = TRUE)
         return(inp)
     })
-    
+
+    if (settings$general$interface == "workflow")
+    {
+        # UI settings should be transferred to param objects exported under ./config
+        params <- settingsToParamsP(settings, CCSCalib)
+        cfgDir <- file.path(path, "config")
+        expFiles <- file.path(cfgDir, sapply(params, \(p) p@subDir), paste0(sapply(params, \(p) p@baseName), ".R"))
+        expect_setequal(list.files(cfgDir, recursive = TRUE, full.names = TRUE), expFiles)
+        sortL <- function(l) { n <- names(l); if (is.null(n)) l else l[order(n)] }
+        for (p in params)
+        {
+            f <- file.path(cfgDir, p@subDir, paste0(p@baseName, ".R"))
+            expect_silent(parse(f)) # file should be valid R code
+            imp <- importParam("R", f) # round-trip: exported values should be picked up again
+            expect_s4_class(imp, class(p)[[1]])
+            # compare with defaults filled and order-insensitive: export stores unset defaults as .default()
+            # markers and may reorder regular vs advanced params
+            expect_equal(sortL(as.list(imp)), sortL(as.list(p)))
+            
+            # end-to-end: param constructors auto-import exported values from ./config
+            imp2 <- new(class(p)[[1]], configDir = cfgDir)
+            expect_equal(sortL(as.list(imp2)), sortL(as.list(p)))
+        }
+    }
+
     if (settings$analyses$generateAnaInfo == "table")
     {
         checkCols <- c("analysis", "replicate", "blank", "path_centroid")
@@ -411,8 +438,60 @@ test_that("TP settings", {
 })
 
 test_that("Report settings", {
-    testNewProj(report = list(reportGen = c("HTML", "legacy"), reportLegacy = c("CSV", "PDF")), 
+    testNewProj(report = list(reportGen = c("HTML", "legacy"), reportLegacy = c("CSV", "PDF")),
                 name = "report-html_legacy_csv_pdf")
+})
+
+test_that("Workflow interface: UI settings exported as param config files", {
+    # default settings + custom feature group filters, to check that UI values end up in the exported params
+    testNewProj(general = list(interface = "workflow"),
+                features = list(fGroupsAdv = list(preIntThr = 3E5, intThr = 3E6, repAbundance = 0.5,
+                                                  maxRepRSD = 0.25, blankThr = 10, removeBlanks = FALSE,
+                                                  retention = c(60, 10000), mz = c(10, 1000))),
+                name = "wf-default")
+    testNewProj(general = list(interface = "workflow", IMS = list(mode = "post", CCSMethod = "bruker")),
+                features = list(featAlgo = "piek", fGroupsAlgo = "Greedy", exSuspList = TRUE, IMSSuspCCSPred = "c3sdb"),
+                annotations = list(componAlgo = "net", annotateISF = TRUE, formulasAlgo = "GenForm",
+                                   compoundsAlgo = "MetFrag", compCCSPred = "c3sdb"),
+                TPs = list(TPsAlgo = "biotransformer", TPGenInput = "suspects", TPSuspectList = "suspects",
+                           TPDoMFDB = TRUE, suspCCSPred = "c3sdb"),
+                report = list(reportGen = c("HTML", "legacy"), reportLegacy = c("CSV", "PDF")),
+                name = "wf-full")
+    # sets workflow: workflowSet + dual polarity paths + ISTD normalization
+    testNewProj(general = list(interface = "workflow", ionization = "both"),
+                features = list(suspects = list(sets = list(pos = "suspectsPos", neg = "suspectsNeg")),
+                                fGroupsAdv = list(featNorm = "istd",
+                                                  ISTDLists = list(sets = list(pos = "istd-pos", neg = "istd-neg")))),
+                name = "wf-sets_istd")
+    aid <- as.data.table(patRoonData::exampleAnalysisInfo("positive"))
+    aid[, type := "centroid"]
+    aid <- list(positive = aid)
+    # pre-treatment steps + CSV anaInfo table + direct IMS (piek/Greedy required) + agilent calibrant
+    testNewProj(general = list(interface = "workflow", IMS = list(mode = "direct", CCSMethod = "agilent", limits = "agilent")),
+                features = list(featAlgo = "piek", fGroupsAlgo = "Greedy"),
+                analyses = list(generateAnaInfo = "table", analysisTableFileType = "CSV"),
+                preTreatment = list(steps = data.table(
+                    algorithm = c("pwiz", "timsconvert"),
+                    from = c(joinConvTypeFormat("raw", "thermo"), joinConvTypeFormat("raw", "bruker_ims")),
+                    to = c(joinConvTypeFormat("centroid", "mzML"), joinConvTypeFormat("profile", "mzML")))),
+                aid = aid,
+                CCSCalib = "calibrant.d",
+                name = "wf-pretreat_direct_agilent")
+    # TP screening from screening results (amendScrForTPs) + embedded anaInfo
+    testNewProj(general = list(interface = "workflow"),
+                features = list(exSuspList = TRUE),
+                analyses = list(generateAnaInfo = "table", analysisTableFileType = "embedded"),
+                TPs = list(TPsAlgo = "cts", TPGenInput = "screening"),
+                aid = aid,
+                name = "wf-tp_amend_emb")
+
+    # snapshot one exported config file to guard the "R" export format (strip volatile timestamp)
+    expect_snapshot_file(file.path(testBaseDir, "wf-full", "config", "featgroups", "filter_featgroups.R"),
+                         name = "wf-full_filter_featgroups.R", cran = TRUE,
+                         transform = \(inp) {
+                             inp <- gsub(getWorkPath(), "<WORK_PATH>", inp, fixed = TRUE)
+                             gsub("as\\.POSIXct\\(\"[^\"]+\"\\)", "as.POSIXct(\"<DATE>\")", inp)
+                         })
 })
 
 test_that("Old setting conversion", {

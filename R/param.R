@@ -284,7 +284,9 @@ importParam <- function(type, inFile)
     ret <- new(imp$class, configDir = NULL)
     ret@version <- imp$version
     ret@date <- as.POSIXct(imp$date)
-    ret@data <- modifyList(imp$data, imp$advanced, keep.null = TRUE)
+    
+    if (!is.null(imp$advanced))
+        ret@data <- modifyList(imp$data, imp$advanced, keep.null = TRUE)
     
     # UNDONE: handle version updates
     
@@ -292,12 +294,14 @@ importParam <- function(type, inFile)
     return(ret)
 }
 
-#' Export all parameter classes with their default values or workflow parameters
+#' Export parameter classes with their default values, workflow parameters, or given param objects
 #'
-#' Discovers all concrete classes derived from the internal param class,
+#' By default, discovers all concrete classes derived from the internal param class,
 #' constructs each class with its defaults or uses its recorded parameters from
 #' a workflow, and exports it using the same format as export for an individual
-#' parameter object.
+#' parameter object. Alternatively, a list of param objects can be given via
+#' \code{params} (eg from the newProject() UI), in which case exactly those objects
+#' are exported.
 #'
 #' Files are written below outDir, in the sub-directory specified by
 #' each object's subDir slot. Their names are constructed from the baseName
@@ -309,11 +313,14 @@ importParam <- function(type, inFile)
 #' @param workflow Optional workflow object whose recorded parameters should be
 #'   exported instead of defaults. If a parameter class was recorded more than
 #'   once, the first recorded object is exported and a warning is issued.
+#' @param params Optional named list of \code{param} objects to export as-is
+#'   (eg from the newProject() UI settings). When given, \code{workflow} is
+#'   ignored and no classes are discovered.
 #'
 #' @return Invisibly, a character vector with the paths of the files written.
 #' @export
 exportAllParams <- function(type = "R", outDir = file.path(getwd(), "config"), overwrite = FALSE, clear = FALSE,
-                            workflow = NULL, advanced = TRUE)
+                            workflow = NULL, params = NULL, advanced = TRUE)
 {
     # UNDONE: update LLM'd docs
     # UNDONE: other function name?
@@ -324,52 +331,57 @@ exportAllParams <- function(type = "R", outDir = file.path(getwd(), "config"), o
     checkmate::assertChoice(type, c("R", "json", "yaml"), add = ac)
     checkmate::assertPathForOutput(outDir, overwrite = overwrite || clear, add = ac)
     checkmate::assertClass(workflow, "workflow", null.ok = TRUE, add = ac)
+    checkmate::assertList(params, types = "param", null.ok = TRUE, min.len = 1, add = ac)
     checkmate::reportAssertions(ac)
     
     if (clear && dir.exists(outDir))
         unlink(outDir, recursive = TRUE)
-
-    getSubclasses <- function(className)
-    {
-        classDef <- methods::getClassDef(className)
-        subclasses <- names(classDef@subclasses)
-        if (!length(subclasses))
-            return(character())
-        return(unique(c(subclasses, unlist(lapply(subclasses, getSubclasses)))))
-    }
     
-    classes <- getSubclasses("param")
-    classes <- classes[!sapply(classes, \(cn) methods::getClassDef(cn)@virtual)]
-
-    if (!is.null(workflow))
+    if (!is.null(params))
+        objs <- unname(params)
+    else
     {
-        wfSteps <- copy(steps(workflow))
-        classes <- classes[classes %in% wfSteps$paramClass]
-        if (length(classes) == 0)
-            stop("No parameter classes found for the specified workflow", call. = FALSE)
+        getSubclasses <- function(className)
+        {
+            classDef <- methods::getClassDef(className)
+            subclasses <- names(classDef@subclasses)
+            if (!length(subclasses))
+                return(character())
+            return(unique(c(subclasses, unlist(lapply(subclasses, getSubclasses)))))
+        }
+        
+        classes <- getSubclasses("param")
+        classes <- classes[!sapply(classes, \(cn) methods::getClassDef(cn)@virtual)]
+    
+        if (!is.null(workflow))
+        {
+            wfSteps <- copy(steps(workflow))
+            classes <- classes[classes %in% wfSteps$paramClass]
+            if (length(classes) == 0)
+                stop("No parameter classes found for the specified workflow", call. = FALSE)
 
-        wfSteps[, pHash := sapply(param, \(p) if (is.null(p)) NA else makeHash(p@data))]
-        wfStepsUn <- unique(wfSteps, by = c("paramClass", "pHash"))
-        duplicateClasses <- wfStepsUn[duplicated(paramClass)]$paramClass
+            wfSteps[, pHash := sapply(param, \(p) if (is.null(p)) NA else makeHash(p@data))]
+            wfStepsUn <- unique(wfSteps, by = c("paramClass", "pHash"))
+            duplicateClasses <- wfStepsUn[duplicated(paramClass)]$paramClass
 
-        if (length(duplicateClasses) > 0)
-            warning(sprintf("Multiple parameter objects recorded for %s; exporting the first recorded object for each class",
-                            paste(duplicateClasses, collapse = ", ")), call. = FALSE)
+            if (length(duplicateClasses) > 0)
+                warning(sprintf("Multiple parameter objects recorded for %s; exporting the first recorded object for each class",
+                                paste(duplicateClasses, collapse = ", ")), call. = FALSE)
 
-        workflowParams <- sapply(classes, \(cn) wfSteps$param[[match(cn, wfSteps$paramClass)]], simplify = FALSE)
+            workflowParams <- sapply(classes, \(cn) wfSteps$param[[match(cn, wfSteps$paramClass)]], simplify = FALSE)
+        }
+        
+        objs <- lapply(classes, \(cn) if (is.null(workflow)) new(cn, configDir = NULL) else workflowParams[[cn]])
     }
     
     ext <- if (type == "yaml") "yml" else type
-    files <- character(length(classes))
-    for (i in seq_along(classes))
+    files <- sapply(objs, \(o) file.path(outDir, o@subDir, paste0(o@baseName, ".", ext)))
+    for (i in seq_along(objs))
     {
-        obj <- if (is.null(workflow)) new(classes[[i]], configDir = NULL) else workflowParams[[classes[[i]]]]
-        dir <- file.path(outDir, obj@subDir)
+        dir <- baseName(files[[i]])
         if (!dir.exists(dir) && !dir.create(dir, recursive = TRUE))
             stop(sprintf("Unable to create output directory '%s'", dir), call. = FALSE)
-        
-        files[[i]] <- file.path(dir, paste0(obj@baseName, ".", ext))
-        export(obj, type, files[[i]], advanced = advanced)
+        export(objs[[i]], type, files[[i]], advanced = advanced)
     }
     
     return(invisible(files))

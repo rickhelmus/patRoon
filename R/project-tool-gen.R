@@ -1081,7 +1081,13 @@ doCreateProject <- function(CCSCalibrant, anaInfoTabs, settings, noDate = FALSE)
     
     if ("HTML" %in% settings$report$reportGen)
         genReportSettingsFile(file.path(settings$general$destination, "report.yml"))
-    
+
+    if (settings$general$interface == "new")
+    {
+        exportAllParams(type = "R", outDir = file.path(settings$general$destination, "config"),
+                        params = settingsToParamsP(settings, CCSCalibrant))
+    }
+
     code <- if (identical(settings$general$interface, "new"))
         getScriptCodeP(CCSCalibrant, aid, settings, noDate)
     else

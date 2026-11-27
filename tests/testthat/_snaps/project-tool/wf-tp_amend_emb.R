@@ -5,7 +5,7 @@ library(patRoon)
 # initialization
 # -------------------------
 
-workPath <- "<WORK_PATH>/test-np/new-tp_amend_emb"
+workPath <- "<WORK_PATH>/test-np/wf-tp_amend_emb"
 setwd(workPath)
 
 # Create analysis table
@@ -32,33 +32,28 @@ suspList <- patRoonData::suspectsPos
 # -------------------------
 
 wf <- workflow(anaInfo) %>%
-    # Features
-    # Find all features
-    # NOTE: see the reference manual for many more options
+
+    # ---- Features ----
     findFeaturesP("openms") %>%
-    # Group and align features between analyses
     groupFeaturesP("openms") %>%
-    # Basic rule based filtering
     filterP(FilterFeatGroupsParam()) %>%
-    # Update group properties
     updateGroups(what = c("ret", "mz", "mobility"), intWeight = FALSE) %>%
-    # Suspect screening
-    # NOTE: onlyHits is set to FALSE to ensure TPs can be found below
+
+    # ---- Suspect screening ----
     # Set adduct to NULL if suspect list contains an adduct column
     screenSuspectsP(suspects = suspList, adduct = "[M+H]+", onlyHits = FALSE) %>%
-    # Transformation products
-    # Obtain TPs
+
+    # ---- Transformation products ----
     generateTPsP("cts") %>%
-    # Screen TPs
-    # Amend with TP screening
-    screenSuspectsP(suspects = convertToSuspects(.$TPs), onlyHits = TRUE, amend = TRUE) %>%
-    # Parent and TP linkage
+    screenSuspectsP(suspects = .$TPs, onlyHits = TRUE, amend = TRUE) %>%
+
+    # ---- Parent and TP linkage ----
     # You probably want to prioritize the data before componentization. Please see the handbook for more info.
     generateComponentsP("tp") %>%
     # You may want to configure the filtering step below. By default it does nothing.
     filterP(FilterComponentsTPsParam()) %>%
     # Only keep linked feature groups
     .[, results = TRUE] %>%
-    # Reporting
-    # Advanced report settings can be edited in the report.yml file.
+
+    # ---- Reporting ----
     report(settingsFile = "report.yml", openReport = TRUE)

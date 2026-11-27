@@ -5,7 +5,7 @@ library(patRoon)
 # initialization
 # -------------------------
 
-workPath <- "<WORK_PATH>/test-np/new-sets_istd"
+workPath <- "<WORK_PATH>/test-np/wf-sets_istd"
 setwd(workPath)
 
 # NOTE: please set to a valid data.frame with analysis information. See ?`analysis-information` for more details.
@@ -31,22 +31,19 @@ ISTDListNeg <- read.csv("istd-neg")
 # -------------------------
 
 wf <- workflowSet(positive = anaInfoPos, negative = anaInfoNeg) %>%
-    # Features
-    # Find all features
-    # NOTE: see the reference manual for many more options
+
+    # ---- Features ----
     findFeaturesP("openms") %>%
     makeSet(adducts = c("[M+H]+", "[M-H]-")) %>%
-    # Group and align features between analyses
     groupFeaturesP("openms") %>%
-    # Basic rule based filtering
     filterP(FilterFeatGroupsParam()) %>%
-    # Update group properties
     updateGroups(what = c("ret", "mz", "mobility"), intWeight = FALSE) %>%
-    # Normalization
+
+    # ---- Normalization ----
     normIntsP(NormIntsParam(), standards = c(ISTDListPos, ISTDListNeg)) %>%
-    # Suspect screening
-    # Set onlyHits to FALSE to retain features without suspects (eg for full NTA)
+
+    # ---- Suspect screening ----
     screenSuspectsP(suspects = list(suspListPos, suspListNeg), onlyHits = TRUE) %>%
-    # Reporting
-    # Advanced report settings can be edited in the report.yml file.
+
+    # ---- Reporting ----
     report(settingsFile = "report.yml", openReport = TRUE)

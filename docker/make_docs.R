@@ -37,7 +37,7 @@ if (!is.null(Sys.getenv("PATROON_SIRUSER")) && nzchar(Sys.getenv("PATROON_SIRUSE
 }
 
 pkgdown::clean_site()
-pkgdown::build_site(examples = FALSE)
+pkgdown::build_site(examples = FALSE, quiet = FALSE, preview = FALSE)
 
 # HACK HACK HACK: re-enable bookdown files again...
 file.rename(disabledRmds, origRmds)

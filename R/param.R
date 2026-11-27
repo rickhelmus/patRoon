@@ -294,14 +294,13 @@ importParam <- function(type, inFile)
     return(ret)
 }
 
-#' Export parameter classes with their default values, workflow parameters, or given param objects
+#' Export parameter classes with default values, workflow parameters, or given param objects
 #'
-#' By default, discovers all concrete classes derived from the internal param class,
-#' constructs each class with its defaults or uses its recorded parameters from
-#' a workflow, and exports it using the same format as export for an individual
-#' parameter object. Alternatively, a list of param objects can be given via
-#' \code{params} (eg from the newProject() UI), in which case exactly those objects
-#' are exported.
+#' By default (\code{params = NULL}), discovers all concrete classes derived from the internal
+#' param class and constructs each with its default values. Alternatively, \code{params} can be
+#' a \code{workflow} object, in which case the parameter objects recorded in the workflow's steps
+#' are exported instead of defaults, or a list of \code{param} objects (eg from the newProject()
+#' UI), in which case exactly those objects are exported.
 #'
 #' Files are written below outDir, in the sub-directory specified by
 #' each object's subDir slot. Their names are constructed from the baseName
@@ -310,19 +309,17 @@ importParam <- function(type, inFile)
 #' @param type The output format: R, json, or yaml.
 #' @param outDir The root output directory. Defaults to the current working
 #'   directory.
-#' @param workflow Optional workflow object whose recorded parameters should be
-#'   exported instead of defaults. If a parameter class was recorded more than
-#'   once, the first recorded object is exported and a warning is issued.
-#' @param params Optional named list of \code{param} objects to export as-is
-#'   (eg from the newProject() UI settings). When given, \code{workflow} is
-#'   ignored and no classes are discovered.
+#' @param params Optional argument limiting which parameters are exported: \code{NULL} to export
+#'   all discovered parameter classes with default values, a \code{workflow} object to export its
+#'   recorded parameters (if a parameter class was recorded more than once, the first recorded
+#'   object is exported and a warning is issued), or a named list of \code{param} objects to
+#'   export as-is (eg from the newProject() UI settings), in which case no classes are discovered.
 #'
 #' @return Invisibly, a character vector with the paths of the files written.
 #' @export
 exportAllParams <- function(type = "R", outDir = file.path(getwd(), "config"), overwrite = FALSE, clear = FALSE,
-                            workflow = NULL, params = NULL, advanced = TRUE)
+                            params = NULL, advanced = TRUE)
 {
-    # UNDONE: update LLM'd docs
     # UNDONE: other function name?
     # UNDONE: see why function is slow
     
@@ -330,14 +327,20 @@ exportAllParams <- function(type = "R", outDir = file.path(getwd(), "config"), o
     aapply(checkmate::assertFlag, . ~ overwrite, clear, advanced, fixed = list(add = ac))
     checkmate::assertChoice(type, c("R", "json", "yaml"), add = ac)
     checkmate::assertPathForOutput(outDir, overwrite = overwrite || clear, add = ac)
-    checkmate::assertClass(workflow, "workflow", null.ok = TRUE, add = ac)
-    checkmate::assertList(params, types = "param", null.ok = TRUE, min.len = 1, add = ac)
+    checkmate::assert(
+        checkmate::checkNull(params),
+        checkmate::checkClass(params, "workflow"),
+        checkmate::checkList(params, types = "param", min.len = 1),
+        .var.name = "params", add = ac
+    )
     checkmate::reportAssertions(ac)
     
     if (clear && dir.exists(outDir))
         unlink(outDir, recursive = TRUE)
     
-    if (!is.null(params))
+    isWorkflow <- !is.null(params) && inherits(params, "workflow")
+    
+    if (!is.null(params) && !isWorkflow)
         objs <- unname(params)
     else
     {
@@ -353,9 +356,9 @@ exportAllParams <- function(type = "R", outDir = file.path(getwd(), "config"), o
         classes <- getSubclasses("param")
         classes <- classes[!sapply(classes, \(cn) methods::getClassDef(cn)@virtual)]
     
-        if (!is.null(workflow))
+        if (isWorkflow)
         {
-            wfSteps <- copy(steps(workflow))
+            wfSteps <- copy(steps(params))
             classes <- classes[classes %in% wfSteps$paramClass]
             if (length(classes) == 0)
                 stop("No parameter classes found for the specified workflow", call. = FALSE)
@@ -371,14 +374,14 @@ exportAllParams <- function(type = "R", outDir = file.path(getwd(), "config"), o
             workflowParams <- sapply(classes, \(cn) wfSteps$param[[match(cn, wfSteps$paramClass)]], simplify = FALSE)
         }
         
-        objs <- lapply(classes, \(cn) if (is.null(workflow)) new(cn, configDir = NULL) else workflowParams[[cn]])
+        objs <- lapply(classes, \(cn) if (!isWorkflow) new(cn, configDir = NULL) else workflowParams[[cn]])
     }
     
     ext <- if (type == "yaml") "yml" else type
     files <- sapply(objs, \(o) file.path(outDir, o@subDir, paste0(o@baseName, ".", ext)))
     for (i in seq_along(objs))
     {
-        dir <- baseName(files[[i]])
+        dir <- dirname(files[[i]])
         if (!dir.exists(dir) && !dir.create(dir, recursive = TRUE))
             stop(sprintf("Unable to create output directory '%s'", dir), call. = FALSE)
         export(objs[[i]], type, files[[i]], advanced = advanced)

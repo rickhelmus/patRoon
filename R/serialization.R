@@ -49,7 +49,7 @@ serializationMapping <- function(class)
 jsonEncodeValue <- function(x)
 {
     if (is.null(x))
-        return(list(`$patRoon` = "null"))
+        return(list(`$Rtype` = "null"))
     if (checkmate::testDataFrame(x))
     {
         n <- if (length(names(x)))
@@ -62,7 +62,7 @@ jsonEncodeValue <- function(x)
             else
                 length(rn)
         }
-        return(list(`$patRoon` = "table", columns = lapply(x, jsonEncodeValue), names = names(x),
+        return(list(`$Rtype` = "table", columns = lapply(x, jsonEncodeValue), names = names(x),
                     types = lapply(x, typeof), nrow = n))
     }
     if (checkmate::testList(x))
@@ -70,24 +70,24 @@ jsonEncodeValue <- function(x)
     cls <- class(x)
     if (is.factor(x)) x <- as.character(x)
     if (length(x) == 0)
-        return(list(`$patRoon` = "vector", type = typeof(x), class = cls, values = list()))
+        return(list(`$Rtype` = "vector", type = typeof(x), class = cls, values = list()))
     vals <- lapply(seq_along(x), function(i)
     {
         if (is.na(x[i]))
-            list(`$patRoon` = "NA", type = typeof(x))
+            list(`$Rtype` = "NA", type = typeof(x))
         else
             unname(x[i])
     })
-    list(`$patRoon` = "vector", type = typeof(x), class = cls, values = vals)
+    list(`$Rtype` = "vector", type = typeof(x), class = cls, values = vals)
 }
 
 jsonDecodeValue <- function(x)
 {
-    if (checkmate::testList(x) && identical(x$`$patRoon`, "null"))
+    if (checkmate::testList(x) && identical(x$`$Rtype`, "null"))
         return(NULL)
-    if (checkmate::testList(x) && identical(x$`$patRoon`, "NA"))
+    if (checkmate::testList(x) && identical(x$`$Rtype`, "NA"))
         return(switch(x$type, logical = NA, integer = NA_integer_, double = NA_real_, character = NA_character_, NA))
-    if (checkmate::testList(x) && identical(x$`$patRoon`, "vector"))
+    if (checkmate::testList(x) && identical(x$`$Rtype`, "vector"))
     {
         vals <- lapply(x$values, jsonDecodeValue)
         if (!length(vals))
@@ -115,7 +115,7 @@ jsonDecodeValue <- function(x)
             out <- factor(out)
         return(out)
     }
-    if (checkmate::testList(x) && identical(x$`$patRoon`, "table"))
+    if (checkmate::testList(x) && identical(x$`$Rtype`, "table"))
     {
         cols <- lapply(x$columns, jsonDecodeValue)
         names(cols) <- x$names
@@ -224,7 +224,7 @@ upgradeSerializedObject <- function(document, schema)
 #' @param pretty Format JSON for readability.
 #' @return A character scalar containing JSON.
 #' @export
-serializeObj <- function(object, connection = NULL, ..., pretty = FALSE)
+serializeObj <- function(object, pretty = FALSE)
 {
     checkmate::assertClass(object, "workflowStep")
     cls <- class(object)[1]

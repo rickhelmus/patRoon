@@ -80,7 +80,7 @@ features <- setClass("features",
     optional = c("featureQualityNames", "hasIMS", "fromIMS"),
     tables = list(
         features = list(columns = list(mz = list(type = "double", optional = FALSE),
-                                       rt = list(type = "double", optional = FALSE),
+                                       ret = list(type = "double", optional = FALSE),
                                        intensity = list(type = "double", optional = FALSE)), additional = TRUE),
         analysisInfo = list(columns = list(analysis = list(type = "character", optional = FALSE)), additional = TRUE)))
 .featuresJSONMapping <- list(

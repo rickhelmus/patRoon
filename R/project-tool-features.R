@@ -458,7 +458,7 @@ defaultFeaturesSettings <- function()
 upgradeFeaturesSettings <- function(settings)
 {
     if (settings$version != 1L)
-        return(settings)
+        return(settings$features)
 
     ret <- defaultFeaturesSettings()
     ret$suspects <- list(single = settings$suspectList,

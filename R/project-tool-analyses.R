@@ -625,8 +625,8 @@ defaultAnalysesSettings <- function()
 upgradeAnalysesSettings <- function(settings)
 {
     if (settings$version != 1L)
-        return(settings)
-    
+        return(settings$analyses)
+
     # NOTE: this updates from first file version
     return(modifyList(defaultAnalysesSettings(), list(
         analysisTableFileCSV = settings$analysisTableFile,

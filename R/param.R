@@ -284,9 +284,10 @@ importParam <- function(type, inFile)
     ret <- new(imp$class, configDir = NULL)
     ret@version <- imp$version
     ret@date <- as.POSIXct(imp$date)
-    
     if (!is.null(imp$advanced))
         ret@data <- modifyList(imp$data, imp$advanced, keep.null = TRUE)
+    else
+        ret@data <- imp$data
     
     # UNDONE: handle version updates
     

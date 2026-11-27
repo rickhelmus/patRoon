@@ -224,8 +224,9 @@ upgradeSerializedObject <- function(document, schema)
 #' @param pretty Format JSON for readability.
 #' @return A character scalar containing JSON.
 #' @export
-serializeFeatures <- function(object, pretty = FALSE)
+serializeObj <- function(object, connection = NULL, ..., pretty = FALSE)
 {
+    checkmate::assertClass(object, "workflowStep")
     cls <- class(object)[1]
     schema <- serializationSchema(cls)
     mapping <- serializationMapping(cls)
@@ -242,9 +243,9 @@ serializeFeatures <- function(object, pretty = FALSE)
 #' @param json JSON text or path to a JSON file.
 #' @return A reconstructed object of the registered class.
 #' @export
-deserializeFeatures <- function(json)
+deserializeObj <- function(json)
 {
-    checkmate::assertString(json, na.ok = FALSE, any.missing = FALSE, min.chars = 1)
+    checkmate::assertString(json, na.ok = FALSE, min.chars = 1)
     if (file.exists(json))
         json <- paste(readLines(json, warn = FALSE), collapse = "\n")
     doc <- jsonlite::fromJSON(json, simplifyVector = FALSE)

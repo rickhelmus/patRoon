@@ -6,22 +6,22 @@
 # schema and mapping beside its class, and have a reconstruction codec here.
 .serializationRegistry <- list(
     features = list(schema = .featuresJSONSchema, mapping = .featuresJSONMapping,
-                    construct = function(fields) stop("The virtual features class cannot be instantiated", call. = FALSE)),
+                    construct = NULL),
     featuresOpenMS = list(schema = .featuresOpenMSSchema, mapping = .featuresOpenMSMapping,
-                          construct = function(fields) {
-                              algorithm <- fields$algorithm
+                          construct = function(fields)
+                          {
                               fields$algorithm <- NULL
-                              obj <- do.call(featuresOpenMS, fields)
-                              obj@algorithm <- algorithm
-                              obj
+                              do.call(featuresOpenMS, fields)
                           }))
 
 serializationSchema <- function(class)
 {
     reg <- .serializationRegistry[[class]]
-    if (is.null(reg)) stop("Unsupported serialized class: ", class, call. = FALSE)
+    if (is.null(reg))
+        stop("Unsupported serialized class: ", class, call. = FALSE)
     schema <- reg$schema
-    if (!is.null(schema$include)) {
+    if (!is.null(schema$include))
+    {
         parent <- serializationSchema(schema$include)
         schema$fields <- c(parent$fields, schema$fields)
         schema$optional <- unique(c(parent$optional, schema$optional))
@@ -34,17 +34,21 @@ serializationSchema <- function(class)
 serializationMapping <- function(class)
 {
     reg <- .serializationRegistry[[class]]
-    if (is.null(reg)) stop("Unsupported serialized class: ", class, call. = FALSE)
+    if (is.null(reg))
+        stop("Unsupported serialized class: ", class, call. = FALSE)
     mapping <- reg$mapping
     parent <- reg$schema$include
-    if (!is.null(parent)) mapping <- c(serializationMapping(parent), mapping)
+    if (!is.null(parent))
+        mapping <- c(serializationMapping(parent), mapping)
     mapping
 }
 
 jsonEncodeValue <- function(x)
 {
-    if (is.null(x)) return(list(`$patRoon` = "null"))
-    if (checkmate::testDataFrame(x) || data.table::is.data.table(x)) {
+    if (is.null(x))
+        return(list(`$patRoon` = "null"))
+    if (checkmate::testDataFrame(x))
+    {
         n <- if (length(names(x))) nrow(x) else {
             rn <- attr(x, "row.names")
             if (checkmate::testInteger(rn, len = 2L) && is.na(rn[[1]]) && rn[[2]] < 0L) -rn[[2]] else length(rn)
@@ -52,22 +56,30 @@ jsonEncodeValue <- function(x)
         return(list(`$patRoon` = "table", columns = lapply(x, jsonEncodeValue), names = names(x),
                     types = lapply(x, typeof), nrow = n))
     }
-    if (checkmate::testList(x)) return(lapply(x, jsonEncodeValue))
+    if (checkmate::testList(x))
+        return(lapply(x, jsonEncodeValue))
     cls <- class(x)
     if (is.factor(x)) x <- as.character(x)
-    if (length(x) == 0) return(list(`$patRoon` = "vector", type = typeof(x), class = cls, values = list()))
-    vals <- lapply(seq_along(x), function(i) {
-        if (is.na(x[i])) list(`$patRoon` = "NA", type = typeof(x)) else unname(x[i])
+    if (length(x) == 0)
+        return(list(`$patRoon` = "vector", type = typeof(x), class = cls, values = list()))
+    vals <- lapply(seq_along(x), function(i)
+    {
+        if (is.na(x[i]))
+            list(`$patRoon` = "NA", type = typeof(x))
+        else
+            unname(x[i])
     })
     list(`$patRoon` = "vector", type = typeof(x), class = cls, values = vals)
 }
 
 jsonDecodeValue <- function(x)
 {
-    if (checkmate::testList(x) && identical(x$`$patRoon`, "null")) return(NULL)
+    if (checkmate::testList(x) && identical(x$`$patRoon`, "null"))
+        return(NULL)
     if (checkmate::testList(x) && identical(x$`$patRoon`, "NA"))
         return(switch(x$type, logical = NA, integer = NA_integer_, double = NA_real_, character = NA_character_, NA))
-    if (checkmate::testList(x) && identical(x$`$patRoon`, "vector")) {
+    if (checkmate::testList(x) && identical(x$`$patRoon`, "vector"))
+    {
         vals <- lapply(x$values, jsonDecodeValue)
         if (!length(vals)) {
             out <- switch(x$type, logical = logical(), integer = integer(), double = double(),
@@ -80,49 +92,64 @@ jsonDecodeValue <- function(x)
         if (identical(x$class, "factor")) out <- factor(out)
         return(out)
     }
-    if (checkmate::testList(x) && identical(x$`$patRoon`, "table")) {
+    if (checkmate::testList(x) && identical(x$`$patRoon`, "table"))
+    {
         cols <- lapply(x$columns, jsonDecodeValue)
         names(cols) <- x$names
         for (i in seq_along(cols)) {
             typ <- x$types[[i]]
-            if (!is.null(typ)) cols[[i]] <- switch(typ, logical = as.logical(cols[[i]]), integer = as.integer(cols[[i]]),
-                double = as.numeric(cols[[i]]), character = as.character(cols[[i]]), cols[[i]])
+            if (!is.null(typ))
+            {
+                cols[[i]] <- switch(typ,
+                                    logical = as.logical(cols[[i]]),
+                                    integer = as.integer(cols[[i]]),
+                                    double = as.numeric(cols[[i]]),
+                                    character = as.character(cols[[i]]),
+                                    cols[[i]])
+            }
         }
         if (!length(cols)) {
             n <- if (length(x$nrow) == 1L) as.integer(x$nrow) else 0L
-            if (n > 0L) return(structure(list(), class = "data.frame", row.names = seq_len(n)))
+            if (n > 0L)
+                return(structure(list(), class = "data.frame", row.names = seq_len(n)))
             return(data.table::as.data.table(stats::setNames(list(), character())))
         }
         return(data.table::as.data.table(cols))
     }
-    if (checkmate::testList(x)) return(lapply(x, jsonDecodeValue))
+    if (checkmate::testList(x))
+        return(lapply(x, jsonDecodeValue))
     x
 }
 
 validateSerializedValue <- function(value, type, name)
 {
     ok <- switch(type,
-        `table-list` = checkmate::testList(value) && all(vapply(value, function(x) data.table::is.data.table(x) || checkmate::testDataFrame(x), logical(1))),
-        table = data.table::is.data.table(value) || checkmate::testDataFrame(value),
-        `string[]` = checkmate::testCharacter(value),
+        `table-list` = checkmate::testList(value, types = "data.frame"),
+        table = checkmate::testDataFrame(value),
+        character = checkmate::testCharacter(value),
         string = checkmate::testString(value, na.ok = FALSE),
-        logical = checkmate::testFlag(value, na.ok = TRUE),
+        logical = checkmate::testFlag(value),
         TRUE)
-    if (!ok) stop("Invalid value for declared field '", name, "' (expected ", type, ")", call. = FALSE)
+    if (!ok)
+        stop("Invalid value for declared field '", name, "' (expected ", type, ")", call. = FALSE)
 }
 
 validateSerializedFields <- function(fields, schema)
 {
     unknown <- setdiff(names(fields), names(schema$fields))
-    if (length(unknown)) stop("Unknown serialized field(s): ", paste(unknown, collapse = ", "), call. = FALSE)
+    if (length(unknown))
+        stop("Unknown serialized field(s): ", paste(unknown, collapse = ", "), call. = FALSE)
     missing <- setdiff(names(schema$fields), c(names(fields), schema$optional))
-    if (length(missing)) stop("Missing required serialized field(s): ", paste(missing, collapse = ", "), call. = FALSE)
+    if (length(missing))
+        stop("Missing required serialized field(s): ", paste(missing, collapse = ", "), call. = FALSE)
     for (nm in names(fields)) validateSerializedValue(fields[[nm]], schema$fields[[nm]], nm)
 
     for (nm in names(schema$tables)) {
-        if (is.null(fields[[nm]])) next
+        if (is.null(fields[[nm]]))
+            next
         if (identical(schema$fields[[nm]], "table-list")) {
-            for (tab in fields[[nm]]) validateTableSchema(tab, schema$tables[[nm]], nm)
+            for (tab in fields[[nm]])
+                validateTableSchema(tab, schema$tables[[nm]], nm)
         } else {
             validateTableSchema(fields[[nm]], schema$tables[[nm]], nm)
         }
@@ -134,12 +161,14 @@ validateTableSchema <- function(tab, rule, name)
 {
     for (nm in names(rule$columns)) {
         col <- rule$columns[[nm]]
-        if (!nm %in% names(tab) && !isTRUE(col$optional)) stop("Missing required column '", nm, "' in ", name, call. = FALSE)
+        if (!nm %in% names(tab) && !isTRUE(col$optional))
+            stop("Missing required column '", nm, "' in ", name, call. = FALSE)
         if (nm %in% names(tab) && !identical(typeof(tab[[nm]]), col$type))
             stop("Bad declared type for column '", nm, "' in ", name, call. = FALSE)
     }
     extra <- setdiff(names(tab), names(rule$columns))
-    if (length(extra) && !isTRUE(rule$additional)) stop("Unknown columns in ", name, call. = FALSE)
+    if (length(extra) && !isTRUE(rule$additional))
+        stop("Unknown columns in ", name, call. = FALSE)
 }
 
 upgradeSerializedObject <- function(document, schema)
@@ -148,7 +177,8 @@ upgradeSerializedObject <- function(document, schema)
         stop("Unsupported ", document$class, " JSON version: ", document$version, call. = FALSE)
     while (document$version < schema$version) {
         migration <- schema$migrations[[as.character(document$version)]]
-        if (!checkmate::testFunction(migration)) stop("No migration available for ", document$class, " JSON version ", document$version, call. = FALSE)
+        if (!checkmate::testFunction(migration))
+            stop("No migration available for ", document$class, " JSON version ", document$version, call. = FALSE)
         document <- migration(document)
     }
     document
@@ -156,12 +186,12 @@ upgradeSerializedObject <- function(document, schema)
 
 #' Serialize supported feature objects to JSON
 #'
-#' Uses class schemas and mappings to encode the `features` base fields and
-#' supported `featuresOpenMS` objects. Declared core columns are validated while
-#' additional algorithm-specific columns are retained. Typed missing values and
-#' NULL are encoded with explicit sentinels. Only `featuresOpenMS` can be
-#' reconstructed; other derived feature classes are not supported.
-#' @param object A registered feature object (`featuresOpenMS` is concrete).
+#' Uses class schemas and mappings to encode registered feature objects.
+#' Declared core columns are validated while additional algorithm-specific
+#' columns are retained. Typed missing values and
+#' NULL are encoded with explicit sentinels. Objects can be reconstructed when
+#' their registered class declares a constructor.
+#' @param object A registered feature object.
 #' @param pretty Format JSON for readability.
 #' @return A character scalar containing JSON.
 #' @export
@@ -180,24 +210,25 @@ serializeFeatures <- function(object, pretty = FALSE)
 #' Deserialize supported feature objects from JSON
 #'
 #' Validates document version, schema fields, and declared columns before
-#' reconstruction. This initial implementation supports only `featuresOpenMS`;
-#' the `features` schema is reusable but its virtual class is not instantiated.
+#' reconstruction. The registered class must declare a reconstruction constructor.
 #' @param json JSON text or path to a JSON file.
-#' @return A reconstructed `featuresOpenMS` object.
+#' @return A reconstructed object of the registered class.
 #' @export
 deserializeFeatures <- function(json)
 {
-    if (!checkmate::testString(json, na.ok = FALSE)) stop("json must be a single string", call. = FALSE)
-    if (file.exists(json)) json <- paste(readLines(json, warn = FALSE), collapse = "\n")
+    if (!checkmate::testString(json, na.ok = FALSE))
+        stop("json must be a single string", call. = FALSE)
+    if (file.exists(json))
+        json <- paste(readLines(json, warn = FALSE), collapse = "\n")
     doc <- jsonlite::fromJSON(json, simplifyVector = FALSE)
-    if (is.null(doc$class)) stop("Unknown serialized class", call. = FALSE)
+    if (is.null(doc$class))
+        stop("Unknown serialized class", call. = FALSE)
     schema <- serializationSchema(doc$class)
     doc <- upgradeSerializedObject(doc, schema)
     fields <- lapply(doc$fields, jsonDecodeValue)
     validateSerializedFields(fields, schema)
-    if (!identical(doc$class, "featuresOpenMS"))
-        stop("The virtual features class cannot be instantiated", call. = FALSE)
-    fields$analysisInfo <- data.table::as.data.table(fields$analysisInfo)
-    fields$features <- lapply(fields$features, data.table::as.data.table)
-    .serializationRegistry[[doc$class]]$construct(fields)
+    constructor <- .serializationRegistry[[doc$class]]$construct
+    if (!checkmate::testFunction(constructor))
+        stop("Serialized class cannot be instantiated: ", doc$class, call. = FALSE)
+    constructor(fields)
 }

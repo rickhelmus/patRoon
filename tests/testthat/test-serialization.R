@@ -5,7 +5,7 @@ test_that("production serialize/deserialize preserves typed missing and NULL val
                                  characterNA = NA_character_, extra = I(list(NULL, NA_integer_)))
     obj <- featuresOpenMS(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
                          hasIMS = FALSE, fromIMS = FALSE)
-    decoded <- deserializeFeatures(serializeFeatures(obj))
+    decoded <- deserializeObj(serializeObj(obj))
     expect_s4_class(decoded, "featuresOpenMS")
     expect_identical(decoded@analysisInfo$replicate, NA_character_)
     expect_null(decoded@analysisInfo$optional[[1]])
@@ -35,7 +35,7 @@ test_that("serialization schema resolves parent declarations and limits support"
 })
 
 test_that("deserialization uses each registered constructor", {
-    expect_error(deserializeFeatures(jsonlite::toJSON(
+    expect_error(deserializeObj(jsonlite::toJSON(
         list(class = "features", version = 1L,
              fields = list(features = jsonEncodeValue(list()),
                            analysisInfo = jsonEncodeValue(data.table::data.table(analysis = character())),
@@ -45,7 +45,7 @@ test_that("deserialization uses each registered constructor", {
     obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),
                           features = list(a = data.table::data.table(mz = 1, rt = 2, intensity = 3)),
                           featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
-    expect_identical(algorithm(deserializeFeatures(serializeFeatures(obj))), "openms")
+    expect_identical(algorithm(deserializeObj(serializeObj(obj))), "openms")
 })
 
 test_that("serialized table validation is driven by schema declarations", {
@@ -67,23 +67,23 @@ test_that("serialized table validation is driven by schema declarations", {
 
 test_that("feature documents enforce required and declared types", {
     base <- list(class = "featuresOpenMS", version = 1L, fields = list())
-    expect_error(deserializeFeatures(jsonlite::toJSON(base, auto_unbox = TRUE)), "Missing required")
+    expect_error(deserializeObj(jsonlite::toJSON(base, auto_unbox = TRUE)), "Missing required")
     obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),
                           features = list(a = data.table::data.table(mz = 1, rt = 2, intensity = 3)),
                           featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
-    doc <- jsonlite::fromJSON(serializeFeatures(obj), simplifyVector = FALSE)
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
     doc$fields$analysisInfo <- jsonEncodeValue(data.table::data.table(analysis = 1L))
-    expect_error(deserializeFeatures(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Bad declared type")
-    doc <- jsonlite::fromJSON(serializeFeatures(obj), simplifyVector = FALSE)
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Bad declared type")
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
     doc$fields$featureQualityNames <- NULL
-    expect_no_error(deserializeFeatures(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")))
+    expect_no_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")))
 })
 
 test_that("additional feature columns and empty typed tables survive", {
     obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),
                           features = list(a = data.table::data.table(mz = double(), rt = double(), intensity = double(), extra = integer())),
                           featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
-    out <- deserializeFeatures(serializeFeatures(obj))
+    out <- deserializeObj(serializeObj(obj))
     expect_identical(out@features[[1]], obj@features[[1]])
     expect_equal(nrow(out@features[[1]]), 0L)
 })
@@ -104,17 +104,17 @@ test_that("empty typed vectors survive encoding", {
 })
 
 test_that("serialization checks versions and required feature columns", {
-    expect_error(deserializeFeatures('{"class":"featuresOpenMS","version":99,"fields":{}}'), "version")
+    expect_error(deserializeObj('{"class":"featuresOpenMS","version":99,"fields":{}}'), "version")
     obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),
                           features = list(a = data.table::data.table(mz = 1, rt = 2, intensity = 3)),
                           featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
-    doc <- jsonlite::fromJSON(serializeFeatures(obj), simplifyVector = FALSE)
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
     doc$fields$analysisInfo <- jsonEncodeValue(data.table::data.table(replicate = "r"))
-    expect_error(deserializeFeatures(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Missing required column")
-    doc <- jsonlite::fromJSON(serializeFeatures(obj), simplifyVector = FALSE)
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Missing required column")
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
     doc$fields$features[[1]] <- jsonEncodeValue(data.table::data.table(rt = 2, intensity = 3))
-    expect_error(deserializeFeatures(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Missing required column 'mz'")
-    doc <- jsonlite::fromJSON(serializeFeatures(obj), simplifyVector = FALSE)
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Missing required column 'mz'")
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
     doc$fields$features[[1]] <- jsonEncodeValue(data.table::data.table(mz = 1L, rt = 2, intensity = 3))
-    expect_error(deserializeFeatures(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Bad declared type for column 'mz'")
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Bad declared type for column 'mz'")
 })

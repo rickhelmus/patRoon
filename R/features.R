@@ -75,7 +75,7 @@ features <- setClass("features",
 # are type checked; algorithm-specific properties remain permitted.
 .featuresJSONSchema <- list(class = "features", version = 1L,
     description = "Feature tables and analysis metadata.", include = NULL,
-    fields = list(features = "table-list", analysisInfo = "table", featureQualityNames = "string[]",
+    fields = list(features = "table-list", analysisInfo = "table", featureQualityNames = "character",
                   hasIMS = "logical", fromIMS = "logical", algorithm = "string"),
     optional = c("featureQualityNames", "hasIMS", "fromIMS"),
     tables = list(

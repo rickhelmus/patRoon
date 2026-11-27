@@ -5,7 +5,6 @@ test_that("production serialize/deserialize preserves typed missing and NULL val
                                  characterNA = NA_character_, extra = I(list(NULL, NA_integer_)))
     obj <- featuresOpenMS(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
                          hasIMS = FALSE, fromIMS = FALSE)
-    obj@algorithm <- "custom-openms-pipeline"
     decoded <- deserializeFeatures(serializeFeatures(obj))
     expect_s4_class(decoded, "featuresOpenMS")
     expect_identical(decoded@analysisInfo$replicate, NA_character_)
@@ -14,7 +13,7 @@ test_that("production serialize/deserialize preserves typed missing and NULL val
                      ft[, .(logicalNA, integerNA, doubleNA, characterNA)])
     expect_null(decoded@features[[1]]$extra[[1]])
     expect_identical(decoded@features[[1]]$extra[[2]], NA_integer_)
-    expect_identical(algorithm(decoded), "custom-openms-pipeline")
+    expect_identical(algorithm(decoded), "openms")
 })
 
 test_that("JSON codecs distinguish NULL and NA", {
@@ -33,6 +32,20 @@ test_that("serialization schema resolves parent declarations and limits support"
     expect_true(all(c("mz", "rt", "intensity") %in% names(sch$tables$features$columns)))
     expect_true(sch$tables$features$additional)
     expect_error(serializationSchema("featuresBruker"), "Unsupported serialized class")
+})
+
+test_that("deserialization uses each registered constructor", {
+    expect_error(deserializeFeatures(jsonlite::toJSON(
+        list(class = "features", version = 1L,
+             fields = list(features = jsonEncodeValue(list()),
+                           analysisInfo = jsonEncodeValue(data.table::data.table(analysis = character())),
+                           algorithm = jsonEncodeValue("openms"))), auto_unbox = TRUE)),
+        "Serialized class cannot be instantiated: features")
+
+    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),
+                          features = list(a = data.table::data.table(mz = 1, rt = 2, intensity = 3)),
+                          featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
+    expect_identical(algorithm(deserializeFeatures(serializeFeatures(obj))), "openms")
 })
 
 test_that("serialized table validation is driven by schema declarations", {

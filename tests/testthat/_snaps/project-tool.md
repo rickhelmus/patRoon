@@ -11,6 +11,9 @@
       $general$scriptFile
       [1] "process-mod.R"
       
+      $general$interface
+      [1] "legacy"
+      
       $general$createRStudioProj
       [1] TRUE
       

@@ -131,7 +131,7 @@ defaultTPSettings <- function()
 upgradeTPsSettings <- function(settings)
 {
     if (settings$version != 1L)
-        return(settings)
+        return(settings$TPs)
 
     ret <- modifyList(defaultTPSettings(), settings[c("TPGenInput", "TPSuspectList", "TPDoMFDB")])
     if (settings$doTPs)

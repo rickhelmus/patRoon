@@ -8,13 +8,17 @@ newProjectGeneralUI <- function(id)
     tagList(
         miniUI::miniContentPanel(
             fillCol(
-                flex = c(1, NA, 1, NA, 1),
+                flex = NA,
                 fillRow(
+                    height = 140,
                     fillCol(
-                        height = 105,
+                        # height = 150,
+                        flex = NA,
                         width = "90%",
                         fileSelect(ns("destination"), ns("destinationButton"), "Project destination"),
-                        checkboxInput(ns("createRStudioProj"), "Create (and open) RStudio project")
+                        checkboxInput(ns("createRStudioProj"), "Create (and open) RStudio project"),
+                        radioButtons(ns("interface"), "Script interface",
+                                     c("Legacy" = "legacy", "Workflow" = "workflow"), inline = TRUE)
                     ),
                     fillCol(
                         height = 100,
@@ -22,9 +26,13 @@ newProjectGeneralUI <- function(id)
                         textNote("If empty then code is added to the currently opened file.")
                     )
                 ),
-                hr(),
+                fillCol(
+                    height = 30,
+                    hr()
+                ),
                 fillRow(
                     flex = c(1, 2),
+                    height = 90,
                     width = "90%",
                     radioButtons(ns("IMSMode"), "Mobility asignment",
                                  c("none", "directly during feature detection" = "direct",
@@ -57,8 +65,14 @@ newProjectGeneralUI <- function(id)
                         )
                     )
                 ),
-                hr(),
-                radioButtons(ns("ionization"), "Ionization", c("positive", "negative", "both (sets)" = "both"))
+                fillCol(
+                    height = 30,
+                    hr()
+                ),
+                fillCol(
+                    height = 90,
+                    radioButtons(ns("ionization"), "Ionization", c("positive", "negative", "both (sets)" = "both"))
+                )
             )
         ),
         miniUI::miniButtonBlock(
@@ -78,6 +92,7 @@ newProjectGeneralServer <- function(id, settings)
         observeEvent(settings(), {
             updateTextInput(session, "destination", value = settings()$destination)
             updateTextInput(session, "scriptFile", value = settings()$scriptFile)
+            updateRadioButtons(session, "interface", selected = settings()$interface)
             updateCheckboxInput(session, "createRStudioProj", value = settings()$createRStudioProj)
             updateRadioButtons(session, "IMSMode", selected = settings()$IMS$mode)
             updateRadioButtons(session, "IMSLimits", selected = settings()$IMS$limits)
@@ -97,6 +112,7 @@ newProjectGeneralServer <- function(id, settings)
             settings = reactive(list(
                 destination = input$destination,
                 scriptFile = input$scriptFile,
+                interface = input$interface,
                 createRStudioProj = input$createRStudioProj,
                 IMS = list(
                     mode = input$IMSMode,
@@ -117,6 +133,7 @@ defaultGeneralSettings <- function(destPath)
     return(list(
         destination = if (is.null(destPath)) "~/" else destPath,
         scriptFile = "process.R",
+        interface = "legacy",
         createRStudioProj = TRUE,
         IMS = list(
             mode = "none",
@@ -129,9 +146,12 @@ defaultGeneralSettings <- function(destPath)
 
 upgradeGeneralSettings <- function(settings, destPath)
 {
-    if (settings$version != 1L)
-        return(settings)
+    if (settings$version == 1L)
+        ret <- modifyList(defaultGeneralSettings(destPath),
+                          settings[c("scriptFile", "createRStudioProj", "ionization")])
+    else
+        ret <- modifyList(defaultGeneralSettings(destPath), settings$general)
 
-    return(modifyList(defaultGeneralSettings(destPath),
-                      settings[c("scriptFile", "createRStudioProj", "ionization")]))
+    return(ret)
 }
+

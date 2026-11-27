@@ -307,8 +307,8 @@ defaultPreTreatSettings <- function()
 upgradePreTreatSettings <- function(settings)
 {
     if (settings$version != 1L)
-        return(settings)
-    
+        return(settings$preTreatment)
+
     # NOTE: the old vendor peak picking setting is ignored
     
     ret <- defaultPreTreatSettings()

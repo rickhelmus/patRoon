@@ -53,8 +53,8 @@ defaultReportSettings <- function()
 upgradeReportSettings <- function(settings)
 {
     if (settings$version != 1L)
-        return(settings)
-    
+        return(settings$report)
+
     ret <- modifyList(defaultReportSettings(), settings[c("reportGen", "reportLegacy")])
     ret$reportLegacy <- setdiff(ret$reportLegacy, "HTML")
     return(ret)

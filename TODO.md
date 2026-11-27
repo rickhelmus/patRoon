@@ -6,6 +6,7 @@
 - docs/NEWS/tests
     - new suspect input (string, TPs): add tests, check if docs are correctly updated, add to handbook?, add to NEWS, also check sets, TP gen, iSTDs, ...
     - MF compounds with TP database: test, update eg newProject() and Handbook, add to NEWS
+    - fixed: upgrading newProject() settings from version >1 was done incorrectly 
 - check/remove random @exports roxygen tags added by LLMs
 
 # workflow

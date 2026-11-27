@@ -178,9 +178,8 @@ defaultAnnotationSettings <- function()
 
 upgradeAnnotationsSettings <- function(settings)
 {
-    ret <- settings
     if (settings$version == 1L)
-    {    
+    {
         # NOTE: some settings are ignored (eg MSPL algos, DIA)
         ret <- modifyList(defaultAnnotationSettings(), settings[c("selectIons", "MSLibraryFormat", "MSLibraryPath")])
         ret$componAlgo <- settings$components
@@ -188,10 +187,7 @@ upgradeAnnotationsSettings <- function(settings)
         ret$compoundsAlgo <- settings$compIdent
         if (!settings$annotateSus)
             ret$estIDConf <- setdiff(ret$estIDConf, "suspects")
+        return(ret)
     }
-    else if (settings$version < curProjectSettingsVersion())
-    {
-        ret <- modifyList(defaultAnnotationSettings(), settings)
-    }
-    return(ret)
+    return(modifyList(defaultAnnotationSettings(), settings$annotations))
 }

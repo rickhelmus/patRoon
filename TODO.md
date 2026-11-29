@@ -7,6 +7,7 @@
     - double check deconvolute docs
     - update handbook
     - greedy: reported one too few groups
+    - EIC optims
 - test MS2 EICs with different backends
 
 

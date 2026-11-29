@@ -233,6 +233,9 @@ setMethod("delete", "featuresPiek", function(obj, i = NULL, j = NULL, ...)
 #'     \item \code{topMostEICMZ} Only keep this number of top-most intense EICs. The intensity is derived from the data
 #'     point with the highest intensity in the EIC. Set to zero to always select all EICs.
 #'
+#'     \item \code{KWM} Set to \code{TRUE} to use the more recent k-way merge algorithm to sort all peaks prior to EIC
+#'     formation, which is generally more memory efficient but may be a bit slower for very large datasets.
+#'
 #'     For IMS workflows, this parameter is \emph{only} used to limit the number of EICs resulting from the 'pre-check'
 #'     in the \emph{m/z} dimension.
 #'
@@ -455,7 +458,8 @@ findFeaturesPiek <- function(analysisInfo, genEICParams = getPiekEICParams(),
                           smoothExtMob = genEICParams$smoothExtMob, saveMZProfiles = genEICParams$saveMZProfiles,
                           saveEIMs = genEICParams$saveEIMs, pad = FALSE, minEICIntensity = genEICParams$minEICIntensity,
                           minEICAdjTime = genEICParams$minEICAdjTime, minEICAdjPoints = genEICParams$minEICAdjPoints,
-                          minEICAdjIntensity = genEICParams$minEICAdjIntensity, topMost = topMost)
+                          minEICAdjIntensity = genEICParams$minEICAdjIntensity, topMost = topMost,
+                          KWM = genEICParams$KWM)
         names(ret) <- EICInfo$EIC_ID
         if (mode != "test")
             ret <- pruneList(ret, checkZeroRows = TRUE, keepAttr = TRUE)
@@ -751,7 +755,7 @@ getPiekEICParams <- function(..., IMS = getLimIMS())
                 sumWindowMob = defaultLim("retention", "narrow"), smoothWindowMZ = 3, smoothWindowMob = 15,
                 retRange = NULL, maxGap = 10, saveMZProfiles = FALSE, saveEIMs = FALSE, minEICIntensity = 5000,
                 minEICAdjTime = 0, minEICAdjPoints = 5, minEICAdjIntensity = 250, topMostEICMZ = 10000,
-                topMostEICMZMob = 10000, minEICsIMSPreCheck = 50000)
+                topMostEICMZMob = 10000, minEICsIMSPreCheck = 50000, KWM = TRUE)
     
     if (IMS == "agilent")
     {

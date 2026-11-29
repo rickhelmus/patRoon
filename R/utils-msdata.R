@@ -181,7 +181,7 @@ doGetEICs <- function(anaInfo, EICInfoList, maxGap, minIntensityIMS = 0, MSLevel
                       sumWindowMob = defaultLim("retention", "very_narrow"), smoothWindowMZ = 0, smoothWindowMob = 0,
                       smoothExtMZ = 0, smoothExtMob = 0, saveMZProfiles = FALSE, saveEIMs = FALSE, minEICIntensity = 0,
                       minEICAdjTime = 0, minEICAdjPoints = 0, minEICAdjIntensity = 0, pad = FALSE, topMost = 0,
-                      doCache = TRUE, cacheDB = NULL)
+                      KWM = TRUE, doCache = TRUE, cacheDB = NULL)
 {
     doCache <- doCache && getCacheMode() != "none"
     
@@ -253,7 +253,7 @@ doGetEICs <- function(anaInfo, EICInfoList, maxGap, minIntensityIMS = 0, MSLevel
                                   ToDo$mobmax, maxGap, minIntensityIMS, MSLevel, precursorMZs, fixedIsolationWidth,
                                   mode, sumWindowMZ, sumWindowMob, smoothWindowMZ, smoothWindowMob, smoothExtMZ,
                                   smoothExtMob, saveMZProfiles, saveEIMs, pad, minEICIntensity,
-                                  minEICAdjTime, minEICAdjPoints, minEICAdjIntensity, topMost)
+                                  minEICAdjTime, minEICAdjPoints, minEICAdjIntensity, topMost, KWM)
             EICs[!isCached] <- newEICs
             attr(EICs, "allXValues") <- attr(newEICs, "allXValues")
             

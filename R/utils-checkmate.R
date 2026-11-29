@@ -1284,6 +1284,7 @@ assertPiekGenEICParams <- function(x, .var.name = checkmate::vname(x), add = NUL
     assertListVal(x, "topMostEICMZ", checkmate::assertCount, positive = FALSE, .var.name = .var.name, add = add)
     assertListVal(x, "topMostEICMZMob", checkmate::assertCount, positive = FALSE, .var.name = .var.name, add = add)
     assertListVal(x, "minEICsIMSPreCheck", checkmate::assertCount, positive = FALSE, .var.name = .var.name, add = add)
+    assertListVal(x, "KWM", checkmate::assertFlag, .var.name = .var.name, add = add)
     
     if (x$filter == "suspects")
     {

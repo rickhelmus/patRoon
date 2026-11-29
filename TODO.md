@@ -8,6 +8,8 @@
     - update handbook
     - greedy: reported one too few groups
     - EIC optims
+    - KWM EIC args for piek
+    - update docs
 - test MS2 EICs with different backends
 
 

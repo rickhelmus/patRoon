@@ -849,7 +849,6 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
     
     SimpleTimer timer(true);
     
-#if 1
     // Build a per-time-segment set of merged m/z clusters (each with a mobility bounding box)
     // so that sfunc() can pre-filter peaks tightly per spectrum.
     timer.start("Building time segments");
@@ -904,41 +903,7 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
         }
         return specf;
     };
-#else
-    const auto minMZ = (*(std::min_element(startMZs.begin(), startMZs.end()))) - smoothExtMZ;
-    const auto maxMZ = (*(std::max_element(endMZs.begin(), endMZs.end()))) + smoothExtMZ;
-    const auto minMob = (startMobs.empty()) ? 0 : (*(std::min_element(startMobs.begin(), startMobs.end())) - smoothExtMob);
-    const auto maxMob = (endMobs.empty()) ? 0 : (*(std::max_element(endMobs.begin(), endMobs.end())) + smoothExtMob);
-    
-    const auto sfunc = [&](const SpectrumRaw &spec, const SpectrumRawSelection &ssel, size_t)
-    {
-        if (minMZ == 0.0 && maxMZ == 0.0 && minMob == 0.0 && maxMob == 0.0)
-            return spec;
-        
-        const bool hasMob = spec.hasMobilities();
-        
-        // NOTE: specs are mz sorted
-        const auto startIt = std::lower_bound(spec.getMZs().begin(), spec.getMZs().end(), minMZ);
-        
-        SpectrumRaw specf;
-        for (size_t i=std::distance(spec.getMZs().begin(), startIt); i<spec.size(); ++i)
-        {
-            if (spec.getMZs()[i] > maxMZ)
-                break;
-            
-            if (hasMob)
-            {
-                if (spec.getMobilities()[i] < minMob || (maxMob != 0.0 && spec.getMobilities()[i] > maxMob))
-                    continue;
-                specf.append(spec.getMZs()[i], spec.getIntensities()[i], spec.getMobilities()[i]);
-            }
-            else
-                specf.append(spec.getMZs()[i], spec.getIntensities()[i]);
-        }
-        return specf;
-    };
-#endif
-    
+
     // get scan selections: if EICCount is small, we minimize them to save file reads. For larger counts, we just read
     // the full min/max time range, as figuring out the specifics will take relatively long.
     // NOTE: for MS2 we sort out precursors later in case EICCount is large.

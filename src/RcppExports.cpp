@@ -71,8 +71,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // getEICList
-Rcpp::List getEICList(const MSReadBackend& backend, const std::vector<SpectrumRawTypes::Mass>& startMZs, const std::vector<SpectrumRawTypes::Mass>& endMZs, const std::vector<SpectrumRawTypes::Time>& startTimes, const std::vector<SpectrumRawTypes::Time>& endTimes, const std::vector<SpectrumRawTypes::Mobility>& startMobs, const std::vector<SpectrumRawTypes::Mobility>& endMobs, SpectrumRawTypes::Time maxGap, SpectrumRawTypes::Intensity minIntensityIMS, int MSLevel, const std::vector<SpectrumRawTypes::Mass>& precursorMZs, const std::vector<SpectrumRawTypes::Mass>& fixedIsolationWidth, const std::string& mode, SpectrumRawTypes::Time sumWindowMZ, SpectrumRawTypes::Time sumWindowMob, unsigned smoothWindowMZ, unsigned smoothWindowMob, SpectrumRawTypes::Mass smoothExtMZ, SpectrumRawTypes::Mobility smoothExtMob, bool saveMZProfiles, bool saveEIMs, bool pad, SpectrumRawTypes::Intensity minEICIntensity, SpectrumRawTypes::Time minEICAdjTime, unsigned minEICAdjPoints, SpectrumRawTypes::Intensity minEICAdjIntensity, unsigned topMost);
-RcppExport SEXP _patRoon_getEICList(SEXP backendSEXP, SEXP startMZsSEXP, SEXP endMZsSEXP, SEXP startTimesSEXP, SEXP endTimesSEXP, SEXP startMobsSEXP, SEXP endMobsSEXP, SEXP maxGapSEXP, SEXP minIntensityIMSSEXP, SEXP MSLevelSEXP, SEXP precursorMZsSEXP, SEXP fixedIsolationWidthSEXP, SEXP modeSEXP, SEXP sumWindowMZSEXP, SEXP sumWindowMobSEXP, SEXP smoothWindowMZSEXP, SEXP smoothWindowMobSEXP, SEXP smoothExtMZSEXP, SEXP smoothExtMobSEXP, SEXP saveMZProfilesSEXP, SEXP saveEIMsSEXP, SEXP padSEXP, SEXP minEICIntensitySEXP, SEXP minEICAdjTimeSEXP, SEXP minEICAdjPointsSEXP, SEXP minEICAdjIntensitySEXP, SEXP topMostSEXP) {
+Rcpp::List getEICList(const MSReadBackend& backend, const std::vector<SpectrumRawTypes::Mass>& startMZs, const std::vector<SpectrumRawTypes::Mass>& endMZs, const std::vector<SpectrumRawTypes::Time>& startTimes, const std::vector<SpectrumRawTypes::Time>& endTimes, const std::vector<SpectrumRawTypes::Mobility>& startMobs, const std::vector<SpectrumRawTypes::Mobility>& endMobs, SpectrumRawTypes::Time maxGap, SpectrumRawTypes::Intensity minIntensityIMS, int MSLevel, const std::vector<SpectrumRawTypes::Mass>& precursorMZs, const std::vector<SpectrumRawTypes::Mass>& fixedIsolationWidth, const std::string& mode, SpectrumRawTypes::Time sumWindowMZ, SpectrumRawTypes::Time sumWindowMob, unsigned smoothWindowMZ, unsigned smoothWindowMob, SpectrumRawTypes::Mass smoothExtMZ, SpectrumRawTypes::Mobility smoothExtMob, bool saveMZProfiles, bool saveEIMs, bool pad, SpectrumRawTypes::Intensity minEICIntensity, SpectrumRawTypes::Time minEICAdjTime, unsigned minEICAdjPoints, SpectrumRawTypes::Intensity minEICAdjIntensity, unsigned topMost, bool KWM);
+RcppExport SEXP _patRoon_getEICList(SEXP backendSEXP, SEXP startMZsSEXP, SEXP endMZsSEXP, SEXP startTimesSEXP, SEXP endTimesSEXP, SEXP startMobsSEXP, SEXP endMobsSEXP, SEXP maxGapSEXP, SEXP minIntensityIMSSEXP, SEXP MSLevelSEXP, SEXP precursorMZsSEXP, SEXP fixedIsolationWidthSEXP, SEXP modeSEXP, SEXP sumWindowMZSEXP, SEXP sumWindowMobSEXP, SEXP smoothWindowMZSEXP, SEXP smoothWindowMobSEXP, SEXP smoothExtMZSEXP, SEXP smoothExtMobSEXP, SEXP saveMZProfilesSEXP, SEXP saveEIMsSEXP, SEXP padSEXP, SEXP minEICIntensitySEXP, SEXP minEICAdjTimeSEXP, SEXP minEICAdjPointsSEXP, SEXP minEICAdjIntensitySEXP, SEXP topMostSEXP, SEXP KWMSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -103,7 +103,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< unsigned >::type minEICAdjPoints(minEICAdjPointsSEXP);
     Rcpp::traits::input_parameter< SpectrumRawTypes::Intensity >::type minEICAdjIntensity(minEICAdjIntensitySEXP);
     Rcpp::traits::input_parameter< unsigned >::type topMost(topMostSEXP);
-    rcpp_result_gen = Rcpp::wrap(getEICList(backend, startMZs, endMZs, startTimes, endTimes, startMobs, endMobs, maxGap, minIntensityIMS, MSLevel, precursorMZs, fixedIsolationWidth, mode, sumWindowMZ, sumWindowMob, smoothWindowMZ, smoothWindowMob, smoothExtMZ, smoothExtMob, saveMZProfiles, saveEIMs, pad, minEICIntensity, minEICAdjTime, minEICAdjPoints, minEICAdjIntensity, topMost));
+    Rcpp::traits::input_parameter< bool >::type KWM(KWMSEXP);
+    rcpp_result_gen = Rcpp::wrap(getEICList(backend, startMZs, endMZs, startTimes, endTimes, startMobs, endMobs, maxGap, minIntensityIMS, MSLevel, precursorMZs, fixedIsolationWidth, mode, sumWindowMZ, sumWindowMob, smoothWindowMZ, smoothWindowMob, smoothExtMZ, smoothExtMob, saveMZProfiles, saveEIMs, pad, minEICIntensity, minEICAdjTime, minEICAdjPoints, minEICAdjIntensity, topMost, KWM));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1022,7 +1023,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_patRoon_writeChromsToMzML", (DL_FUNC) &_patRoon_writeChromsToMzML, 4},
     {"_patRoon_getComponNetCoMatrix", (DL_FUNC) &_patRoon_getComponNetCoMatrix, 3},
     {"_patRoon_getGroupIDs", (DL_FUNC) &_patRoon_getGroupIDs, 10},
-    {"_patRoon_getEICList", (DL_FUNC) &_patRoon_getEICList, 27},
+    {"_patRoon_getEICList", (DL_FUNC) &_patRoon_getEICList, 28},
     {"_patRoon_doFillEIXIntensities", (DL_FUNC) &_patRoon_doFillEIXIntensities, 3},
     {"_patRoon_initBrukerLibrary", (DL_FUNC) &_patRoon_initBrukerLibrary, 2},
     {"_patRoon_getBrukerCCS", (DL_FUNC) &_patRoon_getBrukerCCS, 3},

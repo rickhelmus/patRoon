@@ -10,6 +10,7 @@
 #include <chrono>
 #include <iomanip>
 #include <limits>
+#include <queue>
 
 #include "msdata.hpp"
 #include "msdata-eic.h"
@@ -788,7 +789,7 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
                       SpectrumRawTypes::Mobility smoothExtMob = 0, bool saveMZProfiles = false, bool saveEIMs = false,
                       bool pad = false, SpectrumRawTypes::Intensity minEICIntensity = 0,
                       SpectrumRawTypes::Time minEICAdjTime = 0, unsigned minEICAdjPoints = 0,
-                      SpectrumRawTypes::Intensity minEICAdjIntensity = 0, unsigned topMost = 0)
+                      SpectrumRawTypes::Intensity minEICAdjIntensity = 0, unsigned topMost = 0, bool KWM = true)
 {
     // NOTE: startTimes/endTimes may be length one vectors, in which case they are used for all EICs
     
@@ -800,9 +801,16 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
         std::vector<SpectrumRawTypes::Mobility> mobilities;
         std::vector<SpectrumRawTypes::Scan> MSMSFrameIndices;
         AllPeaks() = default;
-        AllPeaks(size_t size, bool withMob, bool withIMSMSMS) : indices(size), mzs(size), intensities(size),
-                                                                mobilities((withMob) ? size : 0),
-                                                                MSMSFrameIndices((withIMSMSMS) ? size : 0) { }
+        void reserve(size_t size, bool withMob, bool withIMSMSMS)
+        {
+            indices.reserve(size);
+            mzs.reserve(size);
+            intensities.reserve(size);
+            if (withMob)
+                mobilities.reserve(size);
+            if (withIMSMSMS)
+                MSMSFrameIndices.reserve(size);
+        }
         void clear(void)
         {
             clearAndReleaseVec(indices);
@@ -968,7 +976,7 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
     if (allSpectra.empty())
         return Rcpp::List();
     
-    timer.start("Preparing EICs (AllPeaks)");
+    timer.start("Merging all peaks");
     const auto totalPeaks = std::accumulate(allSpectra[0].begin(), allSpectra[0].end(), 0,
                                             [](size_t sum, const SpectrumRaw &spec) { return sum + spec.size(); });
     Rcpp::Rcout << "Total peaks: " << totalPeaks << std::endl;
@@ -991,58 +999,103 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
     const bool doCheckMS2Prec = (MSLev == SpectrumRawTypes::MSLevel::MS2 && !precursorMZs.empty() &&
                                  std::find_if(precursorMZs.begin(), precursorMZs.end(), [](auto mz) { return mz != 0.0; }) != precursorMZs.end());
     
-    AllPeaks allPeaks(totalPeaks, anySpecHasMob, anySpecHasMob && doCheckMS2Prec);
-    for (size_t i=0, peaksi=0; i<allSpectra[0].size(); ++i)
+    AllPeaks allPeaksSorted;
+    if (KWM)
     {
-        if (allSpectra[0][i].getMZs().empty())
-            continue; // no peaks in this spectrum
+        allPeaksSorted.reserve(totalPeaks, anySpecHasMob, anySpecHasMob && doCheckMS2Prec);
         
-        std::fill(allPeaks.indices.begin() + peaksi, allPeaks.indices.begin() + peaksi + allSpectra[0][i].size(),
-                  scanSels[0][i].index);
-        std::copy(allSpectra[0][i].getMZs().begin(), allSpectra[0][i].getMZs().end(),
-                  allPeaks.mzs.begin() + peaksi);
-        std::copy(allSpectra[0][i].getIntensities().begin(), allSpectra[0][i].getIntensities().end(),
-                  allPeaks.intensities.begin() + peaksi);
-        if (anySpecHasMob)
+        struct RunEntry
         {
-            std::copy(allSpectra[0][i].getMobilities().begin(), allSpectra[0][i].getMobilities().end(),
-                      allPeaks.mobilities.begin() + peaksi);
-            if (doCheckMS2Prec)
+            SpectrumRawTypes::Mass mz;
+            size_t specInd;
+            size_t peakInd;
+        };
+        
+        // NOTE: std::priority_queue is a max-heap, so reverse the comparisons to obtain a min-heap on m/z
+        const auto cmp = [](const RunEntry &a, const RunEntry &b)
+        { return (a.mz == b.mz) ? (a.specInd > b.specInd) : (a.mz > b.mz); };
+        std::priority_queue<RunEntry, std::vector<RunEntry>, decltype(cmp)> heap(cmp);
+        
+        for (size_t i=0; i<allSpectra[0].size(); ++i)
+        {
+            if (!allSpectra[0][i].getMZs().empty())
+                heap.push({allSpectra[0][i].getMZs()[0], i, 0});
+        }
+        
+        while (!heap.empty())
+        {
+            const auto e = heap.top();
+            heap.pop();
+            const auto &spec = allSpectra[0][e.specInd];
+            
+            allPeaksSorted.indices.push_back(scanSels[0][e.specInd].index);
+            allPeaksSorted.mzs.push_back(e.mz);
+            allPeaksSorted.intensities.push_back(spec.getIntensities()[e.peakInd]);
+            if (anySpecHasMob)
             {
-                std::fill(allPeaks.MSMSFrameIndices.begin() + peaksi, allPeaks.MSMSFrameIndices.begin() + peaksi + allSpectra[0][i].size(),
-                          scanSels[0][i].MSMSFrameIndices[0]);
+                allPeaksSorted.mobilities.push_back(spec.getMobilities()[e.peakInd]);
+                if (doCheckMS2Prec)
+                    allPeaksSorted.MSMSFrameIndices.push_back(scanSels[0][e.specInd].MSMSFrameIndices[0]);
+            }
+            
+            if (e.peakInd + 1 < spec.size())
+                heap.push({spec.getMZs()[e.peakInd + 1], e.specInd, e.peakInd + 1});
+            else
+                allSpectra[0][e.specInd].clear(); // run fully consumed: release its memory as early as possible
+        }
+        
+        clearAndReleaseVec(allSpectra);
+        timer.stop();
+    }
+    else
+    {
+        AllPeaks allPeaks;
+        allPeaks.reserve(totalPeaks, anySpecHasMob, anySpecHasMob && doCheckMS2Prec);
+        for (size_t i=0; i<allSpectra[0].size(); ++i)
+        {
+            if (allSpectra[0][i].getMZs().empty())
+                continue; // no peaks in this spectrum
+            
+            allPeaks.indices.insert(allPeaks.indices.end(), allSpectra[0][i].size(), scanSels[0][i].index);
+            allPeaks.mzs.insert(allPeaks.mzs.end(), allSpectra[0][i].getMZs().begin(), allSpectra[0][i].getMZs().end());
+            allPeaks.intensities.insert(allPeaks.intensities.end(), allSpectra[0][i].getIntensities().begin(),
+                                        allSpectra[0][i].getIntensities().end());
+            if (anySpecHasMob)
+            {
+                allPeaks.mobilities.insert(allPeaks.mobilities.end(), allSpectra[0][i].getMobilities().begin(),
+                                           allSpectra[0][i].getMobilities().end());
+                if (doCheckMS2Prec)
+                    allPeaks.MSMSFrameIndices.insert(allPeaks.MSMSFrameIndices.end(), allSpectra[0][i].size(),
+                                                     scanSels[0][i].MSMSFrameIndices[0]);
+            }
+            
+            allSpectra[0][i].clear();
+        }
+        clearAndReleaseVec(allSpectra);
+        timer.stop();
+        
+        timer.start("Sorting all peaks");
+        auto sortedInds = getSortedInds<std::vector<SpectrumRawTypes::Mass>, SpectrumRawTypes::Scan>(allPeaks.mzs);
+        
+        allPeaksSorted.reserve(allPeaks.indices.size(), anySpecHasMob, anySpecHasMob && doCheckMS2Prec);
+        for (size_t i=0; i<sortedInds.size(); ++i)
+        {
+            const auto j = sortedInds[i];
+            allPeaksSorted.indices.push_back(allPeaks.indices[j]);
+            allPeaksSorted.mzs.push_back(allPeaks.mzs[j]);
+            allPeaksSorted.intensities.push_back(allPeaks.intensities[j]);
+            if (anySpecHasMob)
+            {
+                allPeaksSorted.mobilities.push_back(allPeaks.mobilities[j]);
+                
+                if (doCheckMS2Prec)
+                    allPeaksSorted.MSMSFrameIndices.push_back(allPeaks.MSMSFrameIndices[j]);
             }
         }
-        
-        peaksi += allSpectra[0][i].size();
-        allSpectra[0][i].clear();
+        allPeaks.clear();
+        clearAndReleaseVec(sortedInds);
+        timer.stop();
     }
-    clearAndReleaseVec(allSpectra);
-    timer.stop();
-    
-    Rcpp::Rcout << "AllPeaks: " << allPeaks.indices.size() << "/" << allPeaks.mzs.size() << "/" << allPeaks.intensities.size() << "/" << allPeaks.mobilities.size() << "/" << allPeaks.MSMSFrameIndices.size() << std::endl;
-    
-    timer.start("Sorting all peaks");
-    auto sortedInds = getSortedInds<std::vector<SpectrumRawTypes::Mass>, SpectrumRawTypes::Scan>(allPeaks.mzs);
-    
-    AllPeaks allPeaksSorted(allPeaks.indices.size(), anySpecHasMob, anySpecHasMob && doCheckMS2Prec);
-    for (size_t i=0; i<sortedInds.size(); ++i)
-    {
-        const auto j = sortedInds[i];
-        allPeaksSorted.indices[i] = allPeaks.indices[j];
-        allPeaksSorted.mzs[i] = allPeaks.mzs[j];
-        allPeaksSorted.intensities[i] = allPeaks.intensities[j];
-        if (anySpecHasMob)
-        {
-            allPeaksSorted.mobilities[i] = allPeaks.mobilities[j];
-            
-            if (doCheckMS2Prec)
-                allPeaksSorted.MSMSFrameIndices[i] = allPeaks.MSMSFrameIndices[j];
-        }
-    }
-    allPeaks.clear();
-    clearAndReleaseVec(sortedInds);
-    timer.stop();
     
     timer.start("Processing EICs");
     std::vector<EIC> allEICs;

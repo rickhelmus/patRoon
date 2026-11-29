@@ -360,6 +360,41 @@ static std::vector<TimeSegment> buildTimeSegments(const std::vector<SpectrumRawT
     return segs;
 }
 
+// Merge the per-EIC time windows [startTimes[i], endTimes[i]] into a minimal set of disjoint, ascending
+// intervals.
+static std::vector<NumRange<SpectrumRawTypes::Time>>
+mergeTimeIntervals(const std::vector<SpectrumRawTypes::Time> &startTimes,
+                   const std::vector<SpectrumRawTypes::Time> &endTimes)
+{
+    const auto inf = std::numeric_limits<SpectrumRawTypes::Time>::infinity();
+    const size_t n = startTimes.size();
+    std::vector<NumRange<SpectrumRawTypes::Time>> ivs;
+    ivs.reserve(n);
+    for (size_t i=0; i<n; ++i)
+        ivs.emplace_back(startTimes[i], (endTimes[i] == 0.0) ? inf : endTimes[i]);
+    std::sort(ivs.begin(), ivs.end(),
+              [](const NumRange<SpectrumRawTypes::Time> &a, const NumRange<SpectrumRawTypes::Time> &b)
+              { return a.start < b.start; });
+
+    std::vector<NumRange<SpectrumRawTypes::Time>> merged;
+    for (const auto &iv : ivs)
+    {
+        if (!merged.empty())
+        {
+            auto &last = merged.back();
+            const auto lastEnd = (last.end == 0.0) ? inf : last.end;
+            if (lastEnd == inf || timeLTE(iv.start, lastEnd)) // overlapping or touching: absorb
+            {
+                if (lastEnd != inf && iv.end > lastEnd)
+                    last.end = (iv.end == inf) ? static_cast<SpectrumRawTypes::Time>(0.0) : iv.end;
+                continue;
+            }
+        }
+        merged.push_back(makeNumRange(iv.start, (iv.end == inf) ? static_cast<SpectrumRawTypes::Time>(0.0) : iv.end));
+    }
+    return merged;
+}
+
 }
 
 
@@ -904,35 +939,16 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
         return specf;
     };
 
-    // get scan selections: if EICCount is small, we minimize them to save file reads. For larger counts, we just read
-    // the full min/max time range, as figuring out the specifics will take relatively long.
-    // NOTE: for MS2 we sort out precursors later in case EICCount is large.
     std::vector<std::vector<SpectrumRawSelection>> scanSels(1);
     
-    if (EICCount < 1000)
+    // NOTE For MS2 we select with precursor=0; the actual precursor filtering is performed later via doCheckMS2Prec.
+    timer.start("Collecting all scans (merged intervals)");
+    for (const auto &tr : mergeTimeIntervals(startTimes, endTimes))
     {
-        timer.start("Collecting all scans (selectively)");
-        std::set<SpectrumRawSelection> allScanSelections;
-        for (size_t i=0; i<startTimes.size(); ++i)
-        {
-            const auto sels = getSpecRawSelections(specMeta, makeNumRange(startTimes[i], endTimes[i]),
-                                                   MSLev, (MSLev == SpectrumRawTypes::MSLevel::MS2) ? precursorMZs[i] : 0,
-                                                   fixedIsoWidthRange, 0, true);
-            for (const auto &sel : sels)
-                allScanSelections.insert(sel);
-        }
-        for (const auto &sel : allScanSelections)
-            scanSels[0].push_back(std::move(sel));
-        timer.stop();
+        const auto sels = getSpecRawSelections(specMeta, tr, MSLev, 0, fixedIsoWidthRange, 0, true);
+        scanSels[0].insert(scanSels[0].end(), sels.begin(), sels.end());
     }
-    else
-    {
-        timer.start("Collecting all scans (range)");
-        scanSels[0] = getSpecRawSelections(specMeta, makeNumRange(*std::min_element(startTimes.begin(), startTimes.end()),
-                                                                  *std::max_element(endTimes.begin(), endTimes.end())),
-                                                                  MSLev, 0, fixedIsoWidthRange, 0, true);
-        timer.stop();
-    }
+    timer.stop();
     
     timer.start("Loading all MS spectra");
     auto allSpectra = applyMSData<SpectrumRaw>(backend, MSLev, scanSels, sfunc,

@@ -1021,7 +1021,7 @@ setMethod("plotChroms", "MSPeakLists", function(obj, fGroups, groupName, analysi
     plot(0, type = "n", main = title, xlab = xlab, ylab = "Intensity", xlim = xlim, ylim = ylim, ...)
     
     for (i in seq_along(EICsFlat))
-        lines(EICsFlat[[i]][, "time"], EICsFlat[[i]][, "intensity"], col = cols[i])
+        lines(EICsFlat[[i]][, "time"], EICsFlat[[i]][, "intensity"], col = cols[i], lwd = if (EICSpec$precursor[i]) 2 else 1)
     
     if (showLegend)
         makeLegend(par("usr")[2], par("usr")[4])

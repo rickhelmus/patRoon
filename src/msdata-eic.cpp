@@ -882,7 +882,7 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
     if (smoothWindowMob == 0 || eicMode != EICMode::FULL)
         smoothExtMob = 0;
     
-    SimpleTimer timer(true);
+    SimpleTimer timer(false);
     
     // Build a per-time-segment set of merged m/z clusters (each with a mobility bounding box)
     // so that sfunc() can pre-filter peaks tightly per spectrum.
@@ -960,7 +960,7 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
     timer.start("Merging all peaks");
     const auto totalPeaks = std::accumulate(allSpectra[0].begin(), allSpectra[0].end(), 0,
                                             [](size_t sum, const SpectrumRaw &spec) { return sum + spec.size(); });
-    Rcpp::Rcout << "Total peaks: " << totalPeaks << std::endl;
+    //Rcpp::Rcout << "Total peaks: " << totalPeaks << std::endl;
     
     bool anySpecHasMob = false; // NOTE: assume all MS spectra have or have not IMS data (UNDONE?)
     for (size_t i=0; i<allSpectra[0].size(); ++i)

@@ -783,6 +783,14 @@ setMethod("deconvolute", "MSPeakLists", function(obj, fGroups, MSLevel, threshol
         at <- attr(EICs[[ana]], "allXValues")
         Map(names(anaPLs), anaPLs, f = function(grp, plsGrp)
         {
+            # first, make sure other MS mode also will have a corr column
+            plOther <- copy(plsGrp[[MSModeOther]])
+            if (!is.null(plOther) && is.null(plOther[["corr"]]))
+            {
+                plOther[, corr := NA_real_]
+                plsGrp[[MSModeOther]] <- plOther[]
+            }
+            
             if (is.null(plsGrp[[MSMode]]))
                 return(plsGrp)
             
@@ -823,12 +831,6 @@ setMethod("deconvolute", "MSPeakLists", function(obj, fGroups, MSLevel, threshol
             
             plsGrp[[MSMode]] <- pl[]
             
-            plOther <- copy(plsGrp[[MSModeOther]])
-            if (!is.null(plOther))
-            {
-                plOther[, corr := NA_real_]
-                plsGrp[[MSModeOther]] <- plOther[]
-            }
             return(plsGrp)
         })
     })
@@ -993,7 +995,7 @@ setMethod("plotChroms", "MSPeakLists", function(obj, fGroups, groupName, analysi
     if (showLegend)
     {
         legTxts <- sprintf("%.4f", EICSpec$mz)
-        if (!is.null(EICSpec[["corr"]]))
+        if (!is.null(EICSpec[["corr"]]) && any(!is.na(EICSpec$corr)))
             legTxts <- paste(legTxts, sprintf("(r: %.2f)", EICSpec$corr))
         if (any(EICSpec$precursor))
             legTxts[EICSpec$precursor] <- paste(legTxts[EICSpec$precursor], "(precursor)")

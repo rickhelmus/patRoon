@@ -100,6 +100,15 @@ generateFormulasSIRIUS(
   [`getSIRIUSConfig`](https://rickhelmus.github.io/patRoon/reference/getSIRIUSConfig.md).
   If `NULL`, the default `SIRIUS` configuration is used.
 
+- getFingerprints:
+
+  Set to `TRUE` to load `SIRIUS-CSI:FingerID` MS/MS fingerprints for the
+  formula candidates. This is currently only supported with
+  `calculateFeatures=FALSE` to avoid heavy server traffic. The
+  fingerprints are stored in the `fingerprints` slot of the returned
+  [`formulasSIRIUS`](https://rickhelmus.github.io/patRoon/reference/formulasSIRIUS-class.md)
+  object.
+
 - login, alwaysLogin:
 
   Specifies if and how account logging of SIRIUS should be handled:

@@ -743,9 +743,7 @@
 - [`getPICSet()`](https://rickhelmus.github.io/patRoon/reference/kpic2-conv.md)
   : Conversion to KPIC2 objects
 
-- [`launchEICGUI(`*`<data.frame>`*`)`](https://rickhelmus.github.io/patRoon/reference/launchEICGUI.md)
-  [`launchEICGUI(`*`<features>`*`)`](https://rickhelmus.github.io/patRoon/reference/launchEICGUI.md)
-  [`launchEICGUI(`*`<featureGroups>`*`)`](https://rickhelmus.github.io/patRoon/reference/launchEICGUI.md)
+- [`launchEICGUI()`](https://rickhelmus.github.io/patRoon/reference/launchEICGUI.md)
   : Launch EIC/EIM GUI
 
 - [`defaultLim()`](https://rickhelmus.github.io/patRoon/reference/limits.md)

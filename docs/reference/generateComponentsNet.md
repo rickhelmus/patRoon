@@ -70,6 +70,10 @@ The componentization approach was inspired by CAMERA and cliqueMS.
   The minimum size of a component. Smaller components than this size
   will be removed. See note below.
 
+- mzWindow:
+
+  The *m/z* tolerance window.
+
 - componSim:
 
   The similarity metric to use: `"pearson"` for Pearson correlation or
@@ -365,7 +369,7 @@ Compared to other componentization algorithms supported in patRoon,
 - supports basic annotation of in-source fragments from MS2 data.
 
 It is recommended to use the
-[`plotGraph()`](https://rickhelmus.github.io/patRoon/reference/generics.md)
+[`plotGraph()`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md)
 method to evaluate the feature componentization, e.g. to evaluate
 different methods (`componMethod` argument) or relevant parameters.
 

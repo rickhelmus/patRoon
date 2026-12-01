@@ -5,6 +5,8 @@ Launches a Shiny app for generating and plotting EICs and EIMs.
 ## Usage
 
 ``` r
+launchEICGUI(obj, ...)
+
 # S4 method for class 'data.frame'
 launchEICGUI(obj, suspects = NULL, adduct = NULL)
 
@@ -21,6 +23,10 @@ launchEICGUI(obj)
 
   For data.frame method: analysis information data.frame. For other
   methods: features/featureGroups object.
+
+- ...:
+
+  Further arguments specified to the methods.
 
 - suspects:
 

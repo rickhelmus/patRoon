@@ -70,6 +70,10 @@ for more details.}
 \item{config}{A \code{RSirius::JobSubmission} configuration object, typically obtained with
 \code{\link{getSIRIUSConfig}}. If \code{NULL}, the default \command{SIRIUS} configuration is used.}
 
+\item{getFingerprints}{Set to \code{TRUE} to load \command{SIRIUS-CSI:FingerID} MS/MS fingerprints for the formula
+candidates. This is currently only supported with \code{calculateFeatures=FALSE} to avoid heavy server traffic. The
+fingerprints are stored in the \code{fingerprints} slot of the returned \code{\link{formulasSIRIUS}} object.}
+
 \item{login, alwaysLogin}{Specifies if and how account logging of SIRIUS should be handled:
 
   \code{login=FALSE}: no automatic login is performed and the active login status is not checked.

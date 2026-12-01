@@ -53,6 +53,8 @@ generateComponentsNet(fGroups, ...)
 
 \item{minSize}{The minimum size of a component. Smaller components than this size will be removed. See note below.}
 
+\item{mzWindow}{The \emph{m/z} tolerance window.}
+
 \item{componSim}{The similarity metric to use: \code{"pearson"} for Pearson correlation or \code{"cosine"} for cosine
 similarity.}
 
@@ -209,8 +211,8 @@ Features are first grouped per analysis into feature components by constructing 
 
   }
 
-  It is recommended to use the \code{\link[=plotGraph,componentsNet]{plotGraph()}} method to evaluate the feature
-  componentization, e.g. to evaluate different methods (\code{componMethod} argument) or relevant parameters.
+  It is recommended to use the \code{\link[=plotGraph,componentsNet-method]{plotGraph()}} method to evaluate the
+  feature componentization, e.g. to evaluate different methods (\code{componMethod} argument) or relevant parameters.
 }
 \note{
 The \code{generateComponentsNet} function is still experimental. Any feedback is welcome!

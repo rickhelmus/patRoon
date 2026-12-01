@@ -141,6 +141,9 @@ setMethod("predictTox", "formulasSIRIUS", function(obj, LC50Mode = "static", con
 #'
 #' @param config A \code{RSirius::JobSubmission} configuration object, typically obtained with
 #'   \code{\link{getSIRIUSConfig}}. If \code{NULL}, the default \command{SIRIUS} configuration is used.
+#' @param getFingerprints Set to \code{TRUE} to load \command{SIRIUS-CSI:FingerID} MS/MS fingerprints for the formula
+#'   candidates. This is currently only supported with \code{calculateFeatures=FALSE} to avoid heavy server traffic. The
+#'   fingerprints are stored in the \code{fingerprints} slot of the returned \code{\link{formulasSIRIUS}} object.
 #' @param verbose If \code{TRUE} then more output is shown.
 #'
 #' @template sirius-args

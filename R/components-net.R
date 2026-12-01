@@ -429,8 +429,8 @@ addCompNetMS2 <- function(componList, fGroups, MSPeakLists, mzWindow, mzFragBelo
 #'
 #' @slot featureComponents A \code{list} with feature components for each analysis.
 #' @slot featureGraphs A \code{list} with feature network graphs (\CRANpkg{igraph}) for each analysis.
-#' @slot annotationObjects A \code{list} with annotation objects for each component (from \code{\link{nontarget}} or
-#'   \code{\link{InterpretMSSpectrum}}).
+#' @slot annotationObjects A \code{list} with annotation objects for each component (from \pkg{nontarget} or
+#'   \pkg{InterpretMSSpectrum}).
 #'
 #' @seealso \code{\link{components}}, \code{\link{generateComponents}}, \code{\link{generateComponentsNet}}
 #'
@@ -483,8 +483,8 @@ setMethod("expandForIMS", "componentsNet", function(obj, ...) cannotExpandCompon
 #'
 #'   }
 #'
-#'   It is recommended to use the \code{\link[=plotGraph,componentsNet]{plotGraph()}} method to evaluate the feature
-#'   componentization, e.g. to evaluate different methods (\code{componMethod} argument) or relevant parameters.
+#'   It is recommended to use the \code{\link[=plotGraph,componentsNet-method]{plotGraph()}} method to evaluate the
+#'   feature componentization, e.g. to evaluate different methods (\code{componMethod} argument) or relevant parameters.
 #'
 #' @section \code{nontarget} annotation: When \code{annotAlgo="nontarget"}, annotation is performed using
 #'   \pkg{nontarget}'s \code{\link[nontarget:pattern.search]{pattern.search}} and
@@ -500,6 +500,7 @@ setMethod("expandForIMS", "componentsNet", function(obj, ...) cannotExpandCompon
 #'   selected using the following priority: (1) groups containing preferred adducts (see \code{annotPrefAdducts}), (2)
 #'   the largest group, or (3) the first group encountered.
 #'
+#' @param mzWindow The \emph{m/z} tolerance window.
 #' @param componSim The similarity metric to use: \code{"pearson"} for Pearson correlation or \code{"cosine"} for cosine
 #'   similarity.
 #' @param componMinSim The minimum similarity threshold (\samp{0-1}). Feature pairs with a lower similarity are not

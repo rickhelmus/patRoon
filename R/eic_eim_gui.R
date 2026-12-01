@@ -20,6 +20,9 @@
 #'
 #' @return A Shiny app object.
 #' @name launchEICGUI
+NULL
+
+#' @rdname launchEICGUI
 #' @export
 setMethod("launchEICGUI", "data.frame", function(obj, suspects = NULL, adduct = NULL)
 {

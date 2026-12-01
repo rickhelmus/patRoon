@@ -139,6 +139,10 @@ setGeneric("checkFeatures", function(fGroups, session = "checked-features.yml", 
                                      EIMParams = getDefEIMParams(),
                                      clearSession = FALSE) standardGeneric("checkFeatures"))
 
+#' @name launchEICGUI
+#' @param \dots Further arguments specified to the methods.
+setGeneric("launchEICGUI", function(obj, ...) standardGeneric("launchEICGUI"))
+
 
 ### utils (XCMS)
 
@@ -742,5 +746,3 @@ NULL
 #' @templateVar desc Prints information about this object.
 #' @template existing-generics
 NULL
-
-setGeneric("launchEICGUI", function(obj, ...) standardGeneric("launchEICGUI"))

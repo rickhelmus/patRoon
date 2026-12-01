@@ -85,6 +85,19 @@ jobs:
                     git status
                     git commit -m "automatic site/doc update [skip ci]"
                     git push origin ${CIRCLE_BRANCH}
+            - run:
+                name: Push failed docs container for debugging
+                when: on_fail
+                command: |
+                    echo "$GL_PASS" | docker login uva-hva.gitlab.host:4567 -u "$GL_USER" --password-stdin
+                    CONTAINER_ID=`docker ps -aqf "name=patroon"`
+                    if [ -n "$CONTAINER_ID" ]; then
+                        git_sha=`echo $CIRCLE_SHA1 | cut -c1-7`
+                        docker commit "$CONTAINER_ID" "${IMAGE_NAME}:${git_sha}-${CIRCLE_BRANCH}-docs-failed"
+                        docker push "${IMAGE_NAME}:${git_sha}-${CIRCLE_BRANCH}-docs-failed"
+                    else
+                        echo "No 'patroon' container found to commit"
+                    fi
     cov:
         machine:
             image: ubuntu-2004:current

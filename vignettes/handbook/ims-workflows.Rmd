@@ -357,7 +357,7 @@ For more details see the reference manual (`?assignMobilities_feat`).
 
 ### Componentization
 
-The algorithms that use componentization to detect adducts, isotopes, homologous series etc. (e.g. [CAMERA], [cliqueMS] and [nontarget]) currently do not support IMS data. They are not supported in direct mobility assignment workflows. However, in post mobility assignment workflows they can operate on the IMS precursors (either before or after calling `assignMobilities()`).
+The algorithms that use componentization to detect adducts, isotopes, etc. (e.g. [CAMERA] and [cliqueMS]) currently do not support IMS data. They are not supported in direct mobility assignment workflows. However, in post mobility assignment workflows they can operate on the IMS precursors (either before or after calling `assignMobilities()`).
 
 The other componentization algorithms (e.g. intensity clustering and [transformation products](#TPs)) optionally include IMS features and IMS precursors during the componentization. This is controlled by the `IMS` function argument to the `generateComponents()` function, and can be set as following:
 

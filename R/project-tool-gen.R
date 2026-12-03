@@ -546,15 +546,12 @@ genScriptComponBlock <- function(ionization, settingsAnnon, generator)
         list(value = "fGroups"),
         list(value = tolower(settingsAnnon$componAlgo), quote = TRUE),
         list(name = "ionization", value = ionization, quote = TRUE, condition = ionization != "both"),
-        list(name = "rtRange", value = c(-120, 120), condition = settingsAnnon$componAlgo == "nontarget"),
-        list(name = "mzRange", value = c(5, 120), condition = settingsAnnon$componAlgo == "nontarget"),
-        list(name = "elements", value = c("C", "H", "O"), quote = TRUE, condition = settingsAnnon$componAlgo == "nontarget"),
         list(name = "componMethod", value = "community", quote = TRUE, condition = settingsAnnon$componAlgo == "net"),
         list(name = "annotAlgo", value = "imss", quote = TRUE, condition = settingsAnnon$componAlgo == "net"),
         list(name = "MSPeakLists", value = "mslists", condition = settingsAnnon$componAlgo == "net" && settingsAnnon$annotateISF)
     ))
     
-    if (settingsAnnon$selectIons && settingsAnnon$componAlgo != "nontarget")
+    if (settingsAnnon$selectIons)
     {
         pa <- switch(ionization,
                      positive = "[M+H]+",
@@ -873,7 +870,7 @@ genScriptReportBlock <- function(settingsAnn, settingsReport, doTPs, generator)
     # UNDONE: for now TP components are always reported instead of others
     componVal <- if (doTPs)
         "componentsTP"
-    else if (nzchar(settingsAnn$componAlgo) && (!settingsAnn$selectIons || settingsAnn$componAlgo == "nontarget"))
+    else if (nzchar(settingsAnn$componAlgo) && !settingsAnn$selectIons)
         "components"
     else
         "NULL"
@@ -939,8 +936,7 @@ getScriptCode <- function(CCSCalibrant, anaInfoData, settings, noDate)
     adductArg <- list(
         name = "adduct", value = if (ionization == "positive") "[M+H]+" else "[M-H]-",
         quote = TRUE,
-        condition = ionization != "both" &&
-            (!nzchar(settings$annotation$componAlgo) || settings$annotation$componAlgo == "nontarget" || !settings$annotation$selectIons)
+        condition = ionization != "both" && (!nzchar(settings$annotation$componAlgo) || !settings$annotation$selectIons)
     )
     
     generator <- scriptGenerator$new()

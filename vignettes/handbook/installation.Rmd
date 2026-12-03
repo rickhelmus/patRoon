@@ -126,7 +126,7 @@ patRoonInst::install(origin = "runiverse")
 # only install patRoon, without optional dependencies and directly from GitHub
 patRoonInst::install(origin = "regular", pkgs = "patRoon")
 # full installation, except two selected packages
-patRoonInst::install(ignorePkgs = c("nontarget", "MetaClean"))
+patRoonInst::install(ignorePkgs = c("RDCOMClient", "MetaClean"))
 # full installation, but exclude 'big' optional dependencies such as example data (patRoonData)
 patRoonInst::install(ignorePkgs = "big")
 # install everything to an isolated R library (use .libPaths() to use it)

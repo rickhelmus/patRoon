@@ -152,17 +152,6 @@ reportHTMLUtils$methods(
         plotHeatMap(objects$components, interactive = TRUE) # UNDONE: make interactive configurable?
     },
     
-    genComponNTGraph = function(s = NULL)
-    {
-        if (!is.null(s) && length(objects$components[, sets = s]) == 0)
-            return(htmltools::div("No components for this set.")) # NOTE: plotGraph() will throw an error if no results
-        
-        args <- list(objects$components, onlyLinked = TRUE, width = "100%", height = "100%")
-        if (!is.null(s))
-            args <- c(args, list(set = s))
-        do.call(plotGraph, args)
-    },
-    
     genComponIntClustUI = function()
     {
         bslib::layout_column_wrap(
@@ -191,32 +180,6 @@ reportHTMLUtils$methods(
                 bslib::card_body(htmltools::HTML(plotImg(plots$components$dendro)))
             )
         )
-    },
-    
-    genComponNTUI = function()
-    {
-        layoutArgs <- list(width = 1, height = "100%", style = "padding-bottom: 10px; padding-right: 10px;")
-        if (!hasSets())
-        {
-            do.call(bslib::layout_column_wrap, c(layoutArgs, list(
-                bslib::card(
-                    bslib::card_header("Linked series"),
-                    bslib::card_body(genComponNTGraph())
-                )        
-            )))
-        } else
-        {
-            navs <- lapply(getFGSets(), function(s)
-            {
-                bslib::nav_panel(
-                    s,
-                    bslib::card_body(genComponNTGraph(s))
-                )
-            })
-            do.call(bslib::layout_column_wrap, c(layoutArgs, list(
-                do.call(bslib::navset_card_tab, c(list(title = "Linked series"), navs))
-            )))
-        }
     }
 )
 

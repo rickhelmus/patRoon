@@ -588,7 +588,6 @@ See the reference manual for more details, especially for tabular data import (`
 In `patRoon` _componentization_ refers to grouping related feature groups together in components. There are different methodologies to generate components:
 
 * Similarity on chromatographic elution profiles: feature groups with similar chromatographic behaviour which are assuming to be the same chemical compound (e.g. adducts or isotopologues).
-* Homologous series: features with increasing _m/z_ and retention time.
 * Intensity profiles: features that follow a similar intensity profile in the analyses.
 * MS/MS similarity: feature groups with similar MS/MS spectra are clustered.
 * Transformation products: Components are formed by grouping feature groups that have a parent/transformation product relationship. This is further discussed in [its own chapter](#TPs).
@@ -602,7 +601,6 @@ Algorithm                | Usage                                              | 
 [cliqueMS]               | `generateComponents(algorithm = "cliquems", ...)`  | As above, but using _feature components_.
 [OpenMS]                 | `generateComponents(algorithm = "openms", ...)`    | As above. Uses [MetaboliteAdductDecharger].
 Network                  | `generateComponents(algorithm = "net", ...)`       | As above. Feature based network clustering, internal algorithm.
-[nontarget]              | `generateComponents(algorithm = "nontarget", ...)` | Uses the [nontarget] R package to perform unsupervised homologous series detection.
 Intensity clustering     | `generateComponents(algorithm = "intclust", ...)`  | Groups features with similar intensity profiles across analyses by hierarchical clustering.
 MS/MS clustering         | `generateComponents(algorithm = "specclust", ...)` | Clusters feature groups with similar MS/MS spectra.
 Transformation products  | `generateComponents(algorithm = "tp", ...)`        | Discussed in [its own chapter](#TPs).
@@ -662,75 +660,6 @@ mslists <- generateMSPeakLists(fGroups)
 componNetISF <- generateComponents(fGroups, "net", ionization = "positive", MSPeakLists = mslists)
 ```
 
-
-### Homologues series
-
-Homologues series can be automatically detected by interfacing with the [nontarget] R package. Components are made from feature groups that show increasing _m/z_ and retention time values. Series are first detected within each replicate. Afterwards, series from all replicates are linked in case (partial) overlap occurs and this overlap consists of the _same_ feature groups (see figure below). Linked series are then finally merged if this will not cause any conflicts with other series: such a conflict typically occurs when two series are not only linked to each other.
-
-```{r HS,echo=FALSE,fig.cap="**Linking of homologues series** top: partial overlap and will be linked; bottom: no linkage due to different feature in overlapping series.",out.width="100%"}
-plotGV("
-digraph Homologs {
-  graph [ rankdir = LR, compound = true, style = invis ]
-  node [ shape = oval,
-         fixedsize = true,
-         width = 2.3,
-         height = 0.8,
-         fontsize = 25,
-         fillcolor = darkseagreen1,
-         style = filled ]
-
-  subgraph cluster3 {
-    I [fillcolor=skyblue]; J [fillcolor=skyblue]; K [fillcolor=skyblue]
-    G -> H -> I -> J -> K [style=invis]
-  }
-
-  subgraph cluster4 {
-    _I [label=I, fillcolor=skyblue]; X [fillcolor=indianred1]; _K [label=K, fillcolor=skyblue]
-    _I -> X -> _K -> L [style=invis]
-  }
-
-  H -> _I [ltail=cluster3, lhead=cluster4, style=invis]
-  
-  I -> _I [constraint=false, style=dashed, arrowhead=none]
-  K -> _K [constraint=false, style=dashed, arrowhead=none]
-  
-  subgraph cluster1 {
-    C [fillcolor=skyblue]; D [fillcolor=skyblue]
-    A -> B -> C -> D [style=invis]
-  }
-
-  subgraph cluster2 {
-    _C [label=C, fillcolor=skyblue]; _D [label=D, fillcolor=skyblue]
-    _C -> _D -> E -> F [style=invis]
-  }
-  
-  B -> _C [ltail=cluster1, lhead=cluster2, style=invis]
-
-  C -> _C [constraint=false, style=dashed, arrowhead=none]
-  D -> _D [constraint=false, style=dashed, arrowhead=none]
-}", height = 250, width = 600)
-```
-
-The series that are linked can be interactively explored with the `plotGraph()` function (discussed [here](#vis_feat_ann)).
-
-Common function arguments to `generateComponents()` are listed below.
-
-Argument             | Remarks
--------------------- | -----------------------------------------------------------------------
-`ionization`         | Ionization mode: `"positive"` or `"negative"`. Not needed if [adduct annotations](#incorpAdductIso) are available.
-`rtRange`, `mzRange` | Retention and _m/z_ increment range. Retention times can be negative to allow series with increasing _m/z_ values and decreasing retention times.
-`elements`           | Vector with elements to consider.
-`rtDev`, `absMzDev`  | Maximum retention time and _m/z_ deviation.
-`...`                | Further arguments passed to the `homol.search()` function.
-
-```{r compsNT,eval=FALSE}
-# default settings
-componNT <- generateComponents(fGroups, "nontarget", ionization = "positive")
-
-# customized settings
-componNT2 <- generateComponents(fGroups, "nontarget", ionization = "positive",
-                                elements = c("C", "H"), rtRange = c(-60, 60))
-```
 
 ### Intensity and MS/MS similarity {#compClust}
 

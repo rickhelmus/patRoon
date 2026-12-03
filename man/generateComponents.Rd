@@ -13,7 +13,7 @@ generateComponents(fGroups, algorithm, ...)
 \item{fGroups}{\code{\link{featureGroups}} object for which components should be generated.}
 
 \item{algorithm}{A character string describing the algorithm that should be
-used: \code{"ramclustr"}, \code{"camera"}, \code{"nontarget"}, \code{"intclust"}, \code{"openms"}, \code{"cliquems"}, \code{"specclust"}, \code{"tp"}, \code{"net"}}
+used: \code{"ramclustr"}, \code{"camera"}, \code{"intclust"}, \code{"openms"}, \code{"cliquems"}, \code{"specclust"}, \code{"tp"}, \code{"net"}}
 
 \item{\dots}{Any parameters to be passed to the selected component generation algorithm.}
 }
@@ -21,8 +21,8 @@ used: \code{"ramclustr"}, \code{"camera"}, \code{"nontarget"}, \code{"intclust"}
 A \code{\link{components}} (derived) object containing all generated components.
 }
 \description{
-Functionality to automatically group related feature groups (\emph{e.g.} isotopes, adducts and homologues) to assist
-and simplify annotation.
+Functionality to automatically group related feature groups (\emph{e.g.} isotopes and adducts) to assist and simplify
+annotation.
 }
 \details{
 Several algorithms are provided to group feature groups that are related in some (chemical) way to each other. How
@@ -30,7 +30,7 @@ feature groups are related depends on the algorithm: examples include adducts, s
 products. The linking of this data is generally useful for annotation purposes and reducing data complexity.
 
 \code{generateComponents} is a generic function that will generateComponents by one of the supported algorithms. The actual
-  functionality is provided by algorithm specific functions such as \code{generateComponentsRAMClustR} and \code{generateComponentsNontarget}. While these
+  functionality is provided by algorithm specific functions such as \code{generateComponentsRAMClustR} and \code{generateComponentsNet}. While these
   functions may be called directly, \code{generateComponents} provides a generic interface and is therefore usually preferred.
 }
 \section{Sets workflows}{
@@ -40,5 +40,5 @@ products. The linking of this data is generally useful for annotation purposes a
 
 \seealso{
 The \code{\link{components}} output class and its methods and the algorithm specific functions:
-  \code{\link{generateComponentsRAMClustR}}, \code{\link{generateComponentsCAMERA}}, \code{\link{generateComponentsNontarget}}, \code{\link{generateComponentsIntClust}}, \code{\link{generateComponentsOpenMS}}, \code{\link{generateComponentsCliqueMS}}, \code{\link{generateComponentsSpecClust}}, \code{\link{generateComponentsTPs}}, \code{\link{generateComponentsNet}}
+  \code{\link{generateComponentsRAMClustR}}, \code{\link{generateComponentsCAMERA}}, \code{\link{generateComponentsIntClust}}, \code{\link{generateComponentsOpenMS}}, \code{\link{generateComponentsCliqueMS}}, \code{\link{generateComponentsSpecClust}}, \code{\link{generateComponentsTPs}}, \code{\link{generateComponentsNet}}
 }

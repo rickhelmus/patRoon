@@ -228,7 +228,6 @@ reportHTMLUtils$methods(
                         bslib::nav_panel("Internal standards", genISTDsGraphUI())),
             maybeInclUI(hasComponentsIntClust(), bslib::nav_panel("Intensity clusters", genComponIntClustUI())),
             maybeInclUI(hasComponentsSpecClust(), bslib::nav_panel("Spectrum clusters", genComponSpecClustUI())),
-            maybeInclUI(hasComponentsNT(), bslib::nav_panel("Homologues series", genComponNTUI())),
             bslib::nav_spacer(),
             maybeInclUI(!settings$general$noDate, bslib::nav_item(date())),
             bslib::nav_item(htmltools::a(href = "https://rickhelmus.github.io/patRoon", target = "_blank",

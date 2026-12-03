@@ -234,9 +234,6 @@ setGeneric("generateComponentsRAMClustR", function(fGroups, ...) standardGeneric
 #' @rdname generateComponentsCAMERA
 setGeneric("generateComponentsCAMERA", function(fGroups, ...) standardGeneric("generateComponentsCAMERA"))
 
-#' @rdname generateComponentsNontarget
-setGeneric("generateComponentsNontarget", function(fGroups, ...) standardGeneric("generateComponentsNontarget"))
-
 #' @rdname generateComponentsIntClust
 setGeneric("generateComponentsIntClust", function(fGroups, ...) standardGeneric("generateComponentsIntClust"))
 

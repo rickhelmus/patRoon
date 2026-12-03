@@ -63,7 +63,7 @@ MS data extraction     | Automatic extraction and averaging of feature MS(/MS) p
 Formula annotation     | Automatic calculation of formula candidates for features.                | [GenForm], [SIRIUS]
 Compound annotation    | Automatic (_in silico_) compound annotation of features.                 | [MetFrag], [SIRIUS], Native
 ID confidence          | Automatic estimation of confidence levels.                               | Native
-Componentization & adduct annotation | Grouping of related features based on chemistry (e.g. isotopes, adducts and homologs), hierarchical clustering or MS/MS similarity into components. Using adduct and isotope annotations for prioritizing features and improving formula/compound annotations. | [RAMClustR], [CAMERA], [nontarget R package][nontarget], [OpenMS], [cliqueMS], Native
+Componentization & adduct annotation | Grouping of related features based on chemistry (e.g. isotopes, adducts), hierarchical clustering or MS/MS similarity into components. Using adduct and isotope annotations for prioritizing features and improving formula/compound annotations. | [RAMClustR], [CAMERA], [OpenMS], [cliqueMS], Native
 Combining algorithms   | Combine data from different algorithms (e.g. features, annotations) and generate a consensus. | Native
 _Sets workflows_       | Simultaneous processing and combining +/- MS ionization data             | Native
 Transformation product (TP) screening | Automatic screening of TPs using library/_in-silico_ data, MS similarities and classifications. Tools to improve compound TP annotation. | [BioTransformer], [CTS], [PubChemLite][PubChemLiteTR], Native
@@ -152,7 +152,6 @@ For bug reports, code contributions (pull requests), questions, suggestions and 
 [MetFrag]: http://c-ruttkies.github.io/MetFrag/
 [RAMClustR]: https://github.com/sneumann/RAMClustR
 [CAMERA]: http://msbi.ipb-halle.de/msbi/CAMERA/
-[nontarget]: https://cran.r-project.org/web/packages/nontarget/index.html
 [cliqueMS]: https://github.com/osenan/cliqueMS
 [BioTransformer]: https://bitbucket.org/djoumbou/biotransformer/src/master/
 [PubChemLiteTR]: https://doi.org/10.5281/zenodo.5644560

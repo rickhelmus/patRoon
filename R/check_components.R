@@ -167,11 +167,6 @@ checkComponentsInterface$methods(
 #'
 #' @param components The \code{\link{components}} to be checked.
 #'
-#' @note \code{checkComponents}: Some componentization algorithms (\emph{e.g.} \code{\link{generateComponentsNontarget}}
-#'   and \code{\link{generateComponentsTPs}}) may output components where the same feature group in a component is
-#'   present multiple times, for instance, when multiple TPs are matched to the same feature group. If such a feature
-#'   group is selected for removal, then \emph{all} of its result in the component will be marked for removal.
-#'
 #' @rdname check-GUI
 #' @aliases checkComponents
 #' @export

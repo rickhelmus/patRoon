@@ -11,7 +11,7 @@ NULL
 #' Component class
 #'
 #' Contains data for feature groups that are related in some way. These \emph{components} commonly include adducts,
-#' isotopes and homologues.
+#' isotopes and other annotations.
 #'
 #' \code{components} objects are obtained from \code{\link{generateComponents}}.
 #'
@@ -279,8 +279,6 @@ setMethod("expandForIMS", "components", function(obj, fGroups)
 #'   are kept with (\code{isotopes=TRUE}) or without (\code{isotopes=FALSE}) isotope assignment. Otherwise
 #'   \code{isotopes} should be a numeric vector with isotope identifiers to keep (\emph{e.g.} \samp{0} for monoisotopic
 #'   results, \samp{1} for \samp{M+1} results etc.). Set to \code{NULL} to ignore this filter.
-#' @param rtIncrement,mzIncrement Should be a two sized vector with the minimum/maximum retention or mz increment of a
-#'   homologous series. Set to \code{NULL} to ignore.
 #' @param checkComponentsSession If set then components and/or feature groups are removed that were selected for removal
 #'   (see \link{check-GUI} and the \code{\link{checkComponents}} function). The value of \code{checkComponentsSession}
 #'   should either by a path to the session file or \code{TRUE}, in which case the default session file name is used. If
@@ -292,9 +290,8 @@ setMethod("expandForIMS", "components", function(obj, fGroups)
 #'   adduct will only filter any results within a component if that component contains adduct information.
 #'
 #' @export
-setMethod("filter", "components", function(obj, size = NULL, adducts = NULL, isotopes = NULL, rtIncrement = NULL,
-                                           mzIncrement = NULL, checkComponentsSession = NULL, negate = FALSE,
-                                           verbose = TRUE)
+setMethod("filter", "components", function(obj, size = NULL, adducts = NULL, isotopes = NULL,
+                                           checkComponentsSession = NULL, negate = FALSE, verbose = TRUE)
 {
     if (isTRUE(checkComponentsSession))
         checkComponentsSession <- "checked-components.yml"
@@ -304,8 +301,6 @@ setMethod("filter", "components", function(obj, size = NULL, adducts = NULL, iso
     checkmate::assert(checkmate::checkFlag(isotopes, null.ok = TRUE),
                       checkmate::checkIntegerish(isotopes, lower = 0),
                       .var.name = "isotopes")
-    checkmate::assertNumeric(rtIncrement, any.missing = FALSE, len = 2, null.ok = TRUE, add = ac)
-    checkmate::assertNumeric(mzIncrement, lower = 0, any.missing = FALSE, len = 2, null.ok = TRUE, add = ac)
     if (!is.logical(checkComponentsSession))
         assertCheckSession(checkComponentsSession, mustExist = TRUE, null.ok = TRUE, add = ac)
     checkmate::assertFlag(negate, add = ac)
@@ -376,11 +371,7 @@ setMethod("filter", "components", function(obj, size = NULL, adducts = NULL, iso
         ci <- cInfo[name == cname]
         if (!is.null(size))
             cmp[keep == TRUE, keep := mark(inRange(ci$size, ..size))]
-        if (!is.null(rtIncrement) && !is.null(ci[["ret_increment"]]))
-            cmp[keep == TRUE, keep := mark(inRange(ci$ret_increment, rtIncrement))]
-        if (!is.null(mzIncrement) && !is.null(ci[["mz_increment"]]))
-            cmp[keep == TRUE, keep := mark(inRange(ci$mz_increment, mzIncrement))]
-        
+
         return(!cmp$keep)
     })
     
@@ -430,21 +421,12 @@ setMethod("plotSpectrum", "components", function(obj, index, markFGroup = NULL, 
 
     haveIso <- !is.null(plotData[["isogroup"]])
     haveAdd <- !is.null(plotData[["adduct_ion"]])
-    haveHom <- !is.null(plotData[["hsnr"]])
 
     if (haveAdd && any(!is.na(plotData[["adduct_ion"]])))
     {
         # merge any adduct rows
         plotData[!is.na(adduct_ion), adduct_ion := paste0(adduct_ion, collapse = "/"), by = "group"]
         plotData <- plotData[!duplicated(plotData, by = c("group", "adduct_ion"))]
-    }
-
-    if (haveHom)
-    {
-        # merge merged homologue entries
-        plotData[!is.na(hsnr), c("replicate", "intensity") := .(paste0(replicate, collapse = "/"), max(intensity)),
-                 by = "hsnr"]
-        plotData <- plotData[!duplicated(plotData, by = c("hsnr", "replicate"))]
     }
 
     plotData[, label := sapply(seq_len(nrow(plotData)), function(r)
@@ -454,9 +436,6 @@ setMethod("plotSpectrum", "components", function(obj, index, markFGroup = NULL, 
         # adduct?
         else if (haveAdd && !is.na(adduct_ion[r]))
             adduct_ion[r]
-        # homologue?
-        else if (haveHom && !is.na(hsnr[r]))
-            paste0("HS #", hsnr[r])
         else # unknown
             ""
     })]
@@ -528,8 +507,7 @@ setMethod("plotSpectrumHash", "components", function(obj, index, markFGroup = NU
 
 #' @describeIn components Plot an extracted ion chromatogram (EIC) for all feature groups within a single component.
 #' @template EICParams-arg
-#' @note For \code{plotChroms}: The \code{topMost} and \code{topMostByReplicate} EIC parameters are ignored unless the
-#'   components are from homologous series.
+#' @note For \code{plotChroms}: The \code{topMost} and \code{topMostByReplicate} EIC parameters are ignored.
 #' @export
 setMethod("plotChroms", "components", function(obj, index, fGroups, EICParams = getDefEICParams(window = 5), ...)
 {
@@ -544,33 +522,20 @@ setMethod("plotChroms", "components", function(obj, index, fGroups, EICParams = 
 
     comp <- componentTable(obj)[[index]]
 
-    isHom <- !is.null(comp[["hsnr"]]) # homologues?
-
-    showPeakArea <- isHom
-    showFGroupRect <- !isHom
-    groupBy = if (!isHom) "fGroups" else "replicate"
-
-    if (isHom)
-        fGroups <- replicateFilter(fGroups, unique(comp$replicate), verbose = FALSE)
-    else
-    {
-        EICParams$topMost <- 1
-        EICParams$topMostByReplicate <- FALSE
-    }
+    EICParams$topMost <- 1
+    EICParams$topMostByReplicate <- FALSE
 
     fGroups <- fGroups[, unique(comp$group)]
 
     if (length(fGroups) > 0)
-        plotChroms(fGroups, EICParams = EICParams, groupBy = groupBy, showPeakArea = showPeakArea,
-                   showFGroupRect = showFGroupRect, ...)
+        plotChroms(fGroups, EICParams = EICParams, groupBy = "fGroups", showPeakArea = FALSE,
+                   showFGroupRect = TRUE, ...)
 })
 
 setMethod("plotChromsHash", "components", function(obj, index, fGroups, EICParams = getDefEICParams(window = 5), ...)
 {
     comp <- componentTable(obj)[[index]]
     anas <- analyses(fGroups)
-    if (!is.null(comp[["hsnr"]])) # homologues?
-        anas <- analysisInfo(fGroups)[replicate %chin% comp$replicate]$analysis
     makeHash(comp, plotChromsHash(fGroups, EICParams = EICParams, analyses = anas, groupName = comp$group, ...))
 })
 
@@ -597,8 +562,8 @@ setMethod("consensus", "components", function(obj, ...)
 
 #' Grouping feature groups in components
 #'
-#' Functionality to automatically group related feature groups (\emph{e.g.} isotopes, adducts and homologues) to assist
-#' and simplify annotation.
+#' Functionality to automatically group related feature groups (\emph{e.g.} isotopes and adducts) to assist and simplify
+#' annotation.
 #'
 #' Several algorithms are provided to group feature groups that are related in some (chemical) way to each other. How
 #' feature groups are related depends on the algorithm: examples include adducts, statistics and parents/transformation
@@ -607,9 +572,9 @@ setMethod("consensus", "components", function(obj, ...)
 #' @templateVar func generateComponents
 #' @templateVar what generate components
 #' @templateVar ex1 generateComponentsRAMClustR
-#' @templateVar ex2 generateComponentsNontarget
-#' @templateVar algos ramclustr,camera,nontarget,intclust,openms,cliquems,specclust,tp,net
-#' @templateVar algosSuffix RAMClustR,CAMERA,Nontarget,IntClust,OpenMS,CliqueMS,SpecClust,TPs,Net
+#' @templateVar ex2 generateComponentsNet
+#' @templateVar algos ramclustr,camera,intclust,openms,cliquems,specclust,tp,net
+#' @templateVar algosSuffix RAMClustR,CAMERA,IntClust,OpenMS,CliqueMS,SpecClust,TPs,Net
 #' @templateVar ret components
 #' @template generic-algo
 #'
@@ -626,13 +591,12 @@ setMethod("consensus", "components", function(obj, ...)
 #' @export
 setMethod("generateComponents", "featureGroups", function(fGroups, algorithm, ...)
 {
-    checkmate::assertChoice(algorithm, c("ramclustr", "camera", "nontarget", "intclust",
-                                         "openms", "cliquems", "specclust", "tp", "net"))
+    checkmate::assertChoice(algorithm, c("ramclustr", "camera", "intclust", "openms", "cliquems", "specclust", "tp",
+                                         "net"))
     
     f <- switch(algorithm,
                 ramclustr = generateComponentsRAMClustR,
                 camera = generateComponentsCAMERA,
-                nontarget = generateComponentsNontarget,
                 intclust = generateComponentsIntClust,
                 openms = generateComponentsOpenMS,
                 cliquems = generateComponentsCliqueMS,

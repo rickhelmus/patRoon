@@ -21,11 +21,11 @@ newProjectAnnotationUI <- function(id)
             fillCol(
                 height = 55,
                 selectInput(ns("componAlgo"), "Component generation",
-                            c("None" = "", "Network" = "net", "RAMClustR", "CAMERA", "OpenMS", "cliqueMS", "nontarget"),
+                            c("None" = "", "Network" = "net", "RAMClustR", "CAMERA", "OpenMS", "cliqueMS"),
                             multiple = FALSE, width = "97.5%")
             ),
             conditionalPanel(
-                condition = "input.componAlgo != \"nontarget\" && input.componAlgo != \"\"",
+                condition = "input.componAlgo != \"\"",
                 ns = ns,
                 fillRow(
                     height = 25,

@@ -16,7 +16,6 @@ withr::with_seed(20, suppressWarnings(compsRCMR <- generateComponents(fGroupsSim
 suppressWarnings(compsCAM <- generateComponents(fGroupsSimple, "camera"))
 suppressWarnings(compsCAMMR <- generateComponents(fGroupsSimple, "camera", relMinReplicates = 1))
 suppressWarnings(compsCAMSize <- generateComponents(fGroupsSimple, "camera", minSize = 3))
-compsNT <- generateComponents(fGroups, "nontarget")
 compsInt <- generateComponents(fGroupsSimple, "intclust", average = FALSE) # no averaging: only one rep group
 plists <- generateMSPeakLists(fGroupsSimpleMSPL)
 compsSpec <- generateComponents(fGroupsSimple, "specclust", plists)
@@ -33,7 +32,8 @@ compsNetCos <- generateComponents(fGroups, "net", componSim = "cosine")
 compsNetCliques <- generateComponents(fGroups, "net", componMethod = "cliques")
 compsNetHCS <- generateComponents(fGroups, "net", componMethod = "hcs")
 compsNetHclust <- generateComponents(fGroups, "net", componMethod = "hclust")
-compsNetNT <- generateComponents(fGroups, "net", annotAlgo = "nontarget")
+# UNDONE: disabled until nontarget package comes back
+# compsNetNT <- generateComponents(fGroups, "net", annotAlgo = "nontarget")
 compsNetMSPL <- generateComponents(fGroups, "net", MSPeakLists = plists)
 
 fGroupsEmpty <- getEmptyTestFGroups()
@@ -46,7 +46,6 @@ test_that("components generation works", {
     expect_known_val(list(componentTable(compsRC), componentInfo(compsRC)), "components-rc",
                        ignore_attr = TRUE, tolerance = 0.00001)
     expect_known_val(list(componentTable(compsCAM), componentInfo(compsCAM)), "components-cam")
-    expect_known_val(compsNT, "components-nt")
     # BUG: testthat suddenly cannot compare distance matrices, so use ADT for reference
     expect_known_val(compsInt, "components-int")
     expect_known_val(compsSpec, "components-spec")
@@ -56,13 +55,13 @@ test_that("components generation works", {
     expect_known_val(list(componentTable(compsNetCliques), componentInfo(compsNetCliques)), "components-net-cliques")
     expect_known_val(list(componentTable(compsNetHCS), componentInfo(compsNetHCS)), "components-net-hcs")
     expect_known_val(list(componentTable(compsNetHclust), componentInfo(compsNetHclust)), "components-net-hclust")
-    expect_known_val(list(componentTable(compsNetNT), componentInfo(compsNetNT)), "components-net-nt")
+    # UNDONE: disabled until nontarget package comes back
+    # expect_known_val(list(componentTable(compsNetNT), componentInfo(compsNetNT)), "components-net-nt")
     expect_known_val(list(componentTable(compsNetMSPL), componentInfo(compsNetMSPL)), "components-net-mspl")
     expect_length(compsEmpty, 0)
     expect_length(generateComponents(fGroupsEmpty, "ramclustr"), 0)
     expect_length(generateComponents(fGroupsEmpty, "camera"), 0)
     expect_length(generateComponents(fGroupsEmpty, "intclust"), 0)
-    expect_length(generateComponents(fGroupsEmpty, "nontarget"), 0)
     expect_length(generateComponents(fGroupsEmpty, "openms"), 0)
     expect_length(generateComponents(fGroupsEmpty, "cliquems"), 0)
     expect_length(generateComponents(fGroupsEmpty, "net"), 0)
@@ -167,15 +166,6 @@ test_that("delete and filter", {
                       groupNames(filter(compsRC, isotopes = 0, negate = TRUE))))
     expect_true(all(sapply(componentTable(filter(compsRC, isotopes = 0, negate = TRUE)),
                            function(cmp) all(is.na(cmp$isonr) | cmp$isonr != 0))))
-
-    expect_length(filter(compsNT, rtIncrement = c(-1000, 1000)), length(compsNT))
-    expect_length(filter(compsNT, rtIncrement = c(100, 1000)), 0)
-    expect_length(filter(compsNT, mzIncrement = c(0, 1000)), length(compsNT))
-    expect_length(filter(compsNT, mzIncrement = c(1000, 10000)), 0)
-    expect_length(filter(compsNT, rtIncrement = c(-1000, 1000), negate = TRUE), 0)
-    expect_length(filter(compsNT, rtIncrement = c(100, 1000), negate = TRUE), length(compsNT))
-    expect_length(filter(compsNT, mzIncrement = c(0, 1000), negate = TRUE), 0)
-    expect_length(filter(compsNT, mzIncrement = c(1000, 10000), negate = TRUE), length(compsNT))
 })
 
 test_that("basic usage works", {
@@ -224,8 +214,6 @@ test_that("reporting empty object works", {
 
 test_that("plotting works", {
     # specs don't work because of legend ... :(
-    # expect_doppel("compon-spec", function() plotSpectrum(compsNT, 1))
-    # expect_doppel("compon-spec-mark", function() plotSpectrum(compsNT, 1, markFGroup = names(fGroups)[1]))
     expect_plot(plotSpectrum(compsRC, 1))
     expect_plot(plotSpectrum(compsRC, 1, markFGroup = names(fGroupsSimple)[1]))
     expect_doppel("eic-component", function() plotChroms(compsRC, 1, fGroupsSimple))
@@ -255,7 +243,7 @@ test_that("selectIons works", {
     # ignore empty components
     expect_equal(selectIons(fGroups, compsEmpty, prefAdduct = "[M+H]+", onlyMonoIso = TRUE), fGroups)
     # ... and components without annotations in general
-    expect_equal(selectIons(fGroups, compsNT, prefAdduct = "[M+H]+", onlyMonoIso = TRUE), fGroups)
+    expect_equal(selectIons(fGroupsSimple, compsInt, prefAdduct = "[M+H]+", onlyMonoIso = TRUE), fGroups)
 })
 
 fgOneEmptySet <- makeOneEmptySetFGroups(fGroupsSimple)
@@ -282,8 +270,6 @@ test_that("sets functionality", {
     expect_setequal(groupNames(unset(compsRCOneEmptySet, "positive")), groupNames(setObjects(compsRCOneEmptySet)[[1]]))
     expect_length(unset(compsRCOneEmptySet, "negative"), 0)
 
-    expect_HTML(plotGraph(compsNT, set = "positive", onlyLinked = FALSE))
-    
     expect_false(length(fGroupsSI) == length(fGroups)) # may increase or decrease for sets
     expect_false(checkmate::testSubset(names(fGroupsSI), names(fGroups))) # should re-group --> new group names
     # annotations stored per set
@@ -352,7 +338,6 @@ test_that("IMS tests", {
     expect_error(expandForIMS(compsRC, fGroupsSimple), "not supported for this class")
     expect_error(expandForIMS(compsCAM, fGroupsSimple), "not supported for this class")
     expect_error(expandForIMS(compsOpenMS, fGroupsSimple), "not supported for this class")
-    expect_error(expandForIMS(compsNT, fGroups), "not supported for this class")
     expect_error(expandForIMS(compsClMS, fGroupsSimple), "not supported for this class")
     expect_error(expandForIMS(compsNet, fGroupsSimple), "not supported for this class")
 })

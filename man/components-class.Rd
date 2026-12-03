@@ -2,7 +2,6 @@
 % Please edit documentation in R/generics.R, R/components.R,
 %   R/components-camera.R, R/components-features.R, R/components-cliquems.R,
 %   R/components-set.R, R/components-net.R, R/components-net-set.R,
-%   R/components-nontarget.R, R/components-nontarget-set.R,
 %   R/components-openms.R, R/components-ramclustr.R
 \docType{class}
 \name{components-class}
@@ -51,8 +50,6 @@
 \alias{unset,componentsSet-method}
 \alias{expandForIMS,componentsNet-method}
 \alias{expandForIMS,componentsNetSet-method}
-\alias{expandForIMS,componentsNT-method}
-\alias{expandForIMS,componentsNTSet-method}
 \alias{componentsOpenMS-class}
 \alias{componentsOpenMS}
 \alias{expandForIMS,componentsOpenMS-method}
@@ -98,8 +95,6 @@ expandForIMS(obj, ...)
   size = NULL,
   adducts = NULL,
   isotopes = NULL,
-  rtIncrement = NULL,
-  mzIncrement = NULL,
   checkComponentsSession = NULL,
   negate = FALSE,
   verbose = TRUE
@@ -136,10 +131,6 @@ expandForIMS(obj, ...)
 \S4method{expandForIMS}{componentsNet}(obj, ...)
 
 \S4method{expandForIMS}{componentsNetSet}(obj, ...)
-
-\S4method{expandForIMS}{componentsNT}(obj, ...)
-
-\S4method{expandForIMS}{componentsNTSet}(obj, ...)
 
 \S4method{expandForIMS}{componentsOpenMS}(obj, ...)
 
@@ -193,9 +184,6 @@ are kept with (\code{isotopes=TRUE}) or without (\code{isotopes=FALSE}) isotope 
 \code{isotopes} should be a numeric vector with isotope identifiers to keep (\emph{e.g.} \samp{0} for monoisotopic
 results, \samp{1} for \samp{M+1} results etc.). Set to \code{NULL} to ignore this filter.}
 
-\item{rtIncrement, mzIncrement}{Should be a two sized vector with the minimum/maximum retention or mz increment of a
-homologous series. Set to \code{NULL} to ignore.}
-
 \item{checkComponentsSession}{If set then components and/or feature groups are removed that were selected for removal
 (see \link{check-GUI} and the \code{\link{checkComponents}} function). The value of \code{checkComponentsSession}
 should either by a path to the session file or \code{TRUE}, in which case the default session file name is used. If
@@ -230,7 +218,7 @@ should be a character with the name of the feature group. Setting this to
 }
 \description{
 Contains data for feature groups that are related in some way. These \emph{components} commonly include adducts,
-isotopes and homologues.
+isotopes and other annotations.
 }
 \details{
 \code{components} objects are obtained from \code{\link{generateComponents}}.
@@ -294,11 +282,10 @@ merge similar components.
 \code{filter} Applies only those filters for which a component has data available. For instance, filtering by
   adduct will only filter any results within a component if that component contains adduct information.
 
-For \code{plotChroms}: The \code{topMost} and \code{topMostByReplicate} EIC parameters are ignored unless the
-  components are from homologous series.
+For \code{plotChroms}: The \code{topMost} and \code{topMostByReplicate} EIC parameters are ignored.
 }
 \section{S4 class hierarchy}{
- \itemize{   \item{\code{\link{workflowStep}}}   \itemize{     \item{\strong{\code{\link{components}}}}     \itemize{       \item{\code{\link{componentsCamera}}}       \item{\code{\link{componentsFeatures}}}       \itemize{         \item{\code{\link{componentsCliqueMS}}}         \item{\code{\link{componentsOpenMS}}}       }       \item{\code{\link{componentsClust}}}       \itemize{         \item{\code{\link{componentsIntClust}}}         \item{\code{\link{componentsSpecClust}}}       }       \item{\code{\link{componentsSet}}}       \itemize{         \item{\code{\link{componentsNetSet}}}         \item{\code{\link{componentsNTSet}}}       }       \item{\code{\link{componentsUnset}}}       \item{\code{\link{componentsNet}}}       \itemize{         \item{\code{\link{componentsNetUnset}}}       }       \item{\code{\link{componentsNT}}}       \itemize{         \item{\code{\link{componentsNTUnset}}}       }       \item{\code{\link{componentsRC}}}       \item{\code{\link{componentsTPs}}}     }   } }
+ \itemize{   \item{\code{\link{workflowStep}}}   \itemize{     \item{\strong{\code{\link{components}}}}     \itemize{       \item{\code{\link{componentsCamera}}}       \item{\code{\link{componentsFeatures}}}       \itemize{         \item{\code{\link{componentsCliqueMS}}}         \item{\code{\link{componentsOpenMS}}}       }       \item{\code{\link{componentsClust}}}       \itemize{         \item{\code{\link{componentsIntClust}}}         \item{\code{\link{componentsSpecClust}}}       }       \item{\code{\link{componentsSet}}}       \itemize{         \item{\code{\link{componentsNetSet}}}       }       \item{\code{\link{componentsUnset}}}       \item{\code{\link{componentsNet}}}       \itemize{         \item{\code{\link{componentsNetUnset}}}       }       \item{\code{\link{componentsRC}}}       \item{\code{\link{componentsTPs}}}     }   } }
 }
 
 \section{IMS expansion}{

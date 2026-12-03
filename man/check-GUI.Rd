@@ -125,11 +125,6 @@ executed again. Furthermore, functionality is provided to import and export sess
 \note{
 The \code{topMost} and \code{topMostByReplicate} \link[=EIXParams]{EIC parameters} are ignored.
 
-\code{checkComponents}: Some componentization algorithms (\emph{e.g.} \code{\link{generateComponentsNontarget}}
-  and \code{\link{generateComponentsTPs}}) may output components where the same feature group in a component is
-  present multiple times, for instance, when multiple TPs are matched to the same feature group. If such a feature
-  group is selected for removal, then \emph{all} of its result in the component will be marked for removal.
-
 \code{getMCTrainData} only uses session data for selected feature groups. Selected features for removal are
   ignored, as this is not supported by \pkg{MetaClean}.
 }

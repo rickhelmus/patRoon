@@ -7,6 +7,11 @@
     * Fixed: sorting the table and subsequently toggling a 'keep' value would lead to incorrect table selections (reported by Alessia Ore and Nikoline Marxen)
     * Fixed: Next/Previous buttons did not work properly when the table was sorted
 * Fixed: `generateTPsAnnComp()` did not properly handle multiple suspect hits for parents
+* **Important**: Homologous series detection was removed (i.e. `generateComponentsNontarget())`, as the required
+`nontarget` package does not provide this functionality anymore. **NOTE** the `nontarget` package is currently not
+available on GitHub, but will return in the future. Until then, you cannot use `generateComponentsNet()` with
+`annotAlgo="nontarget"` (unless you still have a copy of the package installed).
+
 
 # patRoon 3.1
 

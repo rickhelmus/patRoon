@@ -626,7 +626,7 @@ setMethod("filter", "componentsTPs", function(obj, ..., retDirMatch = FALSE,
 #'   other if one or more transformation products overlap. The graph is constructed with the \pkg{\link{igraph}} package
 #'   and rendered with \pkg{\link{visNetwork}}.
 #'
-#' @inheritParams plotGraph,componentsNT-method
+#' @param onlyLinked If \code{TRUE} then only components with links are plotted.
 #' 
 #' @template plotGraph
 #'

@@ -477,7 +477,6 @@ reportHTMLUtils$methods(
     hasComponents = function() hasObj("components") && !inherits(objects$components, "componentsTPs"),
     hasComponentsIntClust = function() hasComponents() && inherits(objects$components, "componentsIntClust"),
     hasComponentsSpecClust = function() hasComponents() && inherits(objects$components, "componentsSpecClust"),
-    hasComponentsNT = function() hasComponents() && inherits(objects$components, c("componentsNT", "componentsNTSet")),
     hasComponentInfo = function() hasComponents() && !hasComponentsIntClust() && !hasComponentsSpecClust(),
     hasComponentsTPs = function() hasObj("components") && inherits(objects$components, "componentsTPs"),
     hasComponentsFromTPs = function() hasComponentsTPs() && objects$components@fromTPs,

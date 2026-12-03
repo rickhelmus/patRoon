@@ -120,7 +120,7 @@ In all cases data is used that is highly dependent on the MS method (eg polarity
 
 ### Componentization
 
-When the componentization algorithms related to adduct/isotope annotations (e.g. [CAMERA], [RAMClustR] and [cliqueMS]) and [nontarget] are used, then componentization occurs per set and the final object (a `componentsSet` or `componentsNTSet`) contains all the components together. Since these algorithms are highly dependent upon MS data polarity, no attempt is made to merge components from different sets.
+When the componentization algorithms related to adduct/isotope annotations (e.g. [CAMERA], [RAMClustR] and [cliqueMS]) are used, then componentization occurs per set and the final object (a `componentsSet` or `componentsNetSet`) contains all the components together. Since these algorithms are highly dependent upon MS data polarity, no attempt is made to merge components from different sets.
 
 The other componentization algorithms work on the complete data. For more details, see the reference manual (`?generateComponents`).
 

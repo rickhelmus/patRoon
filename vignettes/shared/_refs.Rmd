@@ -35,7 +35,7 @@
 [KEGG]: https://www.genome.jp/kegg/
 [RAMClustR]: https://github.com/sneumann/RAMClustR
 [CAMERA]: http://msbi.ipb-halle.de/msbi/CAMERA/
-[nontarget]: https://cran.r-project.org/web/packages/nontarget/index.html
+[nontarget]: https://github.com/blosloos/nontarget
 [dynamicTreeCut]: https://cran.r-project.org/package=dynamicTreeCut
 [rcdk]: https://github.com/CDK-R/cdkr
 [data.table]: https://github.com/Rdatatable/data.table/wiki

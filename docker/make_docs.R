@@ -57,6 +57,7 @@ rmarkdown::render("vignettes/tutorial.Rmd", "rmarkdown::pdf_document", output_di
 tinytex::tlmgr_install("makeindex")
 refp <- file.path("docs/reference")
 patRoon:::mkdirp(refp)
+# HACK: at some point it became necessary to re-add the path below... Related to tinytex?
 Sys.setenv(PATH = paste0(Sys.getenv("PATH"), ":", "/home/rstudio/.local/bin"))
 devtools::build_manual(path = refp)
 file.rename(file.path(refp, paste0(desc::desc_get_field("Package"), "_", desc::desc_get_version(), ".pdf")),

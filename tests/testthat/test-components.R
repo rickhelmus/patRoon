@@ -242,8 +242,6 @@ test_that("selectIons works", {
     
     # ignore empty components
     expect_equal(selectIons(fGroups, compsEmpty, prefAdduct = "[M+H]+", onlyMonoIso = TRUE), fGroups)
-    # ... and components without annotations in general
-    expect_equal(selectIons(fGroupsSimple, compsInt, prefAdduct = "[M+H]+", onlyMonoIso = TRUE), fGroups)
 })
 
 fgOneEmptySet <- makeOneEmptySetFGroups(fGroupsSimple)
@@ -304,6 +302,13 @@ test_that("set unsupported functionality", {
     })))
     
     expect_lt(length(fGroupsSIUS), length(fGroupsUS))
+    
+    # verify components without annotations
+    # NOTE: this can only be done for non-sets workflows, as otherwise selectIons() expects a componentsSet object,
+    # which are currently only created for algos that do adduct annotation.
+    fGroupsSimpleUS <- unset(fGroupsSimple, "positive")
+    expect_equal(selectIons(fGroupsSimpleUS, compsInt, prefAdduct = "[M+H]+", onlyMonoIso = TRUE), fGroupsSimpleUS)
+    
 })
 
 test_that("IMS tests", {

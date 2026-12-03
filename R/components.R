@@ -441,11 +441,7 @@ setMethod("plotSpectrum", "components", function(obj, index, markFGroup = NULL, 
     })]
 
     plotData[, lwd := ifelse(nzchar(label), 1, 0.5)]
-
-    if (haveHom)
-        plotData[, categ := replicate]
-    else
-        plotData[, categ := ifelse(nzchar(label), "assigned", "unassigned")]
+    plotData[, categ := ifelse(nzchar(label), "assigned", "unassigned")]
 
     if (!is.null(markFGroup) && markFGroup %in% plotData$group)
     {
@@ -454,7 +450,7 @@ setMethod("plotSpectrum", "components", function(obj, index, markFGroup = NULL, 
         # convert to factor for sorting
         plotData[, categ := factor(categ, levels = c(markFGroup, unique(categ[categ != markFGroup])))]
     }
-    else if (!haveHom)
+    else
         plotData[, categ := factor(categ, levels = c("assigned", "unassigned"))]
 
     plotData[nzchar(label), label := paste(label, round(mz, 4), sep = "\n")]

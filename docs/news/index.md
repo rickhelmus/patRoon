@@ -2579,8 +2579,8 @@ Other changes
   function was marked as defunct, as it hasn;t been working for some
   time and its functionality is largely replaced by
   [`reportHTML()`](https://rickhelmus.github.io/patRoon/reference/patRoon-deprecated.md).
-- [`generateComponentsNontarget()`](https://rickhelmus.github.io/patRoon/reference/generateComponentsNontarget.md):
-  update homolog statistics for merged series.
+- `generateComponentsNontarget()`: update homolog statistics for merged
+  series.
 - `checkChromatograms()`: fix error when `fGroups` has only one
   replicate group
 - [`convertMSFiles()`](https://rickhelmus.github.io/patRoon/reference/MSConversion.md):
@@ -2641,9 +2641,9 @@ Other changes
   functions to avoid ambiguities
 - Automated tests for importing/exporting XCMS(3) data + small fixes for
   surfaced bugs
-- [`generateComponentsNontarget()`](https://rickhelmus.github.io/patRoon/reference/generateComponentsNontarget.md):
-  allow wider *m/z* deviation for proper linkage of different series
-  (controlled by `absMzDevLink` argument).
+- `generateComponentsNontarget()`: allow wider *m/z* deviation for
+  proper linkage of different series (controlled by `absMzDevLink`
+  argument).
 - Fixed:
   [`addAllDAEICs()`](https://rickhelmus.github.io/patRoon/reference/bruker-utils.md)
   sometimes used wrong names for EICs

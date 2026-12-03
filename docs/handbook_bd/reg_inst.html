@@ -23,7 +23,7 @@
 <meta name="author" content="Rick Helmus" />
 
 
-<meta name="date" content="2026-12-01" />
+<meta name="date" content="2026-12-03" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -221,8 +221,7 @@ div.csl-indent {
 <li class="chapter" data-level="4.6" data-path="componentization.html"><a href="componentization.html"><i class="fa fa-check"></i><b>4.6</b> Componentization</a>
 <ul>
 <li class="chapter" data-level="4.6.1" data-path="componentization.html"><a href="componentization.html#componentsChrom"><i class="fa fa-check"></i><b>4.6.1</b> Features with similar chromatographic behaviour</a></li>
-<li class="chapter" data-level="4.6.2" data-path="componentization.html"><a href="componentization.html#homologues-series"><i class="fa fa-check"></i><b>4.6.2</b> Homologues series</a></li>
-<li class="chapter" data-level="4.6.3" data-path="componentization.html"><a href="componentization.html#compClust"><i class="fa fa-check"></i><b>4.6.3</b> Intensity and MS/MS similarity</a></li>
+<li class="chapter" data-level="4.6.2" data-path="componentization.html"><a href="componentization.html#compClust"><i class="fa fa-check"></i><b>4.6.2</b> Intensity and MS/MS similarity</a></li>
 </ul></li>
 <li class="chapter" data-level="4.7" data-path="incorpAdductIso.html"><a href="incorpAdductIso.html"><i class="fa fa-check"></i><b>4.7</b> Incorporating adduct and isotopic data</a>
 <ul>
@@ -443,7 +442,7 @@ div.csl-indent {
 <span id="cb5-3"><a href="reg_inst.html#cb5-3" tabindex="-1"></a><span class="co"># only install patRoon, without optional dependencies and directly from GitHub</span></span>
 <span id="cb5-4"><a href="reg_inst.html#cb5-4" tabindex="-1"></a>patRoonInst<span class="sc">::</span><span class="fu">install</span>(<span class="at">origin =</span> <span class="st">&quot;regular&quot;</span>, <span class="at">pkgs =</span> <span class="st">&quot;patRoon&quot;</span>)</span>
 <span id="cb5-5"><a href="reg_inst.html#cb5-5" tabindex="-1"></a><span class="co"># full installation, except two selected packages</span></span>
-<span id="cb5-6"><a href="reg_inst.html#cb5-6" tabindex="-1"></a>patRoonInst<span class="sc">::</span><span class="fu">install</span>(<span class="at">ignorePkgs =</span> <span class="fu">c</span>(<span class="st">&quot;nontarget&quot;</span>, <span class="st">&quot;MetaClean&quot;</span>))</span>
+<span id="cb5-6"><a href="reg_inst.html#cb5-6" tabindex="-1"></a>patRoonInst<span class="sc">::</span><span class="fu">install</span>(<span class="at">ignorePkgs =</span> <span class="fu">c</span>(<span class="st">&quot;RDCOMClient&quot;</span>, <span class="st">&quot;MetaClean&quot;</span>))</span>
 <span id="cb5-7"><a href="reg_inst.html#cb5-7" tabindex="-1"></a><span class="co"># full installation, but exclude &#39;big&#39; optional dependencies such as example data (patRoonData)</span></span>
 <span id="cb5-8"><a href="reg_inst.html#cb5-8" tabindex="-1"></a>patRoonInst<span class="sc">::</span><span class="fu">install</span>(<span class="at">ignorePkgs =</span> <span class="st">&quot;big&quot;</span>)</span>
 <span id="cb5-9"><a href="reg_inst.html#cb5-9" tabindex="-1"></a><span class="co"># install everything to an isolated R library (use .libPaths() to use it)</span></span>
@@ -709,39 +708,6 @@ yes
 </td>
 <td style="text-align:left;">
 <code>remotes::install_github('blosloos/enviPick')</code>
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-<a href="https://github.com/blosloos/nontargetData">nontargetData</a>
-</td>
-<td style="text-align:left;">
-Dependency of nontarget
-</td>
-<td style="text-align:left;">
-no
-</td>
-<td style="text-align:left;">
-yes
-</td>
-<td style="text-align:left;">
-<code>remotes::install_github('blosloos/nontargetData')</code>
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-<a href="https://github.com/blosloos/nontarget">nontarget</a>
-</td>
-<td style="text-align:left;">
-</td>
-<td style="text-align:left;">
-no
-</td>
-<td style="text-align:left;">
-yes
-</td>
-<td style="text-align:left;">
-<code>remotes::install_github('blosloos/nontarget@ce59a11')</code>
 </td>
 </tr>
 <tr>

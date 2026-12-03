@@ -169,15 +169,6 @@ The `topMost` and `topMostByReplicate` [EIC
 parameters](https://rickhelmus.github.io/patRoon/reference/EIXParams.md)
 are ignored.
 
-`checkComponents`: Some componentization algorithms (*e.g.*
-[`generateComponentsNontarget`](https://rickhelmus.github.io/patRoon/reference/generateComponentsNontarget.md)
-and
-[`generateComponentsTPs`](https://rickhelmus.github.io/patRoon/reference/generateComponentsTPs.md))
-may output components where the same feature group in a component is
-present multiple times, for instance, when multiple TPs are matched to
-the same feature group. If such a feature group is selected for removal,
-then *all* of its result in the component will be marked for removal.
-
 `getMCTrainData` only uses session data for selected feature groups.
 Selected features for removal are ignored, as this is not supported by
 MetaClean.

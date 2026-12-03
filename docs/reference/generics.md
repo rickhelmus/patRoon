@@ -460,8 +460,6 @@ groups for which data is present in this object.
 - Methods are defined for:
   [`componentsNet`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md);
   [`componentsNetSet`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md);
-  [`componentsNT`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md);
-  [`componentsNTSet`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md);
   [`componentsTPs`](https://rickhelmus.github.io/patRoon/reference/componentsTPs-class.md);
   [`featureGroups`](https://rickhelmus.github.io/patRoon/reference/feature-plotting.md);
   [`featureGroupsSet`](https://rickhelmus.github.io/patRoon/reference/feature-plotting.md);
@@ -627,7 +625,6 @@ workflows](https://rickhelmus.github.io/patRoon/reference/sets-workflow.md).
 
 - Methods are defined for:
   [`componentsNetSet`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md);
-  [`componentsNTSet`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md);
   [`componentsSet`](https://rickhelmus.github.io/patRoon/reference/components-class.md);
   [`compoundsConsensusSet`](https://rickhelmus.github.io/patRoon/reference/compounds-class.md);
   [`compoundsSet`](https://rickhelmus.github.io/patRoon/reference/compounds-class.md);

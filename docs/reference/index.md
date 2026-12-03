@@ -181,11 +181,6 @@
   [`plotInt(`*`<componentsIntClust>`*`)`](https://rickhelmus.github.io/patRoon/reference/componentsIntClust-class.md)
   : Components based on clustered intensity profiles.
 
-- [`plotGraph(`*`<componentsNT>`*`)`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md)
-  [`plotGraph(`*`<componentsNTSet>`*`)`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md)
-  [`unset(`*`<componentsNTSet>`*`)`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md)
-  : Components class for homologous series.
-
 - [`plotGraph(`*`<componentsNet>`*`)`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md)
   [`plotGraph(`*`<componentsNetSet>`*`)`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md)
   [`unset(`*`<componentsNetSet>`*`)`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md)
@@ -504,9 +499,6 @@
 
 - [`generateComponentsNet()`](https://rickhelmus.github.io/patRoon/reference/generateComponentsNet.md)
   : Network-based componentization
-
-- [`generateComponentsNontarget()`](https://rickhelmus.github.io/patRoon/reference/generateComponentsNontarget.md)
-  : Componentization of homologous series with nontarget
 
 - [`generateComponentsOpenMS()`](https://rickhelmus.github.io/patRoon/reference/generateComponentsOpenMS.md)
   : Componentization of adducts, isotopes etc. with OpenMS

@@ -1,7 +1,7 @@
 # Grouping feature groups in components
 
 Functionality to automatically group related feature groups (*e.g.*
-isotopes, adducts and homologues) to assist and simplify annotation.
+isotopes and adducts) to assist and simplify annotation.
 
 ## Usage
 
@@ -22,8 +22,8 @@ generateComponents(fGroups, algorithm, ...)
 - algorithm:
 
   A character string describing the algorithm that should be used:
-  `"ramclustr"`, `"camera"`, `"nontarget"`, `"intclust"`, `"openms"`,
-  `"cliquems"`, `"specclust"`, `"tp"`, `"net"`
+  `"ramclustr"`, `"camera"`, `"intclust"`, `"openms"`, `"cliquems"`,
+  `"specclust"`, `"tp"`, `"net"`
 
 - ...:
 
@@ -47,7 +47,7 @@ useful for annotation purposes and reducing data complexity.
 `generateComponents` is a generic function that will generateComponents
 by one of the supported algorithms. The actual functionality is provided
 by algorithm specific functions such as `generateComponentsRAMClustR`
-and `generateComponentsNontarget`. While these functions may be called
+and `generateComponentsNet`. While these functions may be called
 directly, `generateComponents` provides a generic interface and is
 therefore usually preferred.
 
@@ -66,7 +66,6 @@ The
 output class and its methods and the algorithm specific functions:
 [`generateComponentsRAMClustR`](https://rickhelmus.github.io/patRoon/reference/generateComponentsRAMClustR.md),
 [`generateComponentsCAMERA`](https://rickhelmus.github.io/patRoon/reference/generateComponentsCAMERA.md),
-[`generateComponentsNontarget`](https://rickhelmus.github.io/patRoon/reference/generateComponentsNontarget.md),
 [`generateComponentsIntClust`](https://rickhelmus.github.io/patRoon/reference/generateComponentsIntClust.md),
 [`generateComponentsOpenMS`](https://rickhelmus.github.io/patRoon/reference/generateComponentsOpenMS.md),
 [`generateComponentsCliqueMS`](https://rickhelmus.github.io/patRoon/reference/generateComponentsCliqueMS.md),

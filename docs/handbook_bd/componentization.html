@@ -23,7 +23,7 @@
 <meta name="author" content="Rick Helmus" />
 
 
-<meta name="date" content="2026-12-01" />
+<meta name="date" content="2026-12-03" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -221,8 +221,7 @@ div.csl-indent {
 <li class="chapter" data-level="4.6" data-path="componentization.html"><a href="componentization.html"><i class="fa fa-check"></i><b>4.6</b> Componentization</a>
 <ul>
 <li class="chapter" data-level="4.6.1" data-path="componentization.html"><a href="componentization.html#componentsChrom"><i class="fa fa-check"></i><b>4.6.1</b> Features with similar chromatographic behaviour</a></li>
-<li class="chapter" data-level="4.6.2" data-path="componentization.html"><a href="componentization.html#homologues-series"><i class="fa fa-check"></i><b>4.6.2</b> Homologues series</a></li>
-<li class="chapter" data-level="4.6.3" data-path="componentization.html"><a href="componentization.html#compClust"><i class="fa fa-check"></i><b>4.6.3</b> Intensity and MS/MS similarity</a></li>
+<li class="chapter" data-level="4.6.2" data-path="componentization.html"><a href="componentization.html#compClust"><i class="fa fa-check"></i><b>4.6.2</b> Intensity and MS/MS similarity</a></li>
 </ul></li>
 <li class="chapter" data-level="4.7" data-path="incorpAdductIso.html"><a href="incorpAdductIso.html"><i class="fa fa-check"></i><b>4.7</b> Incorporating adduct and isotopic data</a>
 <ul>
@@ -414,7 +413,6 @@ div.csl-indent {
 <p>In <code>patRoon</code> <em>componentization</em> refers to grouping related feature groups together in components. There are different methodologies to generate components:</p>
 <ul>
 <li>Similarity on chromatographic elution profiles: feature groups with similar chromatographic behaviour which are assuming to be the same chemical compound (e.g. adducts or isotopologues).</li>
-<li>Homologous series: features with increasing <em>m/z</em> and retention time.</li>
 <li>Intensity profiles: features that follow a similar intensity profile in the analyses.</li>
 <li>MS/MS similarity: feature groups with similar MS/MS spectra are clustered.</li>
 <li>Transformation products: Components are formed by grouping feature groups that have a parent/transformation product relationship. This is further discussed in <a href="TPs.html#TPs">its own chapter</a>.</li>
@@ -460,21 +458,16 @@ div.csl-indent {
 <td>As above. Feature based network clustering, internal algorithm.</td>
 </tr>
 <tr class="even">
-<td><a href="https://cran.r-project.org/web/packages/nontarget/index.html">nontarget</a></td>
-<td><code>generateComponents(algorithm = "nontarget", ...)</code></td>
-<td>Uses the <a href="https://cran.r-project.org/web/packages/nontarget/index.html">nontarget</a> R package to perform unsupervised homologous series detection.</td>
-</tr>
-<tr class="odd">
 <td>Intensity clustering</td>
 <td><code>generateComponents(algorithm = "intclust", ...)</code></td>
 <td>Groups features with similar intensity profiles across analyses by hierarchical clustering.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MS/MS clustering</td>
 <td><code>generateComponents(algorithm = "specclust", ...)</code></td>
 <td>Clusters feature groups with similar MS/MS spectra.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Transformation products</td>
 <td><code>generateComponents(algorithm = "tp", ...)</code></td>
 <td>Discussed in <a href="TPs.html#TPs">its own chapter</a>.</td>
@@ -521,7 +514,7 @@ div.csl-indent {
 </table>
 <p>Based on the mass differences this could be a cluster of <code>[M+H]+</code>, <code>[M+Na]+</code> and <code>[M+K]+</code>. However, no features of the first two feature groups were detected in the third sample analysis, whereas no feature of the third feature group was detected in the first two sample analyses. Based on this it seems unlikely that feature group <em>#3</em> should be part of the component.</p>
 <p>For the algorithms that assume a more ‘homogeneous’ feature dataset (<a href="http://msbi.ipb-halle.de/msbi/CAMERA/">CAMERA</a> and <a href="https://github.com/sneumann/RAMClustR">RAMClustR</a>), the <code>relMinReplicates</code> argument can be used to remove feature groups from a component that are not uniformly present. For instance, when this value is <em>0.5</em> (the default), and all the features of a component were detected in four different replicates in total, then only those feature groups are kept in the component for which its features were detected in at least two different replicates (<em>i.e.</em> half of four).</p>
-<p>The other algorithms interfaced in <code>patRoon</code> operate on a ‘feature level’ (<code>Network</code>, <a href="https://github.com/osenan/cliqueMS">cliqueMS</a> and <a href="http://openms.de/">OpenMS</a>). These algorithms first generate components for each sample analysis individually. The resulting ‘feature components’ are then merged by a consensus approach to generate the final components and eliminate unlikely feature groups in a component. The <code>Network</code> algorithm is a new internal algorithm that combines approaches from e.g. <a href="http://msbi.ipb-halle.de/msbi/CAMERA/">CAMERA</a>, <a href="https://github.com/osenan/cliqueMS">cliqueMS</a>, and <a href="https://cran.r-project.org/web/packages/nontarget/index.html">nontarget</a> to implement a fast, flexible and feature level componentization algorithm. For more details see the reference manual, (<code>?generateComponents</code>).</p>
+<p>The other algorithms interfaced in <code>patRoon</code> operate on a ‘feature level’ (<code>Network</code>, <a href="https://github.com/osenan/cliqueMS">cliqueMS</a> and <a href="http://openms.de/">OpenMS</a>). These algorithms first generate components for each sample analysis individually. The resulting ‘feature components’ are then merged by a consensus approach to generate the final components and eliminate unlikely feature groups in a component. The <code>Network</code> algorithm is a new internal algorithm that combines approaches from e.g. <a href="http://msbi.ipb-halle.de/msbi/CAMERA/">CAMERA</a>, <a href="https://github.com/osenan/cliqueMS">cliqueMS</a>, and <a href="https://github.com/blosloos/nontarget">nontarget</a> to implement a fast, flexible and feature level componentization algorithm. For more details see the reference manual, (<code>?generateComponents</code>).</p>
 <p>Each algorithm supports many different parameters that may significantly influence the (quality of the) output. For instance, care has to be taken to avoid ‘over-clustering’ of feature groups which do not belong in the same component. This is often easily visible since the chromatographic peaks poorly overlap or are shaped differently. The <code>checkComponents</code> function (discussed <a href="intReview.html#intReview">here</a>) can be used to quickly verify componentization results. For a complete listing all arguments see the reference manual (e.g. <code>?generateComponents</code>). Furthermore, the <code>plotGraph()</code> function (discussed <a href="visualization.html#vis_feat_ann">here</a>) can be used to visualize the networking results for the <code>Network</code> algorithm.</p>
 <p>The <code>Network</code> algorithm supports a basic method to annotate potential in-source fragments (ISF). The algorithm checks for each feature group in a component, if its <em>m/z</em> value is present in the MS/MS data of feature groups with larger <em>m/z</em> values in the same component. To enable ISF annotation, the <code>MSPeakLists</code> argument should be set (see example below). To obtain the MS peak lists, see the <a href="annotation.html#MSPL">MS peak lists section</a>.</p>
 <p>Once the components with adduct and isotopes annotations are generated this data can be <a href="incorpAdductIso.html#incorpAdductIso">used to prioritize and improve the workflow</a>.</p>
@@ -552,61 +545,8 @@ div.csl-indent {
 <span id="cb41-24"><a href="componentization.html#cb41-24" tabindex="-1"></a>mslists <span class="ot">&lt;-</span> <span class="fu">generateMSPeakLists</span>(fGroups)</span>
 <span id="cb41-25"><a href="componentization.html#cb41-25" tabindex="-1"></a>componNetISF <span class="ot">&lt;-</span> <span class="fu">generateComponents</span>(fGroups, <span class="st">&quot;net&quot;</span>, <span class="at">ionization =</span> <span class="st">&quot;positive&quot;</span>, <span class="at">MSPeakLists =</span> mslists)</span></code></pre></div>
 </div>
-<div id="homologues-series" class="section level3 hasAnchor" number="4.6.2">
-<h3><span class="header-section-number">4.6.2</span> Homologues series<a href="componentization.html#homologues-series" class="anchor-section" aria-label="Anchor link to header"></a></h3>
-<p>Homologues series can be automatically detected by interfacing with the <a href="https://cran.r-project.org/web/packages/nontarget/index.html">nontarget</a> R package. Components are made from feature groups that show increasing <em>m/z</em> and retention time values. Series are first detected within each replicate. Afterwards, series from all replicates are linked in case (partial) overlap occurs and this overlap consists of the <em>same</em> feature groups (see figure below). Linked series are then finally merged if this will not cause any conflicts with other series: such a conflict typically occurs when two series are not only linked to each other.</p>
-<div class="figure"><span style="display:block;" id="fig:HS"></span>
-<div id="htmlwidget-f122f716b422b05158fc" style="width:600px;height:250px;" class="grViz html-widget"></div>
-<script type="application/json" data-for="htmlwidget-f122f716b422b05158fc">{"x":{"diagram":"\ndigraph Homologs {\n  graph [ rankdir = LR, compound = true, style = invis ]\n  node [ shape = oval,\n         fixedsize = true,\n         width = 2.3,\n         height = 0.8,\n         fontsize = 25,\n         fillcolor = darkseagreen1,\n         style = filled ]\n\n  subgraph cluster3 {\n    I [fillcolor=skyblue]; J [fillcolor=skyblue]; K [fillcolor=skyblue]\n    G -> H -> I -> J -> K [style=invis]\n  }\n\n  subgraph cluster4 {\n    _I [label=I, fillcolor=skyblue]; X [fillcolor=indianred1]; _K [label=K, fillcolor=skyblue]\n    _I -> X -> _K -> L [style=invis]\n  }\n\n  H -> _I [ltail=cluster3, lhead=cluster4, style=invis]\n  \n  I -> _I [constraint=false, style=dashed, arrowhead=none]\n  K -> _K [constraint=false, style=dashed, arrowhead=none]\n  \n  subgraph cluster1 {\n    C [fillcolor=skyblue]; D [fillcolor=skyblue]\n    A -> B -> C -> D [style=invis]\n  }\n\n  subgraph cluster2 {\n    _C [label=C, fillcolor=skyblue]; _D [label=D, fillcolor=skyblue]\n    _C -> _D -> E -> F [style=invis]\n  }\n  \n  B -> _C [ltail=cluster1, lhead=cluster2, style=invis]\n\n  C -> _C [constraint=false, style=dashed, arrowhead=none]\n  D -> _D [constraint=false, style=dashed, arrowhead=none]\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script>
-<p class="caption">
-Figure 4.2: <strong>Linking of homologues series</strong> top: partial overlap and will be linked; bottom: no linkage due to different feature in overlapping series.
-</p>
-</div>
-<p>The series that are linked can be interactively explored with the <code>plotGraph()</code> function (discussed <a href="visualization.html#vis_feat_ann">here</a>).</p>
-<p>Common function arguments to <code>generateComponents()</code> are listed below.</p>
-<table>
-<colgroup>
-<col width="21%" />
-<col width="78%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Argument</th>
-<th>Remarks</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>ionization</code></td>
-<td>Ionization mode: <code>"positive"</code> or <code>"negative"</code>. Not needed if <a href="incorpAdductIso.html#incorpAdductIso">adduct annotations</a> are available.</td>
-</tr>
-<tr class="even">
-<td><code>rtRange</code>, <code>mzRange</code></td>
-<td>Retention and <em>m/z</em> increment range. Retention times can be negative to allow series with increasing <em>m/z</em> values and decreasing retention times.</td>
-</tr>
-<tr class="odd">
-<td><code>elements</code></td>
-<td>Vector with elements to consider.</td>
-</tr>
-<tr class="even">
-<td><code>rtDev</code>, <code>absMzDev</code></td>
-<td>Maximum retention time and <em>m/z</em> deviation.</td>
-</tr>
-<tr class="odd">
-<td><code>...</code></td>
-<td>Further arguments passed to the <code>homol.search()</code> function.</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="componentization.html#cb42-1" tabindex="-1"></a><span class="co"># default settings</span></span>
-<span id="cb42-2"><a href="componentization.html#cb42-2" tabindex="-1"></a>componNT <span class="ot">&lt;-</span> <span class="fu">generateComponents</span>(fGroups, <span class="st">&quot;nontarget&quot;</span>, <span class="at">ionization =</span> <span class="st">&quot;positive&quot;</span>)</span>
-<span id="cb42-3"><a href="componentization.html#cb42-3" tabindex="-1"></a></span>
-<span id="cb42-4"><a href="componentization.html#cb42-4" tabindex="-1"></a><span class="co"># customized settings</span></span>
-<span id="cb42-5"><a href="componentization.html#cb42-5" tabindex="-1"></a>componNT2 <span class="ot">&lt;-</span> <span class="fu">generateComponents</span>(fGroups, <span class="st">&quot;nontarget&quot;</span>, <span class="at">ionization =</span> <span class="st">&quot;positive&quot;</span>,</span>
-<span id="cb42-6"><a href="componentization.html#cb42-6" tabindex="-1"></a>                                <span class="at">elements =</span> <span class="fu">c</span>(<span class="st">&quot;C&quot;</span>, <span class="st">&quot;H&quot;</span>), <span class="at">rtRange =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">60</span>, <span class="dv">60</span>))</span></code></pre></div>
-</div>
-<div id="compClust" class="section level3 hasAnchor" number="4.6.3">
-<h3><span class="header-section-number">4.6.3</span> Intensity and MS/MS similarity<a href="componentization.html#compClust" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="compClust" class="section level3 hasAnchor" number="4.6.2">
+<h3><span class="header-section-number">4.6.2</span> Intensity and MS/MS similarity<a href="componentization.html#compClust" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>The previous componentization methods utilized chemical properties to relate features. The two componentization algorithms described in this section use a statistical approach based on hierarchical clustering. The first algorithm normalizes all feature intensities and then clusters features with similar intensity profiles across sample analyses together. The second algorithm compares all MS/MS spectra from all feature groups, and then uses hierarchical clustering to generate components from feature groups that have a high MS/MS spectrum similarity.</p>
 <p>Some common arguments to <code>generateComponents()</code> are listed below. It is recommended to test various settings (especially for <code>method</code>) to optimize the clustering results.</p>
 <table>
@@ -671,17 +611,17 @@ Figure 4.2: <strong>Linking of homologues series</strong> top: partial overlap a
 </table>
 <p>The components are generated by automatically assigning clusters using the <a href="https://cran.r-project.org/package=dynamicTreeCut">dynamicTreeCut</a> <code>R</code> package. However, the cluster assignment can be performed manually or with different parameters, as is demonstrated below.</p>
 <p>The resulting components are stored in an object from the <code>componentsIntClust</code> or <code>componentsSpecClust</code> S4 class, which are both derived from the <code>componentsClust</code> class (which in turn is derived from the <code>components</code> class). Several methods are defined that can be used on these objects to re-assign clusters, perform plotting operations and so on. Below are some examples. For plotting see the relevant <a href="visualization.html#plotClust">visualization section</a>. More info can be found in the reference manual (e.g. <code>?componentsIntClust</code>, <code>?componentsSpecClust</code> and <code>?componentsClust</code>).</p>
-<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="componentization.html#cb43-1" tabindex="-1"></a><span class="co"># generate intensity profile components with default settings</span></span>
-<span id="cb43-2"><a href="componentization.html#cb43-2" tabindex="-1"></a>componInt <span class="ot">&lt;-</span> <span class="fu">generateComponents</span>(fGroups, <span class="st">&quot;intclust&quot;</span>)</span>
-<span id="cb43-3"><a href="componentization.html#cb43-3" tabindex="-1"></a></span>
-<span id="cb43-4"><a href="componentization.html#cb43-4" tabindex="-1"></a><span class="co"># manually re-assign clusters</span></span>
-<span id="cb43-5"><a href="componentization.html#cb43-5" tabindex="-1"></a>componInt <span class="ot">&lt;-</span> <span class="fu">treeCut</span>(componInt, <span class="at">k =</span> <span class="dv">10</span>)</span>
-<span id="cb43-6"><a href="componentization.html#cb43-6" tabindex="-1"></a></span>
-<span id="cb43-7"><a href="componentization.html#cb43-7" tabindex="-1"></a><span class="co"># automatic re-assignment of clusters (adjusted max tree height)</span></span>
-<span id="cb43-8"><a href="componentization.html#cb43-8" tabindex="-1"></a>componInt <span class="ot">&lt;-</span> <span class="fu">treeCutDynamic</span>(componInt, <span class="at">maxTreeHeight =</span> <span class="fl">0.7</span>)</span>
-<span id="cb43-9"><a href="componentization.html#cb43-9" tabindex="-1"></a></span>
-<span id="cb43-10"><a href="componentization.html#cb43-10" tabindex="-1"></a><span class="co"># MS/MS similarity components</span></span>
-<span id="cb43-11"><a href="componentization.html#cb43-11" tabindex="-1"></a>componMSMS <span class="ot">&lt;-</span> <span class="fu">generateComponents</span>(fGroups, <span class="st">&quot;specclust&quot;</span>, <span class="at">MSPeakLists =</span> mslists)</span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="componentization.html#cb42-1" tabindex="-1"></a><span class="co"># generate intensity profile components with default settings</span></span>
+<span id="cb42-2"><a href="componentization.html#cb42-2" tabindex="-1"></a>componInt <span class="ot">&lt;-</span> <span class="fu">generateComponents</span>(fGroups, <span class="st">&quot;intclust&quot;</span>)</span>
+<span id="cb42-3"><a href="componentization.html#cb42-3" tabindex="-1"></a></span>
+<span id="cb42-4"><a href="componentization.html#cb42-4" tabindex="-1"></a><span class="co"># manually re-assign clusters</span></span>
+<span id="cb42-5"><a href="componentization.html#cb42-5" tabindex="-1"></a>componInt <span class="ot">&lt;-</span> <span class="fu">treeCut</span>(componInt, <span class="at">k =</span> <span class="dv">10</span>)</span>
+<span id="cb42-6"><a href="componentization.html#cb42-6" tabindex="-1"></a></span>
+<span id="cb42-7"><a href="componentization.html#cb42-7" tabindex="-1"></a><span class="co"># automatic re-assignment of clusters (adjusted max tree height)</span></span>
+<span id="cb42-8"><a href="componentization.html#cb42-8" tabindex="-1"></a>componInt <span class="ot">&lt;-</span> <span class="fu">treeCutDynamic</span>(componInt, <span class="at">maxTreeHeight =</span> <span class="fl">0.7</span>)</span>
+<span id="cb42-9"><a href="componentization.html#cb42-9" tabindex="-1"></a></span>
+<span id="cb42-10"><a href="componentization.html#cb42-10" tabindex="-1"></a><span class="co"># MS/MS similarity components</span></span>
+<span id="cb42-11"><a href="componentization.html#cb42-11" tabindex="-1"></a>componMSMS <span class="ot">&lt;-</span> <span class="fu">generateComponents</span>(fGroups, <span class="st">&quot;specclust&quot;</span>, <span class="at">MSPeakLists =</span> mslists)</span></code></pre></div>
 </div>
 </div>
             </section>

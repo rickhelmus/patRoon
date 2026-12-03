@@ -60,8 +60,6 @@ directly with the `setObjects` method (described below).
 
     - [`componentsNetSet`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md)
 
-    - [`componentsNTSet`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md)
-
   - [`compoundsSet`](https://rickhelmus.github.io/patRoon/reference/compounds-class.md)
 
     - [`compoundsConsensusSet`](https://rickhelmus.github.io/patRoon/reference/compounds-class.md)

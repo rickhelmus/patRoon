@@ -23,7 +23,7 @@
 <meta name="author" content="Rick Helmus" />
 
 
-<meta name="date" content="2026-12-01" />
+<meta name="date" content="2026-12-03" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -221,8 +221,7 @@ div.csl-indent {
 <li class="chapter" data-level="4.6" data-path="componentization.html"><a href="componentization.html"><i class="fa fa-check"></i><b>4.6</b> Componentization</a>
 <ul>
 <li class="chapter" data-level="4.6.1" data-path="componentization.html"><a href="componentization.html#componentsChrom"><i class="fa fa-check"></i><b>4.6.1</b> Features with similar chromatographic behaviour</a></li>
-<li class="chapter" data-level="4.6.2" data-path="componentization.html"><a href="componentization.html#homologues-series"><i class="fa fa-check"></i><b>4.6.2</b> Homologues series</a></li>
-<li class="chapter" data-level="4.6.3" data-path="componentization.html"><a href="componentization.html#compClust"><i class="fa fa-check"></i><b>4.6.3</b> Intensity and MS/MS similarity</a></li>
+<li class="chapter" data-level="4.6.2" data-path="componentization.html"><a href="componentization.html#compClust"><i class="fa fa-check"></i><b>4.6.2</b> Intensity and MS/MS similarity</a></li>
 </ul></li>
 <li class="chapter" data-level="4.7" data-path="incorpAdductIso.html"><a href="incorpAdductIso.html"><i class="fa fa-check"></i><b>4.7</b> Incorporating adduct and isotopic data</a>
 <ul>
@@ -507,16 +506,16 @@ div.csl-indent {
 </blockquote>
 <div id="componentization-1" class="section level3 hasAnchor" number="6.2.1">
 <h3><span class="header-section-number">6.2.1</span> Componentization<a href="generating-sets-workflow-data.html#componentization-1" class="anchor-section" aria-label="Anchor link to header"></a></h3>
-<p>When the componentization algorithms related to adduct/isotope annotations (e.g. <a href="http://msbi.ipb-halle.de/msbi/CAMERA/">CAMERA</a>, <a href="https://github.com/sneumann/RAMClustR">RAMClustR</a> and <a href="https://github.com/osenan/cliqueMS">cliqueMS</a>) and <a href="https://cran.r-project.org/web/packages/nontarget/index.html">nontarget</a> are used, then componentization occurs per set and the final object (a <code>componentsSet</code> or <code>componentsNTSet</code>) contains all the components together. Since these algorithms are highly dependent upon MS data polarity, no attempt is made to merge components from different sets.</p>
+<p>When the componentization algorithms related to adduct/isotope annotations (e.g. <a href="http://msbi.ipb-halle.de/msbi/CAMERA/">CAMERA</a>, <a href="https://github.com/sneumann/RAMClustR">RAMClustR</a> and <a href="https://github.com/osenan/cliqueMS">cliqueMS</a>) are used, then componentization occurs per set and the final object (a <code>componentsSet</code> or <code>componentsNetSet</code>) contains all the components together. Since these algorithms are highly dependent upon MS data polarity, no attempt is made to merge components from different sets.</p>
 <p>The other componentization algorithms work on the complete data. For more details, see the reference manual (<code>?generateComponents</code>).</p>
 </div>
 <div id="formula-and-compound-annotation" class="section level3 hasAnchor" number="6.2.2">
 <h3><span class="header-section-number">6.2.2</span> Formula and compound annotation<a href="generating-sets-workflow-data.html#formula-and-compound-annotation" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>For formula and compound annotation, the data generated for each set is combined to generate a <em>set consensus</em>. The annotation tables are merged, scores are averaged and candidates are re-ranked. More details can be found in the reference manual (e.g. <code>?generateCompounds</code>). In addition, it possible to only keep candidates that exist in a minimum number of sets. For this, the <code>setThreshold</code> and <code>setThresholdAnn</code> argument can be used:</p>
-<div class="sourceCode" id="cb212"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb212-1"><a href="generating-sets-workflow-data.html#cb212-1" tabindex="-1"></a><span class="co"># candidate must be present in all sets</span></span>
-<span id="cb212-2"><a href="generating-sets-workflow-data.html#cb212-2" tabindex="-1"></a>formulas <span class="ot">&lt;-</span> <span class="fu">generateFormulas</span>(fGroups, mslists, <span class="st">&quot;genform&quot;</span>, <span class="at">setThreshold =</span> <span class="dv">1</span>)</span>
-<span id="cb212-3"><a href="generating-sets-workflow-data.html#cb212-3" tabindex="-1"></a><span class="co"># candidate must be present in all sets with annotation data</span></span>
-<span id="cb212-4"><a href="generating-sets-workflow-data.html#cb212-4" tabindex="-1"></a>compounds <span class="ot">&lt;-</span> <span class="fu">generateCompounds</span>(fGroups, mslists, <span class="st">&quot;metfrag&quot;</span>, <span class="at">setThresholdAnn =</span> <span class="dv">1</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb210"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb210-1"><a href="generating-sets-workflow-data.html#cb210-1" tabindex="-1"></a><span class="co"># candidate must be present in all sets</span></span>
+<span id="cb210-2"><a href="generating-sets-workflow-data.html#cb210-2" tabindex="-1"></a>formulas <span class="ot">&lt;-</span> <span class="fu">generateFormulas</span>(fGroups, mslists, <span class="st">&quot;genform&quot;</span>, <span class="at">setThreshold =</span> <span class="dv">1</span>)</span>
+<span id="cb210-3"><a href="generating-sets-workflow-data.html#cb210-3" tabindex="-1"></a><span class="co"># candidate must be present in all sets with annotation data</span></span>
+<span id="cb210-4"><a href="generating-sets-workflow-data.html#cb210-4" tabindex="-1"></a>compounds <span class="ot">&lt;-</span> <span class="fu">generateCompounds</span>(fGroups, mslists, <span class="st">&quot;metfrag&quot;</span>, <span class="at">setThresholdAnn =</span> <span class="dv">1</span>)</span></code></pre></div>
 <p>In the first example, a formula candidate for a feature group is only kept if it was found for all of the sets. In the second example, a compound candidate is only kept if it was present in all of the sets with annotation data available. The following examples of a common positive/negative sets workflow illustrate the differences:</p>
 <table>
 <colgroup>

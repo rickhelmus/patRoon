@@ -1,7 +1,7 @@
 # Component class
 
 Contains data for feature groups that are related in some way. These
-*components* commonly include adducts, isotopes and homologues.
+*components* commonly include adducts, isotopes and other annotations.
 
 ## Usage
 
@@ -56,8 +56,6 @@ filter(
   size = NULL,
   adducts = NULL,
   isotopes = NULL,
-  rtIncrement = NULL,
-  mzIncrement = NULL,
   checkComponentsSession = NULL,
   negate = FALSE,
   verbose = TRUE
@@ -109,12 +107,6 @@ unset(obj, set)
 expandForIMS(obj, ...)
 
 # S4 method for class 'componentsNetSet'
-expandForIMS(obj, ...)
-
-# S4 method for class 'componentsNT'
-expandForIMS(obj, ...)
-
-# S4 method for class 'componentsNTSet'
 expandForIMS(obj, ...)
 
 # S4 method for class 'componentsOpenMS'
@@ -218,11 +210,6 @@ expandForIMS(obj, ...)
   a numeric vector with isotope identifiers to keep (*e.g.* `0` for
   monoisotopic results, `1` for `M+1` results etc.). Set to `NULL` to
   ignore this filter.
-
-- rtIncrement, mzIncrement:
-
-  Should be a two sized vector with the minimum/maximum retention or mz
-  increment of a homologous series. Set to `NULL` to ignore.
 
 - checkComponentsSession:
 
@@ -358,7 +345,7 @@ results within a component if that component contains adduct
 information.
 
 For `plotChroms`: The `topMost` and `topMostByReplicate` EIC parameters
-are ignored unless the components are from homologous series.
+are ignored.
 
 ## S4 class hierarchy
 
@@ -384,17 +371,11 @@ are ignored unless the components are from homologous series.
 
       - [`componentsNetSet`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md)
 
-      - [`componentsNTSet`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md)
-
     - `componentsUnset`
 
     - [`componentsNet`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md)
 
       - [`componentsNetUnset`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md)
-
-    - [`componentsNT`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md)
-
-      - [`componentsNTUnset`](https://rickhelmus.github.io/patRoon/reference/componentsNT-class.md)
 
     - `componentsRC`
 

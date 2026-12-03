@@ -23,7 +23,7 @@
 <meta name="author" content="Rick Helmus" />
 
 
-<meta name="date" content="2026-12-01" />
+<meta name="date" content="2026-12-03" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -221,8 +221,7 @@ div.csl-indent {
 <li class="chapter" data-level="4.6" data-path="componentization.html"><a href="componentization.html"><i class="fa fa-check"></i><b>4.6</b> Componentization</a>
 <ul>
 <li class="chapter" data-level="4.6.1" data-path="componentization.html"><a href="componentization.html#componentsChrom"><i class="fa fa-check"></i><b>4.6.1</b> Features with similar chromatographic behaviour</a></li>
-<li class="chapter" data-level="4.6.2" data-path="componentization.html"><a href="componentization.html#homologues-series"><i class="fa fa-check"></i><b>4.6.2</b> Homologues series</a></li>
-<li class="chapter" data-level="4.6.3" data-path="componentization.html"><a href="componentization.html#compClust"><i class="fa fa-check"></i><b>4.6.3</b> Intensity and MS/MS similarity</a></li>
+<li class="chapter" data-level="4.6.2" data-path="componentization.html"><a href="componentization.html#compClust"><i class="fa fa-check"></i><b>4.6.2</b> Intensity and MS/MS similarity</a></li>
 </ul></li>
 <li class="chapter" data-level="4.7" data-path="incorpAdductIso.html"><a href="incorpAdductIso.html"><i class="fa fa-check"></i><b>4.7</b> Incorporating adduct and isotopic data</a>
 <ul>
@@ -413,11 +412,11 @@ div.csl-indent {
 <h2><span class="header-section-number">9.14</span> Caching<a href="caching.html#caching" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>In <code>patRoon</code> lengthy processing operations such as finding features and generating annotation data is <em>cached</em>. This means that when you run such a calculation again (without changing any parameters), the data is simply loaded from the cache data instead of re-generating it. This in turn is very useful, for instance, if you have closed your R session and want to continue with data processing at a later stage.</p>
 <p>The cache data is stored in a <a href="https://www.sqlite.org/index.html">sqlite</a> database file. This file is stored by default under the name <code>cache.sqlite</code> in the current working directory (for this reason it is very important to always restore your working directory!). However, the name and location can be changed by setting a global package option:</p>
-<div class="sourceCode" id="cb408"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb408-1"><a href="caching.html#cb408-1" tabindex="-1"></a><span class="fu">options</span>(<span class="at">patRoon.cache.fileName =</span> <span class="st">&quot;~/myCacheFile.sqlite&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb406"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb406-1"><a href="caching.html#cb406-1" tabindex="-1"></a><span class="fu">options</span>(<span class="at">patRoon.cache.fileName =</span> <span class="st">&quot;~/myCacheFile.sqlite&quot;</span>)</span></code></pre></div>
 <p>For instance, this might be useful if you want to use a shared cache file between projects.</p>
 <p>After a while you may see that your cache file can get quite large. This is especially true when testing different parameters to optimize your workflow. Furthermore, you may want to clear the cache after you have updated <code>patRoon</code> and want to make sure that the latest code is used to generate the data. At any point you can simply remove the cache file. A more fine tuned approach which doesn’t wipe all your cached data is by using the <code>clearCache()</code> function. With this function you can selectively remove parts of the cache file. The function has two arguments: <code>what</code>, which specifies what should be removed, and <code>file</code> which specifies the path to the cache file. The latter only needs to be specified if you want to manage a different cache file.</p>
 <p>In order to figure what is in the cache you can run <code>clearCache()</code> without any arguments:</p>
-<div class="sourceCode" id="cb409"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb409-1"><a href="caching.html#cb409-1" tabindex="-1"></a><span class="fu">clearCache</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb407"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb407-1"><a href="caching.html#cb407-1" tabindex="-1"></a><span class="fu">clearCache</span>()</span></code></pre></div>
 <pre><code>#&gt; Please specify which cache you want to remove. Available are:
 #&gt; - EICAllTimes (12 rows)
 #&gt; - EICData (3 rows)
@@ -442,7 +441,6 @@ div.csl-indent {
 #&gt; - calculatePeakQualities (3 rows)
 #&gt; - componentsCAMERA (1 rows)
 #&gt; - componentsNet (1 rows)
-#&gt; - componentsNontarget (1 rows)
 #&gt; - componentsTPs (1 rows)
 #&gt; - compoundsCluster (1 rows)
 #&gt; - compoundsMetFrag (79 rows)
@@ -458,7 +456,7 @@ div.csl-indent {
 #&gt; - filterFGroups_minReplicates (83 rows)
 #&gt; - filterFGroups_minSets (1 rows)
 #&gt; - filterFGroups_replicateAbundance (8 rows)
-#&gt; - filterFGroups_replicate_group (6 rows)
+#&gt; - filterFGroups_replicate_group (4 rows)
 #&gt; - filterFGroups_retention (3 rows)
 #&gt; - filterMSPeakLists (4 rows)
 #&gt; - formulasFGroupConsensus (1 rows)
@@ -475,10 +473,10 @@ div.csl-indent {
 #&gt; - updateFGroupsForMobilities (1 rows)
 #&gt; - all (removes complete cache database)</code></pre>
 <p>Using this output you can re-run the function again, for instance:</p>
-<div class="sourceCode" id="cb411"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb411-1"><a href="caching.html#cb411-1" tabindex="-1"></a><span class="fu">clearCache</span>(<span class="st">&quot;featuresOpenMS&quot;</span>)</span>
-<span id="cb411-2"><a href="caching.html#cb411-2" tabindex="-1"></a><span class="fu">clearCache</span>(<span class="fu">c</span>(<span class="st">&quot;featureGroupsOpenMS&quot;</span>, <span class="st">&quot;formulasGenForm&quot;</span>)) <span class="co"># clear multiple</span></span>
-<span id="cb411-3"><a href="caching.html#cb411-3" tabindex="-1"></a><span class="fu">clearCache</span>(<span class="st">&quot;OpenMS&quot;</span>) <span class="co"># clear all with OpenMS in name (ie partial matched)</span></span>
-<span id="cb411-4"><a href="caching.html#cb411-4" tabindex="-1"></a><span class="fu">clearCache</span>(<span class="st">&quot;all&quot;</span>) <span class="co"># same as simply removing the file</span></span></code></pre></div>
+<div class="sourceCode" id="cb409"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb409-1"><a href="caching.html#cb409-1" tabindex="-1"></a><span class="fu">clearCache</span>(<span class="st">&quot;featuresOpenMS&quot;</span>)</span>
+<span id="cb409-2"><a href="caching.html#cb409-2" tabindex="-1"></a><span class="fu">clearCache</span>(<span class="fu">c</span>(<span class="st">&quot;featureGroupsOpenMS&quot;</span>, <span class="st">&quot;formulasGenForm&quot;</span>)) <span class="co"># clear multiple</span></span>
+<span id="cb409-3"><a href="caching.html#cb409-3" tabindex="-1"></a><span class="fu">clearCache</span>(<span class="st">&quot;OpenMS&quot;</span>) <span class="co"># clear all with OpenMS in name (ie partial matched)</span></span>
+<span id="cb409-4"><a href="caching.html#cb409-4" tabindex="-1"></a><span class="fu">clearCache</span>(<span class="st">&quot;all&quot;</span>) <span class="co"># same as simply removing the file</span></span></code></pre></div>
 </div>
             </section>
 

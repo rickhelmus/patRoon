@@ -246,7 +246,7 @@ plotVenn(fGroups, aggregate = "set", margin = 0.1) # compare positive/negative f
 plotChord(fGroups, aggregate = TRUE, groupBy = "set") # compare replicate aggregated positive/negative features
 
 # plot annotated positive/negative mirror spectrum
-plotSpectrum(compounds, index = 1, groupName = "M198_R317_273", MSPeakLists = mslists,
+plotSpectrum(compounds, index = 1, groupName = "M198_R310_214", MSPeakLists = mslists,
              plotStruct = TRUE)
 ```
 

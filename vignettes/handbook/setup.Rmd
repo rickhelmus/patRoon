@@ -114,7 +114,7 @@ if (runData)
                  componCAM = componCAM, componInt = componInt, compsClust = compsClust,
                  ftOpt = if (doOpt) ftOpt else NULL, fGroupsSets = fGroupsSets, fGroupsSetsAnn = fGroupsSetsAnn,
                  mslistsSets = mslistsSets, compoundsSets = compoundsSets,
-                 TPsLib = TPsLib, TPsBT = TPsBT, fGroupsTPs = fGroupsTPs, componTP = componTP),
+                 TPsLib = TPsLib, TPsBT = TPsBT, fGroupsTPs = fGroupsTPs, componTP = componTP, fGroupsIMS = fGroupsIMS),
             "~/handbook-obj.Rds")
 }
 ```

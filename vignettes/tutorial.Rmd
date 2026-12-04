@@ -339,9 +339,9 @@ as.data.table(compounds)[, 1:5] # only show first columns for clarity
 ```
 
 ```{r plotSpectrum,fig.width=6,fig.height=3.5,eval=doCompounds}
-plotSpectrum(mslists, "M186_R293_1568", MSLevel = 2)
-plotSpectrum(formulas, 1, "M109_R192_157", MSPeakLists = mslists)
-plotSpectrum(compounds, 1, "M120_R268_288", mslists, plotStruct = TRUE)
+plotSpectrum(mslists, "M186_R293_1559", MSLevel = 2)
+plotSpectrum(formulas, 1, "M109_R192_155", MSPeakLists = mslists)
+plotSpectrum(compounds, 1, "M120_R268_284", mslists, plotStruct = TRUE)
 ```
 
 # Reporting
@@ -371,20 +371,23 @@ report(fGroups)
 report(fGroups, MSPeakLists = mslists, formulas = formulas)
 ```
 
+```{r echo=FALSE}
+saveRDS(list(fGroups = fGroups, formulas = formulas, compounds = compounds, mslists = mslists),
+        file = "~/tutorial-obj.Rds")
+```
+
 ```{r echo=FALSE,eval=pkgdown::in_pkgdown()}
 # do the actual reporting here
-
 # ugly work around for nested rmarkdown call made by report; based on https://gist.github.com/jennybc/1f747c5bb84aa9be9c3c
-tempF <- tempfile(); tempScript <- tempfile(fileext = ".R")
-save(fGroups, formulas, compounds, mslists, file = tempF)
+tempScript <- tempfile(fileext = ".R")
 writeLines(sprintf('
 library(patRoon)
 setwd("%s")
-load("%s")
+obj <- readRDS("~/tutorial-obj.Rds")
 options("patRoon.cache.fileName" = "%s")
-report(fGroups, path = "../docs/examples", formulas = formulas, compounds = compounds,
-       components = NULL, MSPeakLists = mslists, openReport = FALSE, parallel = FALSE)
-', gsub("\\", "/", getwd(), fixed = TRUE), gsub("\\", "/", tempF, fixed = TRUE), getOption("patRoon.cache.fileName")), con = tempScript)
+report(obj$fGroups, path = "../docs/examples", formulas = obj$formulas, compounds = obj$compounds,
+       components = NULL, MSPeakLists = obj$mslists, openReport = FALSE, parallel = FALSE)
+', gsub("\\", "/", getwd(), fixed = TRUE), getOption("patRoon.cache.fileName")), con = tempScript)
 # devtools::clean_source(tempScript, quiet = TRUE)
 callr::rscript(tempScript, show = FALSE)
 ```

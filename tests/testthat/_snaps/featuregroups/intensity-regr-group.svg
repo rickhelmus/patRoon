@@ -148,18 +148,6 @@
 <circle cx='569.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='617.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='666.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='131.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
-<circle cx='179.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
-<circle cx='228.40' cy='434.60' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
-<circle cx='277.07' cy='433.36' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='325.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='374.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='423.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
-<circle cx='471.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
-<circle cx='520.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
-<circle cx='569.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='617.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='666.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='131.07' cy='364.12' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
 <circle cx='179.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
 <circle cx='228.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
@@ -318,6 +306,28 @@
 <circle cx='277.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
 <circle cx='325.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
 <circle cx='374.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
+<circle cx='423.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
+<circle cx='471.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
+<circle cx='520.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
+<circle cx='569.07' cy='438.26' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
+<circle cx='617.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
+<circle cx='666.40' cy='442.94' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
+</g>
+<defs>
+  <clipPath id='cpNTY5LjA3fDY2Ni40MHw0MzguMjZ8NDg2LjEz'>
+    <rect x='569.07' y='438.26' width='97.33' height='47.88' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNTY5LjA3fDY2Ni40MHw0MzguMjZ8NDg2LjEz)'>
+<line x1='59.04' y1='413.71' x2='689.76' y2='444.07' style='stroke-width: 0.75; stroke: #B15928;' />
+</g>
+<g clip-path='url(#cpNTkuMDR8Njg5Ljc2fDU5LjA0fDUwMi41Ng==)'>
+<circle cx='131.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
+<circle cx='179.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
+<circle cx='228.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
+<circle cx='277.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
+<circle cx='325.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
+<circle cx='374.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
 <circle cx='423.07' cy='434.05' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
 <circle cx='471.73' cy='437.91' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
 <circle cx='520.40' cy='440.12' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
@@ -334,28 +344,6 @@
 <circle cx='569.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='617.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='666.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='131.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
-<circle cx='179.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
-<circle cx='228.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
-<circle cx='277.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='325.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='374.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='423.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
-<circle cx='471.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
-<circle cx='520.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
-<circle cx='569.07' cy='438.26' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='617.73' cy='439.64' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='666.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-</g>
-<defs>
-  <clipPath id='cpNTY5LjA3fDY2Ni40MHw0MzguMjZ8NDg2LjEz'>
-    <rect x='569.07' y='438.26' width='97.33' height='47.88' />
-  </clipPath>
-</defs>
-<g clip-path='url(#cpNTY5LjA3fDY2Ni40MHw0MzguMjZ8NDg2LjEz)'>
-<line x1='59.04' y1='423.74' x2='689.76' y2='441.69' style='stroke-width: 0.75; stroke: #B15928;' />
-</g>
-<g clip-path='url(#cpNTkuMDR8Njg5Ljc2fDU5LjA0fDUwMi41Ng==)'>
 <circle cx='131.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
 <circle cx='179.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
 <circle cx='228.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
@@ -2155,7 +2143,17 @@
 <circle cx='228.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
 <circle cx='277.07' cy='418.56' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
 <circle cx='325.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='374.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
+<circle cx='374.40' cy='427.85' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
+</g>
+<defs>
+  <clipPath id='cpMjc3LjA3fDM3NC40MHw0MTguNTZ8NDg2LjEz'>
+    <rect x='277.07' y='418.56' width='97.33' height='67.57' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMjc3LjA3fDM3NC40MHw0MTguNTZ8NDg2LjEz)'>
+<line x1='59.04' y1='397.74' x2='689.76' y2='457.96' style='stroke-width: 0.75; stroke: #B89B74;' />
+</g>
+<g clip-path='url(#cpNTkuMDR8Njg5Ljc2fDU5LjA0fDUwMi41Ng==)'>
 <circle cx='423.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
 <circle cx='471.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
 <circle cx='520.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
@@ -2675,17 +2673,7 @@
 <circle cx='228.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
 <circle cx='277.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
 <circle cx='325.73' cy='432.35' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='374.40' cy='427.21' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-</g>
-<defs>
-  <clipPath id='cpMjc3LjA3fDM3NC40MHw0MjcuMjF8NDg2LjEz'>
-    <rect x='277.07' y='427.21' width='97.33' height='58.92' />
-  </clipPath>
-</defs>
-<g clip-path='url(#cpMjc3LjA3fDM3NC40MHw0MjcuMjF8NDg2LjEz)'>
-<line x1='59.04' y1='460.53' x2='689.76' y2='393.89' style='stroke-width: 0.75; stroke: #B89B74;' />
-</g>
-<g clip-path='url(#cpNTkuMDR8Njg5Ljc2fDU5LjA0fDUwMi41Ng==)'>
+<circle cx='374.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
 <circle cx='423.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
 <circle cx='471.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
 <circle cx='520.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
@@ -3222,18 +3210,6 @@
 <line x1='59.04' y1='363.47' x2='689.76' y2='368.66' style='stroke-width: 0.75; stroke: #B89B74;' />
 </g>
 <g clip-path='url(#cpNTkuMDR8Njg5Ljc2fDU5LjA0fDUwMi41Ng==)'>
-<circle cx='423.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
-<circle cx='471.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
-<circle cx='520.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
-<circle cx='569.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='617.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='666.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='131.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
-<circle cx='179.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
-<circle cx='228.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
-<circle cx='277.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='325.73' cy='425.57' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
-<circle cx='374.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #B89B74; fill: #B89B74;' />
 <circle cx='423.07' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
 <circle cx='471.73' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />
 <circle cx='520.40' cy='486.13' r='1.80' style='stroke-width: 0.75; stroke: #ED8F47; fill: #ED8F47;' />

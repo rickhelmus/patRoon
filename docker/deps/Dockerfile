@@ -11,10 +11,10 @@ RUN --mount=type=cache,id=cache_apt,target=/var/cache/apt --mount=type=cache,id=
     apt-get install -y --no-install-recommends libssl-dev libssh2-1-dev wget libnode-dev openbabel \
         libxml2-dev libxslt1-dev openjdk-17-jdk libmagick++-dev pandoc git texinfo libfribidi-dev ghostscript \
         zlib1g-dev libxml2-dev libnetcdf-dev libglpk-dev tzdata libnetcdf-dev netcdf-bin ccache bzip2 xz-utils \
-        python3-venv python3-pip python3-dev libqt6network6 libsvm3 libxerces-c3.2t64 libsnappy1v5 && \
+        python3-venv python3-pip python3-dev libqt6svg6 libqt6network6 libsvm3 libxerces-c3.2t64 libsnappy1v5 && \
     mkdir -p $SETUPDIR && \
-    wget -P $SETUPDIR https://github.com/OpenMS/OpenMS/releases/download/release%2F3.5.0/OpenMS-3.5.0-Debian-Linux-x86_64.deb && \
-    apt-get install -y --no-install-recommends $SETUPDIR/OpenMS-3.5.0-Debian-Linux-x86_64.deb && \
+    wget -P $SETUPDIR https://github.com/OpenMS/OpenMS/releases/download/v3.6.0/OpenMS-3.6.0-Debian-Linux-x86_64.deb && \
+    dpkg --ignore-depends libqt6gui6t64,libqt6opengl6t64,libqt6openglwidgets6t64,libqt6widgets6t64 -i $SETUPDIR/OpenMS-3.6.0-Debian-Linux-x86_64.deb && \
     rm -rf $SETUPDIR && \
     find /usr/lib -maxdepth 1 -type f ! -name 'libO*' ! -name 'libth*' ! -name 'libC*' ! -name 'libicu*' ! -name 'libboost_regex*' -print0 | xargs -0 rm && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* && \

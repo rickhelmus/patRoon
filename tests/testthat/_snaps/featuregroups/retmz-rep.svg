@@ -28,17 +28,16 @@
 <circle cx='143.49' cy='486.13' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <polygon points='133.37,487.44 138.77,487.44 138.77,482.04 133.37,482.04 ' style='stroke-width: 0.75; stroke: none; fill: #A6CEE3;' />
 <circle cx='354.88' cy='484.74' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='156.25' cy='484.74' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
+<circle cx='156.26' cy='484.74' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <polygon points='130.49,487.44 135.89,487.44 135.89,482.04 130.49,482.04 ' style='stroke-width: 0.75; stroke: none; fill: #A6CEE3;' />
-<circle cx='161.77' cy='482.26' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='359.02' cy='482.26' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='141.34' cy='478.74' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='479.96' cy='471.25' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='510.51' cy='465.14' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='417.54' cy='457.71' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='484.99' cy='456.54' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
+<polygon points='383.54,446.67 386.24,443.97 388.94,446.67 386.24,449.37 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
 <polygon points='414.35,442.48 417.99,448.77 410.72,448.77 ' style='stroke-width: 0.75; stroke: none; fill: #F06C45;' />
-<polygon points='389.34,446.67 392.04,443.97 394.74,446.67 392.04,449.37 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
 <polygon points='76.99,439.31 79.69,436.61 82.39,439.31 79.69,442.01 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
 <polygon points='139.17,435.11 142.80,441.41 135.53,441.41 ' style='stroke-width: 0.75; stroke: none; fill: #F06C45;' />
 <polygon points='567.80,431.98 570.50,429.28 573.20,431.98 570.50,434.68 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
@@ -110,9 +109,9 @@
 <polygon points='376.44,343.38 379.14,340.68 381.84,343.38 379.14,346.08 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
 <polygon points='363.48,343.38 366.18,340.68 368.88,343.38 366.18,346.08 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
 <polygon points='402.07,339.18 405.71,345.48 398.44,345.48 ' style='stroke-width: 0.75; stroke: none; fill: #F06C45;' />
-<circle cx='534.05' cy='343.37' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
-<circle cx='541.14' cy='343.35' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
-<circle cx='535.29' cy='342.14' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
+<circle cx='534.04' cy='343.37' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
+<circle cx='540.73' cy='343.35' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
+<circle cx='535.28' cy='342.14' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <polygon points='389.41,340.90 392.11,338.20 394.81,340.90 392.11,343.60 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
 <polygon points='414.83,336.70 418.47,343.00 411.19,343.00 ' style='stroke-width: 0.75; stroke: none; fill: #F06C45;' />
 <polygon points='452.96,336.70 456.59,343.00 449.32,343.00 ' style='stroke-width: 0.75; stroke: none; fill: #F06C45;' />
@@ -136,7 +135,7 @@
 <circle cx='396.86' cy='321.23' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <polygon points='418.26,317.03 421.89,323.33 414.62,323.33 ' style='stroke-width: 0.75; stroke: none; fill: #F06C45;' />
 <polygon points='365.96,321.23 368.66,318.53 371.36,321.23 368.66,323.93 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
-<circle cx='480.31' cy='321.22' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
+<circle cx='480.76' cy='321.22' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='549.04' cy='321.16' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <polygon points='447.62,322.67 453.02,322.67 453.02,317.27 447.62,317.27 ' style='stroke-width: 0.75; stroke: none; fill: #A6CEE3;' />
 <polygon points='541.62,318.91 544.32,316.21 547.02,318.91 544.32,321.61 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
@@ -144,7 +143,7 @@
 <circle cx='508.17' cy='316.31' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='520.31' cy='315.10' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='450.08' cy='313.87' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='502.98' cy='313.83' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
+<circle cx='502.97' cy='313.83' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <circle cx='494.64' cy='311.44' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <polygon points='497.52,307.19 501.16,313.49 493.89,313.49 ' style='stroke-width: 0.75; stroke: none; fill: #F06C45;' />
 <circle cx='565.60' cy='310.12' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
@@ -154,15 +153,14 @@
 <polygon points='417.98,299.80 421.62,306.10 414.34,306.10 ' style='stroke-width: 0.75; stroke: none; fill: #F06C45;' />
 <polygon points='365.96,304.00 368.66,301.30 371.36,304.00 368.66,306.70 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
 <circle cx='564.70' cy='301.46' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
-<circle cx='534.05' cy='296.65' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
+<circle cx='534.04' cy='296.65' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='555.09' cy='296.57' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='480.99' cy='295.43' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='575.08' cy='295.36' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <polygon points='485.27,296.86 490.67,296.86 490.67,291.46 485.27,291.46 ' style='stroke-width: 0.75; stroke: none; fill: #A6CEE3;' />
 <circle cx='575.74' cy='292.88' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
-<circle cx='575.64' cy='291.65' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='573.30' cy='284.23' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
-<circle cx='525.86' cy='283.07' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
+<circle cx='525.87' cy='283.07' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='491.99' cy='283.01' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='387.72' cy='279.35' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <circle cx='486.09' cy='278.09' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
@@ -173,7 +171,7 @@
 <circle cx='551.42' cy='272.00' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
 <polygon points='548.77,270.76 551.47,268.06 554.17,270.76 551.47,273.46 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
 <circle cx='497.74' cy='270.75' r='2.70' style='stroke-width: 0.75; stroke: #B15928; fill: #B15928;' />
-<circle cx='533.85' cy='269.63' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
+<circle cx='533.86' cy='269.63' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #52AF43;' />
 <polygon points='461.24,265.39 464.88,271.68 457.61,271.68 ' style='stroke-width: 0.75; stroke: none; fill: #F06C45;' />
 <polygon points='445.00,269.58 447.70,266.88 450.40,269.58 447.70,272.28 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />
 <polygon points='416.77,269.58 419.47,266.88 422.17,269.58 419.47,272.28 ' style='stroke-width: 0.75; stroke: none; fill: #B294C7;' />

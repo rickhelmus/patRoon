@@ -1,5 +1,6 @@
 *
 !DESCRIPTION
+!docker/setup_r2u.sh
 !docker/install_deps.R
 !docker/install_deps.sh
 !docker/rstudio/ccache.conf

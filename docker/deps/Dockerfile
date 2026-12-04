@@ -4,6 +4,8 @@ FROM rocker/rstudio:4.6
 
 ENV SETUPDIR=/usr/local/setup
 
+COPY docker/setup_r2u.sh .
+
 # NOTE: we remove system libs in /usr/lib from OpenMS (libc etc, all except libOpenMS*) that shouldn't be installed --> they conflict with RStudio
 # NOTE: this should be updated when we upgrade OpenMS
 
@@ -18,7 +20,8 @@ RUN --mount=type=cache,id=cache_apt,target=/var/cache/apt --mount=type=cache,id=
     rm -rf $SETUPDIR && \
     find /usr/lib -maxdepth 1 -type f ! -name 'libO*' ! -name 'libth*' ! -name 'libC*' ! -name 'libicu*' ! -name 'libboost_regex*' -print0 | xargs -0 rm && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* && \
-    echo 'PATH=/home/rstudio/bin:${PATH}' >> /usr/local/lib/R/etc/Renviron && R CMD javareconf
+    echo 'PATH=/home/rstudio/bin:${PATH}' >> /usr/local/lib/R/etc/Renviron && R CMD javareconf && \
+    bash ./setup_r2u.sh && rm -rf ./setup_r2u.sh
 
 USER rstudio
 WORKDIR /home/rstudio

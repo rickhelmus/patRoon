@@ -19,9 +19,9 @@ RUN --mount=type=cache,id=cache_apt,target=/var/cache/apt --mount=type=cache,id=
     dpkg --ignore-depends libqt6gui6t64,libqt6opengl6t64,libqt6openglwidgets6t64,libqt6widgets6t64 -i $SETUPDIR/OpenMS-3.6.0-Debian-Linux-x86_64.deb && \
     rm -rf $SETUPDIR && \
     find /usr/lib -maxdepth 1 -type f ! -name 'libO*' ! -name 'libth*' ! -name 'libC*' ! -name 'libicu*' ! -name 'libboost_regex*' -print0 | xargs -0 rm && \
+    bash ./setup_r2u.sh && rm -rf ./setup_r2u.sh \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* && \
-    echo 'PATH=/home/rstudio/bin:${PATH}' >> /usr/local/lib/R/etc/Renviron && R CMD javareconf && \
-    bash ./setup_r2u.sh && rm -rf ./setup_r2u.sh
+    echo 'PATH=/home/rstudio/bin:${PATH}' >> /usr/local/lib/R/etc/Renviron && R CMD javareconf
 
 USER rstudio
 WORKDIR /home/rstudio

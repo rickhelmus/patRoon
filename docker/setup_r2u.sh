@@ -19,3 +19,10 @@ apt update && apt install -y rapt
 
 echo 'R_LIBS=${R_LIBS}:/usr/lib/R/site-library' >> /usr/local/lib/R/etc/Renviron.site
 echo 'rapt::enable()' >> /usr/local/lib/R/etc/Rprofile.site
+
+cat > /etc/sudoers.d/rapt <<EOF
+%users ALL=(root) NOPASSWD: /usr/bin/apt install -y r-cran-*
+%users ALL=(root) NOPASSWD: /usr/bin/apt remove -y r-cran-*
+%users ALL=(root) NOPASSWD: /usr/bin/apt install -y r-bioc-*
+%users ALL=(root) NOPASSWD: /usr/bin/apt remove -y r-bioc-*
+<<EOF

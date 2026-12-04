@@ -102,6 +102,9 @@ setMethod("plotSpectrum", "compoundsSet", function(obj, index, groupName, MSPeak
 
     if (length(groupName) == 1)
     {
+        if (is.null(obj[[groupName]]))
+            return(NULL)
+        
         if (index > nrow(obj[[groupName]]))
             stop(sprintf("Specified candidate index out of range %d/%d", index, nrow(obj[[groupName]])), call. = FALSE)
         

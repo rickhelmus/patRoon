@@ -4,8 +4,6 @@ FROM rocker/rstudio:4.6
 
 ENV SETUPDIR=/usr/local/setup
 
-COPY docker/setup_r2u.sh .
-
 # NOTE: we remove system libs in /usr/lib from OpenMS (libc etc, all except libOpenMS*) that shouldn't be installed --> they conflict with RStudio
 # NOTE: this should be updated when we upgrade OpenMS
 
@@ -16,10 +14,12 @@ RUN --mount=type=cache,id=cache_apt,target=/var/cache/apt --mount=type=cache,id=
         python3-venv python3-pip python3-dev libqt6svg6 libqt6network6 libsvm3 libxerces-c3.2t64 libsnappy1v5 && \
     mkdir -p $SETUPDIR && \
     wget -P $SETUPDIR https://github.com/OpenMS/OpenMS/releases/download/v3.6.0/OpenMS-3.6.0-Debian-Linux-x86_64.deb && \
-    dpkg --ignore-depends libqt6gui6t64,libqt6opengl6t64,libqt6openglwidgets6t64,libqt6widgets6t64 -i $SETUPDIR/OpenMS-3.6.0-Debian-Linux-x86_64.deb && \
+    dpkg-deb -R $SETUPDIR/OpenMS-3.6.0-Debian-Linux-x86_64.deb $SETUPDIR/openms-deb && \
+    sed -i -E 's/(libqt6[a-z]+6)t64 (\([^)]*\))/\1t64 \2 | \1 \2/g' $SETUPDIR/openms-deb/DEBIAN/control && \
+    dpkg-deb --root-owner-group -b $SETUPDIR/openms-deb $SETUPDIR/openms-3.6.0-fixed.deb && \
+    apt install -y $SETUPDIR/openms-3.6.0-fixed.deb && \
     rm -rf $SETUPDIR && \
     find /usr/lib -maxdepth 1 -type f ! -name 'libO*' ! -name 'libth*' ! -name 'libC*' ! -name 'libicu*' ! -name 'libboost_regex*' -print0 | xargs -0 rm && \
-    bash ./setup_r2u.sh && rm -rf ./setup_r2u.sh \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* && \
     echo 'PATH=/home/rstudio/bin:${PATH}' >> /usr/local/lib/R/etc/Renviron && R CMD javareconf
 
@@ -34,7 +34,10 @@ COPY --chown=rstudio docker/rstudio/Makevars /home/rstudio/.R/
 ENV R_REMOTES_NO_ERRORS_FROM_WARNINGS=true OPENMS_DATA_PATH=/usr/share/OpenMS _R_CHECK_FORCE_SUGGESTS_=0 R_MAX_NUM_DLLS=250
 
 RUN  echo 'options(java.parameters = "-Djava.awt.headless=true")' >> .Rprofile && \
-     echo 'options(pkg.build_extra_flags = FALSE)' >> .Rprofile
+     echo 'options(pkg.build_extra_flags = FALSE)' >> .Rprofile && \
+     echo 'options(BioC_mirror = "https://packagemanager.posit.co/bioconductor/__linux__/resolute/latest")' >> .Rprofile && \
+     echo 'options(BIOCONDUCTOR_CONFIG_FILE = "https://packagemanager.posit.co/bioconductor/latest/config.yaml")' >> .Rprofile && \
+     echo 'Sys.setenv("R_BIOC_VERSION" = "3.24")' >> .Rprofile
 
 ARG GIT_BRANCH=master
 ENV GIT_BRANCH=${GIT_BRANCH}

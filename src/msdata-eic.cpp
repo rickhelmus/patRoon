@@ -758,8 +758,8 @@ void EIC::finalizeSummers()
 }        
 
 
-void SimpleEIC::fillGaps(SpectrumRawTypes::Time medRTDiff, SpectrumRawTypes::Time maxGap, bool pad,
-                         SpectrumRawTypes::Time timeStart, SpectrumRawTypes::Time timeEnd)
+void SimpleEIC::fillPadGaps(SpectrumRawTypes::Time medRTDiff, SpectrumRawTypes::Time maxGap,
+                            SpectrumRawTypes::Time timeStart, SpectrumRawTypes::Time timeEnd)
 {
     if (times.size() < 2)
         return;
@@ -775,31 +775,29 @@ void SimpleEIC::fillGaps(SpectrumRawTypes::Time medRTDiff, SpectrumRawTypes::Tim
     }
     
     // check if padding is needed, eg in case front/back fell in gap
-    if (pad)
+
+    // add two points in front/back: one just before/after the first/last and the other at the start/end
+    // time range
+    auto diff = filledTimes.front() - timeStart;
+    if (diff > maxGap)
     {
-        // add two points in front/back: one just before/after the first/last and the other at the start/end
-        // time range
-        auto diff = filledTimes.front() - timeStart;
-        if (diff > maxGap)
+        filledTimes.insert(filledTimes.begin(), filledTimes.front() - medRTDiff);
+        filledInts.insert(filledInts.begin(), 0.0);
+        if (diff >= (medRTDiff * 2.0))
         {
-            filledTimes.insert(filledTimes.begin(), filledTimes.front() - medRTDiff);
+            filledTimes.insert(filledTimes.begin(), timeStart);
             filledInts.insert(filledInts.begin(), 0.0);
-            if (diff >= (medRTDiff * 2.0))
-            {
-                filledTimes.insert(filledTimes.begin(), timeStart);
-                filledInts.insert(filledInts.begin(), 0.0);
-            }
         }
-        diff = timeEnd - filledTimes.back();
-        if (diff > maxGap)
+    }
+    diff = timeEnd - filledTimes.back();
+    if (diff > maxGap)
+    {
+        filledTimes.push_back(filledTimes.back() + medRTDiff);
+        filledInts.push_back(0.0);
+        if (diff >= (medRTDiff * 2.0))
         {
-            filledTimes.push_back(filledTimes.back() + medRTDiff);
+            filledTimes.push_back(timeEnd);
             filledInts.push_back(0.0);
-            if (diff >= (medRTDiff * 2.0))
-            {
-                filledTimes.push_back(timeEnd);
-                filledInts.push_back(0.0);
-            }
         }
     }
     
@@ -1255,11 +1253,11 @@ Rcpp::List getEICList(const MSReadBackend &backend, const std::vector<SpectrumRa
         if (eicMode == EICMode::SIMPLE)
         {
             SimpleEIC simpleEIC(eic, outTimes);
-            if (maxGap > 0.0)
+            if (maxGap > 0.0 && pad)
             {
                 const auto timeStart = (startTimes.size() == 1) ? startTimes[0] : startTimes[i];
                 const auto timeEnd = (endTimes.size() == 1) ? endTimes[0] : endTimes[i];
-                simpleEIC.fillGaps(medRTDiff, maxGap, pad, timeStart, (timeEnd == 0.0) ? outTimes.back() : timeEnd);
+                simpleEIC.fillPadGaps(medRTDiff, maxGap, timeStart, (timeEnd == 0.0) ? outTimes.back() : timeEnd);
             }
             
             auto mat = Rcpp::NumericMatrix(simpleEIC.size(), 2);

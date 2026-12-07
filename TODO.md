@@ -1,15 +1,15 @@
 # Priority
 
 - doc that topMost is always for feature intensities and not MSPL (UNDONE?)
-- why are simple EICs gap filled also if padding==FALSE
-- NEWS/docs
-    - groupID column in MSPL --> clear cache
+- docs
     - double check deconvolute docs
     - update handbook
+    - update docs
+- NEWS
+    - groupID column in MSPL --> clear cache
     - greedy: reported one too few groups
     - EIC optims
     - KWM EIC args for piek
-    - update docs
 
 
 ## general

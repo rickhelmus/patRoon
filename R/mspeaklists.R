@@ -764,7 +764,9 @@ setMethod("deconvolute", "MSPeakLists", function(obj, fGroups, MSLevel, threshol
     EICsFeat <- NULL
     if (MSLevel == 2)
     {
-        EICsFeat <- getFeatureEIXs(fGroups, "EIC", EIXParams = getDefEICParams(maxGap = MSPLEICParams$maxGap, window = 0))
+        EICsFeat <- getFeatureEIXs(fGroups, "EIC", EIXParams = getDefEICParams(maxGap = MSPLEICParams$maxGap,
+                                                                               minIntensityIMS = MSPLEICParams$minIntensityIMS,
+                                                                               window = 0))
         EICsFeat <- Map(names(EICsFeat), EICsFeat, f = function(ana, anaEICs)
         {
             at <- attr(anaEICs, "allXValues")

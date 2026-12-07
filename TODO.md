@@ -1,6 +1,5 @@
 # Priority
 
-- doc that topMost is always for feature intensities and not MSPL (UNDONE?)
 - docs
     - double check deconvolute docs
     - update handbook

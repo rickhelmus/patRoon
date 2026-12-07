@@ -72,7 +72,8 @@ test_that("EICs", {
     susps <- as.data.table(patRoonDataIMS::suspectsPos)[name %in% c("Sulfamethoxazole", "Benzotriazole", "Metoprolol")]
     
     EICInfoList <- setNames(list(
-        data.table::data.table(mzmin = susps$mz-0.01, mzmax = susps$mz+0.01, retmin = 200, retmax = 300, mobmin = 0.5, mobmax = 0.9)
+        data.table::data.table(mzmin = susps$mz-0.01, mzmax = susps$mz+0.01, retmin = 200, retmax = 300,
+                               precursorMZ = susps$mz, mobmin = 0.5, mobmax = 0.9)
     ), anaInfoIMSOne$analysis)
     EICInfoListOne <- EICInfoList
     EICInfoListOne[[1]] <- EICInfoListOne[[1]][1]
@@ -122,15 +123,13 @@ test_that("EICs", {
     expect_doppel("eic-raw-gap", \() plot(eicsGap[[1]][[1]], type = "l"))
     expect_doppel("eic-raw-nogap", \() plot(eicsNoGap[[1]][[1]], type = "l"))
     
-    # MS2
-    EICInfoListOneMS2 <- copy(EICInfoListOne)
-    EICInfoListOneMS2[[1]][, precursorMZ := susps$mz[1]]
-    eicsMS2 <- getEICs(anaInfoIMSOne, EICInfoListOneMS2, output = "fill", MSLevel = 2)
-    eicsMS2Pad <- getEICs(anaInfoIMSOne, EICInfoListOneMS2, output = "pad", MSLevel = 2)
-    eicsMS2NoIso <- getEICs(anaInfoIMSOne, EICInfoListOneMS2, output = "fill", MSLevel = 2, fixedIsolationWidth = NA)
+    # MS2. NOTE: precursor is set above
+    eicsMS2 <- getEICs(anaInfoIMSOne, EICInfoListOne, output = "fill", MSLevel = 2)
+    eicsMS2Pad <- getEICs(anaInfoIMSOne, EICInfoListOne, output = "pad", MSLevel = 2)
+    eicsMS2NoIso <- getEICs(anaInfoIMSOne, EICInfoListOne, output = "fill", MSLevel = 2, fixedIsolationWidth = NA)
     expect_gt(nrow(eicsMS2[[1]][[1]]), nrow(eicsMS2Pad[[1]][[1]]))
     expect_lt(sum(eicsMS2[[1]][[1]][, "intensity"]), sum(eicsMS2NoIso[[1]][[1]][, "intensity"]))
-    expect_error(getEICs(anaInfoIMSOne, EICInfoListOneMS2, output = "raw", MSLevel = 2))
+    expect_error(getEICs(anaInfoIMSOne, EICInfoListOne, output = "raw", MSLevel = 2))
     
     expect_snapshot_value(list(
         eicsRef,
@@ -149,13 +148,14 @@ test_that("EICs", {
     suspsHRMS <- as.data.table(patRoonData::suspectsPos)[name %in% c("Sulfamethoxazole", "1H-benzotriazole", "Metoprolol")]
     EICInfoListHRMS <- setNames(list(
         data.table::data.table(mzmin = suspsHRMS$mz-0.01, mzmax = suspsHRMS$mz+0.01, retmin = suspsHRMS$rt-6,
-                               retmax = suspsHRMS$rt+6)
+                               retmax = suspsHRMS$rt+6, precursorMZ = suspsHRMS$mz)
     ), anaInfoHRMSOne$analysis)
     
     backEICsHRMS <- lapply(c("mstoolkit", "streamcraft", "mzr"), function(backend)
     {
         withOpt(MS.backends = backend, {
-            getEICs(anaInfoHRMSOne, EICInfoListHRMS[1], output = "raw")
+            list(MS1 = getEICs(anaInfoHRMSOne, EICInfoListHRMS[1], output = "raw"),
+                 MS2 = getEICs(anaInfoHRMSOne, EICInfoListHRMS[1], output = "fill", MSLevel = 2))
         })
     })
     expect_equal(backEICsHRMS[["mstoolkit"]], backEICsHRMS[["streamcraft"]])
@@ -166,7 +166,8 @@ test_that("EICs", {
         if (!backend %in% availableBackends(verbose = FALSE))
             return(NULL)
         withOpt(MS.backends = backend, {
-            getEICs(anaInfoIMSOne, EICInfoList[1], output = "raw")
+            list(MS1 = getEICs(anaInfoIMSOne, EICInfoList[1], output = "raw"),
+                 MS2 = getEICs(anaInfoIMSOne, EICInfoList[1], output = "fill", MSLevel = 2))
         })
     })
     expect_equal(backEICsIMS[["mstoolkit"]], backEICsIMS[["streamcraft"]])

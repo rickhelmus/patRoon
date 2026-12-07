@@ -2602,8 +2602,8 @@ Other changes
 ## patRoon 1.0.3
 
 - `componentsNT`: include algorithm data returned by
-  [`nontarget::homol.search`](https://rdrr.io/pkg/nontarget/man/homol.search.html)
-  in `homol` slot (suggested by Vittorio Albergamo)
+  `nontarget::homol.search` in `homol` slot (suggested by Vittorio
+  Albergamo)
 - several
   [`convertMSFiles()`](https://rickhelmus.github.io/patRoon/reference/MSConversion.md)
   fixes (issue [\#14](https://github.com/rickhelmus/patRoon/issues/14))

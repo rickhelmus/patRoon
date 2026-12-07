@@ -304,13 +304,13 @@ find features and stick with default parameters:
     #> ================================================================================
     #> Done!
     #> Feature statistics:
-    #> solvent-pos-1: 3760 (15.4%)
-    #> solvent-pos-2: 3719 (15.3%)
-    #> solvent-pos-3: 3820 (15.7%)
-    #> standard-pos-1: 4373 (17.9%)
-    #> standard-pos-2: 4486 (18.4%)
-    #> standard-pos-3: 4222 (17.3%)
-    #> Total: 24380
+    #> solvent-pos-1: 3759 (15.4%)
+    #> solvent-pos-2: 3720 (15.2%)
+    #> solvent-pos-3: 3827 (15.7%)
+    #> standard-pos-1: 4369 (17.9%)
+    #> standard-pos-2: 4491 (18.4%)
+    #> standard-pos-3: 4235 (17.4%)
+    #> Total: 24401
 
 After some processing time (especially for larger datasets), the next
 step is to *group features*. During this step, features from different
@@ -360,10 +360,10 @@ simplify the results.
 `                  blankThreshold ``=`` ``5``, removeBlanks ``=`` ``TRUE``,`\
 `                  retentionRange ``=`` ``NULL``, mzRange ``=`` ``NULL``)`
 
-    #> Applying intensity filter... Done! Filtered 0 (0.00%) features and 0 (0.00%) feature groups. Remaining: 24380 features in 7302 groups.
-    #> Applying replicate abundance filter... Done! Filtered 8006 (32.84%) features and 3849 (52.71%) feature groups. Remaining: 16374 features in 3453 groups.
-    #> Applying blank filter... Done! Filtered 13558 (82.80%) features and 2514 (72.81%) feature groups. Remaining: 2816 features in 939 groups.
-    #> Applying intensity filter... Done! Filtered 2429 (86.26%) features and 806 (85.84%) feature groups. Remaining: 387 features in 133 groups.
+    #> Applying intensity filter... Done! Filtered 0 (0.00%) features and 0 (0.00%) feature groups. Remaining: 24401 features in 7277 groups.
+    #> Applying replicate abundance filter... Done! Filtered 7976 (32.69%) features and 3809 (52.34%) feature groups. Remaining: 16425 features in 3468 groups.
+    #> Applying blank filter... Done! Filtered 13585 (82.71%) features and 2521 (72.69%) feature groups. Remaining: 2840 features in 947 groups.
+    #> Applying intensity filter... Done! Filtered 2453 (86.37%) features and 814 (85.96%) feature groups. Remaining: 387 features in 133 groups.
     #> Applying replicate abundance filter... Done! Filtered 15 (3.88%) features and 9 (6.77%) feature groups. Remaining: 372 features in 124 groups.
     #> Applying replicate filter... Done! Filtered 0 (0.00%) features and 0 (0.00%) feature groups. Remaining: 372 features in 124 groups.
 
@@ -435,7 +435,7 @@ printing method:
     #> ---
     #> Object size (indication): 56.6 kB
     #> Algorithm: openms
-    #> Feature groups: M100_R28_65, M102_R7_94, M109_R192_157, M116_R316_229, M120_R268_288, M134_R301_482, ... (25 total)
+    #> Feature groups: M100_R28_65, M102_R7_94, M109_R192_155, M116_R316_225, M120_R268_284, M134_R301_479, ... (25 total)
     #> Features: 75 (3.0 per group)
     #> Has IMS data: no
     #> Has normalized intensities: FALSE
@@ -458,15 +458,15 @@ their intensities (*i.e.* peak heights) across all analyses:
     #>             <char>     <num>    <num>                    <num>                    <num>                    <num>
     #>  1:    M100_R28_65  27.77433 100.1120                   304644                   275468                   283104
     #>  2:     M102_R7_94   7.12500 102.1277                   342224                   320876                   327020
-    #>  3:  M109_R192_157 191.79933 109.0759                   186612                   187080                   176756
-    #>  4:  M116_R316_229 316.04800 116.0527                   742572                   772332                   851204
-    #>  5:  M120_R268_288 268.36133 120.0554                   264836                   245372                   216560
+    #>  3:  M109_R192_155 191.79933 109.0759                   186612                   187080                   176756
+    #>  4:  M116_R316_225 316.04800 116.0527                   742572                   772332                   851204
+    #>  5:  M120_R268_284 268.36133 120.0554                   264836                   245372                   216560
     #> ---                                                                                                             
-    #> 21: M171_R226_1209 226.30333 171.0648                   190596                   171880                   155088
-    #> 22: M180_R336_1410 335.51633 180.0804                   143896                   156384                   135340
-    #> 23: M183_R193_1487 192.96133 183.0627                   274544                   250108                   234716
-    #> 24: M183_R313_1489 312.67033 183.0779                   682396                   849328                   665428
-    #> 25: M186_R293_1568 292.47467 186.2213                   487912                   488284                   509880
+    #> 21: M171_R226_1201 226.30333 171.0648                   190596                   171880                   155088
+    #> 22: M180_R336_1403 335.51633 180.0804                   143896                   156384                   135340
+    #> 23: M183_R193_1478 192.96133 183.0627                   274544                   250108                   234716
+    #> 24: M183_R313_1480 312.67033 183.0779                   682396                   849328                   665428
+    #> 25: M186_R293_1559 292.47467 186.2213                   487912                   488284                   509880
 
 An overview of group properties is returned by the
 [`groupInfo()`](https://rickhelmus.github.io/patRoon/reference/featureGroups-class.md)
@@ -479,10 +479,10 @@ method:
     #>           <char>     <num>    <num>
     #> 1:   M100_R28_65  27.77433 100.1120
     #> 2:    M102_R7_94   7.12500 102.1277
-    #> 3: M109_R192_157 191.79933 109.0759
-    #> 4: M116_R316_229 316.04800 116.0527
-    #> 5: M120_R268_288 268.36133 120.0554
-    #> 6: M134_R301_482 301.28933 134.0710
+    #> 3: M109_R192_155 191.79933 109.0759
+    #> 4: M116_R316_225 316.04800 116.0527
+    #> 5: M120_R268_284 268.36133 120.0554
+    #> 6: M134_R301_479 301.28933 134.0710
 
 Finally, we can have a quick look at our data by plotting some nice
 extracted ion chromatograms (EICs) for all feature groups:
@@ -713,11 +713,11 @@ Similar as feature groups we can quickly peek at some results:
     #>    4:    M100_R28_65     MS     4 101.05956  28012.87                    1                    3          0.9743590          12.333333     FALSE
     #>    5:    M100_R28_65     MS     5 102.12772 274810.00                    1                    3          1.0000000          12.666667     FALSE
     #>   ---                                                                                                                                          
-    #> 1511: M186_R293_1568   MSMS    29 125.09600  47036.71                    1                    3          1.0000000           4.666667     FALSE
-    #> 1512: M186_R293_1568   MSMS    37 142.15886  59948.36                    1                    3          1.0000000           4.666667     FALSE
-    #> 1513: M186_R293_1568   MSMS    39 144.17458 100887.25                    1                    3          1.0000000           4.666667     FALSE
-    #> 1514: M186_R293_1568   MSMS    47 186.22173 277026.44                    1                    3          1.0000000           4.666667      TRUE
-    #> 1515: M186_R293_1568   MSMS    48 187.22490  42499.82                    1                    3          1.0000000           4.666667     FALSE
+    #> 1511: M186_R293_1559   MSMS    29 125.09600  47036.71                    1                    3          1.0000000           4.666667     FALSE
+    #> 1512: M186_R293_1559   MSMS    37 142.15886  59948.36                    1                    3          1.0000000           4.666667     FALSE
+    #> 1513: M186_R293_1559   MSMS    39 144.17458 100887.25                    1                    3          1.0000000           4.666667     FALSE
+    #> 1514: M186_R293_1559   MSMS    47 186.22173 277026.44                    1                    3          1.0000000           4.666667      TRUE
+    #> 1515: M186_R293_1559   MSMS    48 187.22490  42499.82                    1                    3          1.0000000           4.666667     FALSE
 
 \
 [`as.data.table`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``formulas``)``[``, ``1``:``7``]`` ``# only show first columns for clarity`
@@ -726,45 +726,45 @@ Similar as feature groups we can quickly peek at some results:
     #>             <char>          <char>      <char>       <num>          <num> <num> <num>
     #>  1:    M100_R28_65          C6H13N      C6H14N     99.1048       100.1121   0.7     1
     #>  2:     M102_R7_94          C6H15N      C6H16N    101.1204       102.1277   0.2     0
-    #>  3:  M109_R192_157          C6H8N2      C6H9N2    108.0687       109.0760   0.3     4
-    #>  4:  M116_R316_229          C5H9NS     C5H10NS    115.0456       116.0529   1.0     2
-    #>  5:  M120_R268_288          C6H5N3      C6H6N3    119.0483       120.0556   1.6     6
+    #>  3:  M109_R192_155          C6H8N2      C6H9N2    108.0687       109.0760   0.3     4
+    #>  4:  M116_R316_225          C5H9NS     C5H10NS    115.0456       116.0529   1.0     2
+    #>  5:  M120_R268_284          C6H5N3      C6H6N3    119.0483       120.0556   1.6     6
     #> ---                                                                                  
-    #> 32: M183_R193_1487        C5H6N6O2    C5H7N6O2    182.0552       183.0625  -1.7     6
-    #> 33: M183_R313_1489       C7H15ClO3   C7H16ClO3    182.0710       183.0782   2.1     0
-    #> 34: M183_R313_1489        C6H15O4P    C6H16O4P    182.0708       183.0781   1.1     0
-    #> 35: M183_R313_1489        CH10N8OS    CH11N8OS    182.0698       183.0771  -4.2     1
-    #> 36: M186_R293_1568         C12H27N     C12H28N    185.2143       186.2216   1.3     0
+    #> 32: M183_R193_1478        C5H6N6O2    C5H7N6O2    182.0552       183.0625  -1.7     6
+    #> 33: M183_R313_1480       C7H15ClO3   C7H16ClO3    182.0710       183.0782   2.1     0
+    #> 34: M183_R313_1480        C6H15O4P    C6H16O4P    182.0708       183.0781   1.1     0
+    #> 35: M183_R313_1480        CH10N8OS    CH11N8OS    182.0698       183.0771  -4.2     1
+    #> 36: M186_R293_1559         C12H27N     C12H28N    185.2143       186.2216   1.3     0
 
 \
 [`as.data.table`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``compounds``)``[``, ``1``:``5``]`` ``# only show first columns for clarity`
 
     #>               group explainedPeaks    score neutralMass                SMILES
     #>              <char>          <int>    <num>       <num>                <char>
-    #>   1:  M109_R192_157              1 4.166634    108.0687       C1=CC=C(C=C1)NN
-    #>   2:  M109_R192_157              1 3.913405    108.0687       C1=CC(=CC=C1N)N
-    #>   3:  M109_R192_157              1 3.857652    108.0687     C1=CC=C(C(=C1)N)N
-    #>   4:  M109_R192_157              1 3.533509    108.0687     C1=CC(=CC(=C1)N)N
-    #>   5:  M109_R192_157              1 2.895269    108.0687       CC1=CN=C(C=N1)C
+    #>   1:  M109_R192_155              1 4.166634    108.0687       C1=CC=C(C=C1)NN
+    #>   2:  M109_R192_155              1 3.913405    108.0687       C1=CC(=CC=C1N)N
+    #>   3:  M109_R192_155              1 3.857652    108.0687     C1=CC=C(C(=C1)N)N
+    #>   4:  M109_R192_155              1 3.533509    108.0687     C1=CC(=CC(=C1)N)N
+    #>   5:  M109_R192_155              1 2.895269    108.0687       CC1=CN=C(C=N1)C
     #>  ---                                                                         
-    #> 932: M186_R293_1568              3 2.168060    185.2143       CCCCCCC(CCCC)CN
-    #> 933: M186_R293_1568              3 2.052083    185.2143   CCCC(CCC)(CC(C)C)NC
-    #> 934: M186_R293_1568              3 2.052069    185.2143     CCCC(CCC)(CCC)NCC
-    #> 935: M186_R293_1568              3 2.043274    185.2143 CC(C)CC(C)NC(C)CC(C)C
-    #> 936: M186_R293_1568              3 2.042262    185.2143   CCCC(CCC)(CCC)N(C)C
+    #> 932: M186_R293_1559              3 2.168060    185.2143       CCCCCCC(CCCC)CN
+    #> 933: M186_R293_1559              3 2.052083    185.2143   CCCC(CCC)(CC(C)C)NC
+    #> 934: M186_R293_1559              3 2.052069    185.2143     CCCC(CCC)(CCC)NCC
+    #> 935: M186_R293_1559              3 2.043274    185.2143 CC(C)CC(C)NC(C)CC(C)C
+    #> 936: M186_R293_1559              3 2.042262    185.2143   CCCC(CCC)(CCC)N(C)C
 
 \
-[`plotSpectrum`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``mslists``, ``"M186_R293_1568"``, MSLevel ``=`` ``2``)`
+[`plotSpectrum`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``mslists``, ``"M186_R293_1559"``, MSLevel ``=`` ``2``)`
 
 ![](tutorial_files/figure-html/plotSpectrum-1.png)
 
 \
-[`plotSpectrum`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``formulas``, ``1``, ``"M109_R192_157"``, MSPeakLists ``=`` ``mslists``)`
+[`plotSpectrum`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``formulas``, ``1``, ``"M109_R192_155"``, MSPeakLists ``=`` ``mslists``)`
 
 ![](tutorial_files/figure-html/plotSpectrum-2.png)
 
 \
-[`plotSpectrum`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``compounds``, ``1``, ``"M120_R268_288"``, ``mslists``, plotStruct ``=`` ``TRUE``)`
+[`plotSpectrum`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``compounds``, ``1``, ``"M120_R268_284"``, ``mslists``, plotStruct ``=`` ``TRUE``)`
 
 ![](tutorial_files/figure-html/plotSpectrum-3.png)
 

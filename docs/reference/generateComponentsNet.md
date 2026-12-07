@@ -135,10 +135,8 @@ The componentization approach was inspired by CAMERA and cliqueMS.
 
   Annotation algorithm: `"imss"` for annotation using
   [`InterpretMSSpectrum::findMAIN`](https://rdrr.io/pkg/InterpretMSSpectrum/man/findMAIN.html)
-  or `"nontarget"` for annotation using
-  [`nontarget::pattern.search`](https://rdrr.io/pkg/nontarget/man/pattern.search.html)
-  and
-  [`nontarget::adduct.search`](https://rdrr.io/pkg/nontarget/man/adduct.search.html).
+  or `"nontarget"` for annotation using `nontarget::pattern.search` and
+  `nontarget::adduct.search`.
 
 - annotAdducts:
 
@@ -158,9 +156,7 @@ The componentization approach was inspired by CAMERA and cliqueMS.
   [`InterpretMSSpectrum::findMAIN`](https://rdrr.io/pkg/InterpretMSSpectrum/man/findMAIN.html).
   For `annotAlgo="nontarget"`, the list should contain `pattern` and
   `adduct` elements, which are themselves lists with arguments passed to
-  [`nontarget::pattern.search`](https://rdrr.io/pkg/nontarget/man/pattern.search.html)
-  and
-  [`nontarget::adduct.search`](https://rdrr.io/pkg/nontarget/man/adduct.search.html),
+  `nontarget::pattern.search` and `nontarget::adduct.search`,
   respectively.
 
 - MSPeakLists:
@@ -381,10 +377,7 @@ is welcome!
 ## `nontarget` annotation
 
 When `annotAlgo="nontarget"`, annotation is performed using nontarget's
-[`pattern.search`](https://rdrr.io/pkg/nontarget/man/pattern.search.html)
-and
-[`adduct.search`](https://rdrr.io/pkg/nontarget/man/adduct.search.html)
-functions.
+`pattern.search` and `adduct.search` functions.
 
 **Isotope annotation**: `pattern.search` identifies isotope patterns.
 Peaks are grouped by isotope patterns and charge levels. When multiple

@@ -163,8 +163,8 @@ height at which to cut the tree for the consensus clustering step across analyse
 <dt id="arg-annotalgo">annotAlgo<a class="anchor" aria-label="anchor" href="#arg-annotalgo"></a></dt>
 <dd><p>Annotation algorithm: <code>"imss"</code> for annotation using
 <code><a href="https://rdrr.io/pkg/InterpretMSSpectrum/man/findMAIN.html" class="external-link">InterpretMSSpectrum::findMAIN</a></code> or <code>"nontarget"</code> for annotation
-using <code><a href="https://rdrr.io/pkg/nontarget/man/pattern.search.html" class="external-link">nontarget::pattern.search</a></code> and
-<code><a href="https://rdrr.io/pkg/nontarget/man/adduct.search.html" class="external-link">nontarget::adduct.search</a></code>.</p></dd>
+using <code>nontarget::pattern.search</code> and
+<code>nontarget::adduct.search</code>.</p></dd>
 
 
 <dt id="arg-annotadducts">annotAdducts<a class="anchor" aria-label="anchor" href="#arg-annotadducts"></a></dt>
@@ -182,8 +182,8 @@ least two adducts are required. Adducts incompatible with the ionization mode ar
 <code>annotAlgo="imss"</code>, arguments are passed to
 <code><a href="https://rdrr.io/pkg/InterpretMSSpectrum/man/findMAIN.html" class="external-link">InterpretMSSpectrum::findMAIN</a></code>. For <code>annotAlgo="nontarget"</code>, the
 list should contain <code>pattern</code> and <code>adduct</code> elements, which are themselves lists with arguments passed to
-<code><a href="https://rdrr.io/pkg/nontarget/man/pattern.search.html" class="external-link">nontarget::pattern.search</a></code> and
-<code><a href="https://rdrr.io/pkg/nontarget/man/adduct.search.html" class="external-link">nontarget::adduct.search</a></code>, respectively.</p></dd>
+<code>nontarget::pattern.search</code> and
+<code>nontarget::adduct.search</code>, respectively.</p></dd>
 
 
 <dt id="arg-mspeaklists">MSPeakLists<a class="anchor" aria-label="anchor" href="#arg-mspeaklists"></a></dt>
@@ -332,8 +332,8 @@ MS2 isolation window of the instrument. Only relevant if <code>MSPeakLists</code
     <div class="section level2">
     <h2 id="nontarget-annotation"><code>nontarget</code> annotation<a class="anchor" aria-label="anchor" href="#nontarget-annotation"></a></h2>
     <p>When <code>annotAlgo="nontarget"</code>, annotation is performed using
-  <span class="pkg">nontarget</span>'s <code><a href="https://rdrr.io/pkg/nontarget/man/pattern.search.html" class="external-link">pattern.search</a></code> and
-  <code><a href="https://rdrr.io/pkg/nontarget/man/adduct.search.html" class="external-link">adduct.search</a></code> functions.</p>
+  <span class="pkg">nontarget</span>'s <code>pattern.search</code> and
+  <code>adduct.search</code> functions.</p>
 <p><strong>Isotope annotation</strong>: <code>pattern.search</code> identifies isotope patterns. Peaks are grouped by isotope
   patterns and charge levels. When multiple charge levels are found for the same isotope group, the "best" grouping
   is selected using the following priority: (1) groups containing a 13C isotope, (2) the largest group, or (3) the

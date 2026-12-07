@@ -23,7 +23,7 @@
 <meta name="author" content="Rick Helmus" />
 
 
-<meta name="date" content="2026-12-03" />
+<meta name="date" content="2026-12-07" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -492,17 +492,17 @@ div.csl-indent {
 <span id="cb69-2"><a href="procInspect.html#cb69-2" tabindex="-1"></a>fList[[<span class="st">&quot;standard-pos-1&quot;</span>]][, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span></code></pre></div>
 <pre><code>#&gt;                          ID     ret        mz       area intensity  retmin
 #&gt;                      &lt;char&gt;   &lt;num&gt;     &lt;num&gt;      &lt;num&gt;     &lt;num&gt;   &lt;num&gt;
-#&gt;   1: f_10179002983730010903  14.139  98.97533 4778875.00    330176   5.945
-#&gt;   2:  f_1848701225510059319   4.750  98.97542   96640.85    125856   4.351
-#&gt;   3:  f_7089435851530755644   7.144 100.11199  470442.00    283356   5.945
-#&gt;   4: f_15300296003705360286  28.127 100.11208 5225358.00    304644  11.141
-#&gt;   5: f_16263477996085326596   4.550 100.11208  168080.50     76724   1.961
+#&gt;   1: f_15011372834413828100  14.139  98.97533 4778875.50    330176   5.945
+#&gt;   2:  f_7163972715330017608   4.750  98.97542   96640.85    125856   4.351
+#&gt;   3: f_14815664673390765893   7.144 100.11199  470442.00    283356   5.945
+#&gt;   4:  f_6571961184872479729  28.127 100.11208 5225358.00    304644  11.141
+#&gt;   5: f_11699090129338408626   4.550 100.11208  168080.50     76724   1.961
 #&gt;  ---                                                                      
-#&gt; 543: f_10928569984315881522 383.363 415.21303  364565.80    135352 381.122
-#&gt; 544: f_17741357926869652284   9.143 425.15511  415152.60    121928   8.143
-#&gt; 545:  f_1470498267011332952 319.805 425.18879  732124.40    210844 317.060
-#&gt; 546: f_13537457067026488236  10.142 427.03246  365056.90    114896   8.143
-#&gt; 547: f_11900301097493478310   9.143 433.00456 3165097.00    946000   8.143</code></pre>
+#&gt; 543:   f_894800156950562307 383.363 415.21303  364565.80    135352 381.122
+#&gt; 544: f_18363126617529525724   9.143 425.15511  415152.56    121928   8.143
+#&gt; 545: f_16791638909600987221 319.805 425.18879  732124.40    210844 317.060
+#&gt; 546: f_12333146394887054838  10.142 427.03246  365056.88    114896   8.143
+#&gt; 547:  f_1721068616730389834   9.143 433.00456 3165096.80    946000   8.143</code></pre>
 <div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="procInspect.html#cb71-1" tabindex="-1"></a><span class="co"># Feature group intensities</span></span>
 <span id="cb71-2"><a href="procInspect.html#cb71-2" tabindex="-1"></a>fGroups<span class="sc">$</span>M120_R268_30</span></code></pre></div>
 <pre><code>#&gt; [1] 264836 245372 216560</code></pre>
@@ -562,32 +562,32 @@ div.csl-indent {
 <span id="cb83-2"><a href="procInspect.html#cb83-2" tabindex="-1"></a><span class="fu">as.data.table</span>(fList)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span></code></pre></div>
 <pre><code>#&gt;             analysis                     ID     ret        mz      area intensity
 #&gt;               &lt;char&gt;                 &lt;char&gt;   &lt;num&gt;     &lt;num&gt;     &lt;num&gt;     &lt;num&gt;
-#&gt;    1:  solvent-pos-1 f_15669847949454859951  13.176  98.97537 4345232.0    391476
-#&gt;    2:  solvent-pos-1    f_44119523886032502   7.181 100.11197  797112.1    426956
-#&gt;    3:  solvent-pos-1  f_9053124999199397654 192.178 100.11211 9609998.0    750532
-#&gt;    4:  solvent-pos-1 f_17842790108129229334  19.171 100.11217 5784411.0    370376
-#&gt;    5:  solvent-pos-1 f_11604873398546850638   4.786 100.11220  551723.6    567312
+#&gt;    1:  solvent-pos-1 f_12781289683918837922  13.176  98.97537 4345231.5    391476
+#&gt;    2:  solvent-pos-1  f_4674493461865967347   7.181 100.11197  797112.1    426956
+#&gt;    3:  solvent-pos-1  f_4766248463490004692 192.178 100.11211 9609998.0    750532
+#&gt;    4:  solvent-pos-1  f_8499909122630351875  19.171 100.11217 5784410.5    370376
+#&gt;    5:  solvent-pos-1  f_8304128337037001614   4.786 100.11220  551723.6    567312
 #&gt;   ---                                                                            
-#&gt; 2922: standard-pos-3  f_5393104726268479296 318.892 425.18866  666531.5    232636
-#&gt; 2923: standard-pos-3  f_7994488126687184448   9.114 427.03242  362024.1    114744
-#&gt; 2924: standard-pos-3  f_4282661363514960613 318.892 427.18678  200193.5     77768
-#&gt; 2925: standard-pos-3 f_10573216262198195984 382.682 432.23984  217612.9     97648
-#&gt; 2926: standard-pos-3 f_13234142639398205215   9.114 433.00457 3086864.0    912920</code></pre>
+#&gt; 2923: standard-pos-3 f_10778084073786712474 318.892 425.18866  666531.5    232636
+#&gt; 2924: standard-pos-3 f_13726138694650690405   9.114 427.03242  362024.1    114744
+#&gt; 2925: standard-pos-3  f_8012916934288154239 318.892 427.18678  200193.5     77768
+#&gt; 2926: standard-pos-3 f_13410069664611393709 382.682 432.23984  217612.9     97648
+#&gt; 2927: standard-pos-3 f_15622824018792526644   9.114 433.00457 3086864.0    912920</code></pre>
 <div class="sourceCode" id="cb85"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb85-1"><a href="procInspect.html#cb85-1" tabindex="-1"></a><span class="co"># Returns group info and intensity values for each feature group</span></span>
 <span id="cb85-2"><a href="procInspect.html#cb85-2" tabindex="-1"></a><span class="fu">as.data.table</span>(fGroups, <span class="at">average =</span> <span class="cn">TRUE</span>) <span class="co"># average intensities for replicates</span></span></code></pre></div>
 <pre><code>#&gt;              group      ret       mz standard-pos_intensity
 #&gt;             &lt;char&gt;    &lt;num&gt;    &lt;num&gt;                  &lt;num&gt;
-#&gt;   1:  M109_R192_20 191.8717 109.0759              183482.67
-#&gt;   2:  M111_R330_23 330.4078 111.0439               84598.67
-#&gt;   3:  M114_R269_25 268.6906 114.0912               85796.00
-#&gt;   4:  M116_R317_29 316.7334 116.0527              766888.00
-#&gt;   5:  M120_R268_30 268.4078 120.0554              242256.00
+#&gt;   1:  M109_R192_20 191.8737 109.0759              183482.67
+#&gt;   2:  M111_R330_23 330.4099 111.0439               84598.67
+#&gt;   3:  M114_R269_25 268.6926 114.0912               85796.00
+#&gt;   4:  M116_R317_29 316.7354 116.0527              766888.00
+#&gt;   5:  M120_R268_30 268.4099 120.0554              242256.00
 #&gt;  ---                                                       
-#&gt; 137: M316_R363_635 363.4879 316.1741               89904.00
-#&gt; 138: M318_R349_638 349.1072 318.1450               83320.00
-#&gt; 139: M352_R335_664 334.9403 352.2019               74986.67
-#&gt; 140: M407_R239_672 239.3567 407.2227              186568.00
-#&gt; 141: M425_R319_676 319.4944 425.1885              214990.67</code></pre>
+#&gt; 135: M316_R363_634 363.4900 316.1741               89904.00
+#&gt; 136: M318_R349_637 349.1092 318.1450               83320.00
+#&gt; 137: M352_R335_663 334.9424 352.2019               74986.67
+#&gt; 138: M407_R239_671 239.3587 407.2227              186568.00
+#&gt; 139: M425_R319_675 319.4965 425.1885              214990.67</code></pre>
 <div class="sourceCode" id="cb87"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb87-1"><a href="procInspect.html#cb87-1" tabindex="-1"></a><span class="co"># As above, but with suspect matches on separate rows and additional screening information</span></span>
 <span id="cb87-2"><a href="procInspect.html#cb87-2" tabindex="-1"></a><span class="co"># (select some columns to simplify the output below)</span></span>
 <span id="cb87-3"><a href="procInspect.html#cb87-3" tabindex="-1"></a><span class="fu">as.data.table</span>(fGroupsSusp, <span class="at">average =</span> <span class="cn">TRUE</span>, <span class="at">collapseSuspects =</span> <span class="cn">NULL</span>,</span>
@@ -642,17 +642,17 @@ div.csl-indent {
 <span id="cb95-2"><a href="procInspect.html#cb95-2" tabindex="-1"></a><span class="fu">as.data.table</span>(components)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span></code></pre></div>
 <pre><code>#&gt;       name  cmp_ret cmp_retsd       neutral_mass       analysis  size
 #&gt;     &lt;char&gt;    &lt;num&gt;     &lt;num&gt;             &lt;char&gt;         &lt;char&gt; &lt;int&gt;
-#&gt;  1:   CMP1 347.2914 0.0000000               &lt;NA&gt; standard-pos-2     2
-#&gt;  2:   CMP1 347.2914 0.0000000               &lt;NA&gt; standard-pos-2     2
-#&gt;  3:   CMP2 349.6328 4.6804985 225.1589/188.20157 standard-pos-3     6
-#&gt;  4:   CMP2 349.6328 4.6804985 225.1589/188.20157 standard-pos-3     6
-#&gt;  5:   CMP2 349.6328 4.6804985 225.1589/188.20157 standard-pos-3     6
+#&gt;  1:   CMP1 347.2935  0.000000               &lt;NA&gt; standard-pos-2     2
+#&gt;  2:   CMP1 347.2935  0.000000               &lt;NA&gt; standard-pos-2     2
+#&gt;  3:   CMP2 349.6349  4.680501 225.1589/188.20157 standard-pos-3     6
+#&gt;  4:   CMP2 349.6349  4.680501 225.1589/188.20157 standard-pos-3     6
+#&gt;  5:   CMP2 349.6349  4.680501 225.1589/188.20157 standard-pos-3     6
 #&gt; ---                                                                  
-#&gt; 88:  CMP29 313.3475 0.3105035               &lt;NA&gt; standard-pos-2     3
-#&gt; 89:  CMP29 313.3475 0.3105035               &lt;NA&gt; standard-pos-2     3
-#&gt; 90:  CMP30 268.3430 0.3840764           81.08705 standard-pos-1     3
-#&gt; 91:  CMP30 268.3430 0.3840764           81.08705 standard-pos-1     3
-#&gt; 92:  CMP30 268.3430 0.3840764           81.08705 standard-pos-1     3</code></pre>
+#&gt; 86:  CMP29 216.2477  0.241509          214.08402 standard-pos-1     3
+#&gt; 87:  CMP29 216.2477  0.241509          214.08402 standard-pos-1     3
+#&gt; 88:  CMP30 313.3495  0.310390               &lt;NA&gt; standard-pos-2     3
+#&gt; 89:  CMP30 313.3495  0.310390               &lt;NA&gt; standard-pos-2     3
+#&gt; 90:  CMP30 313.3495  0.310390               &lt;NA&gt; standard-pos-2     3</code></pre>
 <p>Finally, the <code>annotatedPeakList()</code> function is useful to inspect annotation results for a formula or compound candidate:</p>
 <div class="sourceCode" id="cb97"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb97-1"><a href="procInspect.html#cb97-1" tabindex="-1"></a><span class="co"># formula annotations for the first formula candidate of feature group M137_R249_53</span></span>
 <span id="cb97-2"><a href="procInspect.html#cb97-2" tabindex="-1"></a><span class="fu">annotatedPeakList</span>(formulas, <span class="at">index =</span> <span class="dv">1</span>, <span class="at">groupName =</span> <span class="st">&quot;M137_R249_53&quot;</span>,</span>

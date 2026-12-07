@@ -23,7 +23,7 @@
 <meta name="author" content="Rick Helmus" />
 
 
-<meta name="date" content="2026-12-03" />
+<meta name="date" content="2026-12-07" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -489,11 +489,11 @@ div.csl-indent {
 <div class="sourceCode" id="cb193"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb193-1"><a href="useMeta.html#cb193-1" tabindex="-1"></a><span class="fu">as.data.table</span>(fGroupsMeta, <span class="at">average =</span> <span class="st">&quot;experiment&quot;</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>] <span class="co"># average intensities by experiment</span></span></code></pre></div>
 <pre><code>#&gt;         group       ret        mz UV_intensity H2O2_intensity O3_intensity
 #&gt;        &lt;char&gt;     &lt;num&gt;     &lt;num&gt;        &lt;num&gt;          &lt;num&gt;        &lt;num&gt;
-#&gt; 1:  M99_R14_1 13.643769  98.97530       363518         325318       297774
-#&gt; 2:   M99_R4_2  4.448981  98.97535       114428         144348       113840
-#&gt; 3:  M100_R7_3  7.042372 100.11197       349810         283356       278576
-#&gt; 4:  M100_R5_4  5.020052 100.11198            0              0        41400
-#&gt; 5: M100_R28_5 27.729320 100.11203       302680         303282       275468</code></pre>
+#&gt; 1:  M99_R14_1 13.643993  98.97530       363518         325318       297774
+#&gt; 2:   M99_R4_2  4.449209  98.97535       114428         144348       113840
+#&gt; 3:  M100_R7_3  7.043458 100.11197       349810         283356       278576
+#&gt; 4:  M100_R5_4  5.020517 100.11198            0              0        41400
+#&gt; 5: M100_R28_5 27.729636 100.11203       302680         303282       275468</code></pre>
 <div class="sourceCode" id="cb195"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb195-1"><a href="useMeta.html#cb195-1" tabindex="-1"></a><span class="fu">plotVenn</span>(fGroupsMeta, <span class="at">aggregate =</span> <span class="st">&quot;experiment&quot;</span>) <span class="co"># compare feature presence by experiment</span></span></code></pre></div>
 <p><img src="handbook_files/figure-html/metaBy-1.png" alt="" width="50%" /></p>
 <div class="sourceCode" id="cb196"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb196-1"><a href="useMeta.html#cb196-1" tabindex="-1"></a><span class="fu">plotChord</span>(fGroupsMeta, <span class="at">aggregate =</span> <span class="cn">FALSE</span>, <span class="at">groupBy =</span> <span class="st">&quot;experiment&quot;</span>) <span class="co"># group feature overlap by experiment</span></span></code></pre></div>

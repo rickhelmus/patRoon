@@ -48,9 +48,11 @@ URLs <- paste0(makeRefURLClass(c("transformationProducts", "featureGroupsScreeni
                makeRefURLFunc(c("findFeatures", "groupFeatures", "generateTPs", "generateMSPeakLists",
                                 "generateFormulas", "generateCompounds", "generateComponents", "estimateIDConfidence")),
                makeRefURLFunc(c("screenSuspects", "generateAnalysisInfo", "convertMSFiles",
-                                "addFormulaScoring", "selectIons", "convertToSuspects", "convertToMFDB"),
+                                "addFormulaScoring", "selectIons", "convertToSuspects", "convertToMFDB",
+                                "deconvolute"),
                               c("suspect-screening", "analysis-information", "MSConversion", "compounds-class",
-                                "featureGroups-class", "transformationProducts-class", "generics")),
+                                "featureGroups-class", "transformationProducts-class", "generics",
+                                "MSPeakLists-class")),
                makeRefURLPage(c("Analysis information", "Suspect list", "database"),
                               c("analysis-information", "suspect-screening", "generateCompoundsMetFrag")), collapse = "\n")
 
@@ -113,9 +115,12 @@ digraph workflow {
   featureGroups -> screenSuspects [constraint=none]
   MSPeakLists -> generateFormulas
   MSPeakLists -> generateCompounds
+  MSPeakLists -> deconvolute
+  deconvolute -> MSPeakLists
   MSPeakLists -> estimateIDConfidence [style=dashed, constraint=none]
   formulas -> estimateIDConfidence [style=dashed, constraint=none]
   compounds -> estimateIDConfidence [style=dashed, constraint=none]
+  MSPeakLists -> generateComponents [style=dashed, constraint=none]
   formulas -> addFormulaScoring
   compounds -> addFormulaScoring
   addFormulaScoring -> compounds
@@ -123,6 +128,7 @@ digraph workflow {
   database -> generateCompounds [constraint=none, style=dashed]
   featureGroupsScreening -> estimateIDConfidence [style=dashed, constraint=none]
 
+  { rank=same; generateMSPeakLists; deconvolute }
   { rank=same; 'findFeatures'; Parents; 'Suspect list' }
   { rank=same; generateComponents; estimateIDConfidence }
   { rank=same; generateMSPeakLists; generateComponents }
@@ -132,7 +138,7 @@ digraph workflow {
   Parents, 'Suspect list', 'Raw MS data', database [shape=cylinder; fillcolor=cadetblue1]
   generateAnalysisInfo, convertMSFiles, findFeatures, groupFeatures, generateTPs, convertToSuspects, convertToMFDB, screenSuspects,
     estimateIDConfidence, generateMSPeakLists, generateFormulas, generateCompounds, generateComponents,
-    selectIons, addFormulaScoring [ shape=Mrecord; fillcolor=\"#FFE6CC\" ]
+    selectIons, addFormulaScoring, deconvolute [ shape=Mrecord; fillcolor=\"#FFE6CC\" ]
   transformationProducts, featureGroupsScreening, 'Analysis information', features, featureGroups,
     MSPeakLists, formulas, compounds, components [ shape=octagon; fillcolor=\"#D5E8D4\" ]
   
@@ -747,12 +753,12 @@ When feature groups have adduct annotations available this may simplify and impr
 
 ## Annotation
 
-The annotation consists of collecting MS peak lists, formula and/or compound annotations and finally estimation of identification confidence for the candidates (including suspects):
+The annotation consists of collecting MS peak lists (followed by optional deconvolution), formula and/or compound annotations and finally estimation of identification confidence for the candidates (including suspects):
 
 ```{r annWorkflow,echo=FALSE,out.width="50%"}
 plotGV("
 digraph Annotation {
-  graph [ rankdir = LR ]
+  graph [ rankdir = LR, nodesep = 0.5 ]
   node [ shape = box,
          fixedsize = true,
          width = 2.5,
@@ -761,13 +767,17 @@ digraph Annotation {
          fillcolor = darkseagreen1,
          style = filled ]
 
+    'MS peak lists':s -> 'Deconvolution':n [style = dotted, constraint = false]
+    'Deconvolution':n -> 'MS peak lists':s [style = dotted, constraint = false]
     'MS peak lists' -> 'Formula annotation'
     'MS peak lists' -> 'Compound annotation'
     'Formula annotation':n -> 'ID confidence est':n [style = dotted]
     'Compound annotation':s -> 'ID confidence est':s [style = dotted]
     'Formula annotation':e -> 'Compound annotation':e [style = dotted, constraint = false]
     'ID confidence est':e -> 'Suspects':w [style = dotted; dir=back]
-}", height = 120, width = 500)
+
+    { rank=same; 'MS peak lists'; 'Deconvolution' }
+ }", height = 130, width = 500)
 ```
 
 Note that compound annotation is not dependent upon formula annotation. However, formula data can be used to improve ranking of candidates afterwards by the `addFormulaScoring()` function, which will be discussed later in this section. The estimation of ID confidence is optional, and can be performed for candidates from formula annotations, compounds annotations and suspect matches.
@@ -823,6 +833,26 @@ The `fixedIsolationWidth` argument configures the selection of MS/MS spectra for
 > **_NOTE_**: In some cases the isolation windows cannot be determined automatically from the raw data (e.g. Agilent Q-TOF data). In this case `fixedIsolationWidth` should be set to the desired isolation width manually to a numeric or `NA` value. An error will be thrown if `fixedIsolationWidth = FALSE` and the isolation windows cannot be determined.
 
 See `?generateMSPeakLists` for further details.
+
+#### Deconvolution (e.g. DIA-MS2) {#deconvolution}
+
+The `deconvolute()` method is primarily intended to deconvolute DIA-MS2 data (including SWATH). In addition, it can be used to clean MS1 peak lists (although this currently will not affect feature annotation in `patRoon`). `deconvolute()` removes mass peaks whose extracted ion chromatograms (EICs) does not correlate well with that of the precursor, _i.e._ peaks from co-eluting compounds. The correlation of each peak is stored in the `corr` column, and peaks below the given `threshold` function parameter are removed.
+
+It is recommended to apply the `filter()` method first (e.g. to remove low intensity peaks), as an EIC is generated for each mass peak, which can be computationally demanding.
+
+Example:
+
+```{r deconv,eval=FALSE}
+# remove noisy peaks first to limit the number of EICs
+mslists <- filter(mslists, MSLevel = 2, topMost = 10)
+
+# deconvolute MS/MS peak lists
+mslists <- deconvolute(mslists, fGroups, MSLevel = 2, threshold = 0.9)
+```
+
+The [newProject tool](#newProject) tool will automatically output these steps if you enable deconvolution option.
+
+See the reference manual for more details (`?deconvolute`). The `plotChroms()` and `report()` functions can be used to assess deconvolution results. See the [visualization section](#vis_feat_ann) and [reporting section](#report) for more details.
 
 ### Formulae
 

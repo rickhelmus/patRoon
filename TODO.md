@@ -2,7 +2,6 @@
 
 - docs
     - double check deconvolute docs
-    - update handbook
     - update docs
 - NEWS
     - groupID column in MSPL --> clear cache

@@ -54,6 +54,8 @@ if (runData)
                                  onlyHits = TRUE)
     mslists <- generateMSPeakLists(fGroupsAnn)
     mslists <- filter(mslists, MSLevel = 2, relMinIntensity = 0.02, topMostPeaks = 10)
+    mslistsDeconv <- filter(mslists, MSLevel = 1, relMinIntensity = 0.02, topMostPeaks = 10) |>
+        deconvolute(fGroupsAnn, MSLevel = 1, threshold = 0.9)
     formulas <- formsGF <- generateFormulas(fGroupsAnn, mslists, "genform", relMzDev = 5,
                                             adduct = "[M+H]+", elements = "CHNOPSCl",
                                             calculateFeatures = TRUE, featThresholdAnn = 0.75)
@@ -110,8 +112,9 @@ if (runData)
     mslibraryJSON <- loadMSLibrary(file.path(vignDir, "..", "tests", "testthat", "test_data", "MoNA-export-CASMI_2016.json"), "json")
     
     saveRDS(list(fList = fList, fGroups = fGroups, fGroupsUF = fGroupsUF, fListRep = fListRep,
-                 fGroupsRep = fGroupsRep, fGroupsNorm = fGroupsNorm, mslists = mslists, formulas = formulas, compsMF = compsMF,
-                 componCAM = componCAM, componInt = componInt, compsClust = compsClust,
+                 fGroupsRep = fGroupsRep, fGroupsNorm = fGroupsNorm, mslists = mslists, mslistsDeconv = mslistsDeconv,
+                 formulas = formulas, compsMF = compsMF, componCAM = componCAM, componInt = componInt,
+                 compsClust = compsClust,
                  ftOpt = if (doOpt) ftOpt else NULL, fGroupsSets = fGroupsSets, fGroupsSetsAnn = fGroupsSetsAnn,
                  mslistsSets = mslistsSets, compoundsSets = compoundsSets,
                  TPsLib = TPsLib, TPsBT = TPsBT, fGroupsTPs = fGroupsTPs, componTP = componTP, fGroupsIMS = fGroupsIMS),

@@ -776,14 +776,14 @@ Generic           | Classes                                              | Remar
 ----------------- | ---------------------------------------------------- | ---------------------------------------------------------------
 `plot()`          | `featureGroups`, `featureGroupsComparison`           | Scatter plot for retention and _m/z_ values
 `plotInt()`       | `featureGroups`                                      | Intensity profiles across analyses
-`plotChroms()`    | `featureGroups`, `components`                        | Plot extracted ion chromatograms (EICs)
+`plotChroms()`    | `featureGroups`, `components`, `MSPeakLists`         | Plot extracted ion chromatograms (EICs)
 `plotSpectrum()`  | `MSPeakLists`, `formulas`, `compounds`, `components` | Plots (annotated) spectra
 `plotStructure()` | `compounds`                                          | Draws candidate structures
 `plotScores()`    | `formulas`, `compounds`                              | Barplot with candidate scoring
 `plot()`          | `componentsClust`                                    | Creates a dendrogram for the clustered components
 `plotGraph()`     | `componentsNet`                                      | Visualization network of components
 
-The most common plotting functions are `plotChroms()`, which plots chromatographic data for features, and `plotSpectrum()`, which will plot (annotated) spectra. An overview of their most important function arguments are shown below.
+The most common plotting functions are `plotChroms()`, which plots chromatographic data, and `plotSpectrum()`, which will plot (annotated) spectra. An overview of their most important function arguments is shown below.
 
 Argument                                      | Generic                          | Remarks
 --------------------------------------------- | -------------------------------- | -------------------------------------------------------------------
@@ -795,7 +795,7 @@ Argument                                      | Generic                         
 `xlim`, `ylim`                                | `plotChroms()`, `plotSpectrum()` | Override x/y axis ranges, i.e. to manually set plotting range.
 `groupBy`                                     | `plot()`, `plotInt()`, `plotChroms()` | Defines if and how data is grouped in the plot (e.g. by replicate)
 `groupName`, `analysis`, `precursor`, `index` | `plotSpectrum()`                 | What to plot. See examples below.
-`MSLevel`                                     | `plotSpectrum()`                 | Whether to plot an MS or MS/MS spectrum (only `MSPeakLists`)
+`MSLevel`                                     | `plotSpectrum()`, `plotChroms()` | Whether to plot an MS or MS/MS data (only `MSPeakLists`)
 `formulas`                                    | `plotSpectrum()`                 | Whether `formula` annotations should be added (only `compounds`)
 `plotStruct`                                  | `plotSpectrum()`                 | Whether the structure should be added to the plot (only `compounds`)
 `mincex`                                      | `plotSpectrum()`                 | Minimum annotation font size (only `formulas`/`compounds`)
@@ -837,6 +837,8 @@ plotChroms(components, index = 7, fGroups = fGroups) # EICs from a component
 
 plotSpectrum(mslists, "M120_R268_30") # non-annotated MS spectrum
 plotSpectrum(mslists, "M120_R268_30", MSLevel = 2) # non-annotated MS/MS spectrum
+# evaluate deconvolution
+plotChroms(mslistsDeconv, fGroups, groupName = "M137_R249_53", MSLevel = 1)
 # formula annotated spectrum
 plotSpectrum(formulas, index = 1, groupName = "M120_R268_30",
              MSPeakLists = mslists)
@@ -1115,12 +1117,14 @@ Parameter                                 | Description
 `general --> format`                      | The output format. Currently only `"html"`.
 `general --> selfContained`               | If set (`true`) then the output will be a self contained `.html` file. Handy to share reports, but not recommended for large amounts of data.
 `features --> chromatograms --> features` | If enabled (`true`) then the report includes chromatograms of individual features. If set to `all` then also chromatograms are generated for analyses in which a feature was not detected. This is especially useful to inspect if features were 'missed' during feature detection or accidentally removed after a filter step.
+`MSPeakLists --> chromatograms`           | If enabled (`true`) then the report includes chromatograms for peaks in a peak list of each feature group (MS1 and MS2). This is primarily useful to evaluate [deconvolution](#deconvolution).
 `formulas/compounds --> topMost`          | Specifies the maximum number of top-ranked candidates to plot. Often it will take a considerable amount of time to report all candidates, hence, by default this is limited.
 
-When the [newProject tool](#newProject) is used to create a new `patRoon` project a template settings file (`report.yml`) is automatically created. Otherwise, this file can be generated with the `genReportSettingsFile()` function. Simply running this function without any arguments is enough:
+When the [newProject tool](#newProject) is used to create a new `patRoon` project a template settings file (`report.yml`) is automatically created. Otherwise, this file can be generated with the `genReportSettingsFile()` function. This function is also used to update an existing file to its latest version. 
 
 ```{r eval=FALSE}
-genReportSettingsFile()
+genReportSettingsFile() # generate a new report settings file (report.yml)
+genReportSettingsFile(baseFrom = "report.yml") # update an existing report settings file
 ```
 
 ### Legacy interface

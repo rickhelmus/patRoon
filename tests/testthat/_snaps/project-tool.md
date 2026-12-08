@@ -247,7 +247,7 @@
       $annotations$compoundsAlgo
       [1] "MetFrag"
       
-      $annotations$diaConv
+      $annotations$deconvMSPL
       [1] FALSE
       
       $annotations$MSLibraryFormat

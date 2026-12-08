@@ -526,7 +526,7 @@ genScriptFeaturesBlock <- function(ionization, IMS, settingsFeat, generator)
     }
 }
 
-genScriptMSPLBlock <- function(generator, diaConv)
+genScriptMSPLBlock <- function(generator, deconvMSPL)
 {
     generator$addHeader("retrieve MS peak lists")
     generator$addCall("avgMSListParams", "getDefAvgPListParams", list(name = "clusterMzWindow", value = defaultLim("mz", "medium")))
@@ -535,7 +535,7 @@ genScriptMSPLBlock <- function(generator, diaConv)
         list(name = "avgFeatParams", value = "avgMSListParams"),
         list(name = "avgFGroupParams", value = "avgMSListParams")
     ))
-    if (diaConv)
+    if (deconvMSPL)
     {
         generator$addCall("mslists", "deconvolute", list(
             list(value = "mslists"),
@@ -965,7 +965,7 @@ getScriptCode <- function(CCSCalibrant, anaInfoData, settings, noDate)
     if (nzchar(settings$annotation$componAlgo))
     {
         if (doMSPLCompon)
-            genScriptMSPLBlock(generator, settings$annotation$diaConv) # needed for ISF annotations
+            genScriptMSPLBlock(generator, settings$annotation$deconvMSPL) # needed for ISF annotations
         genScriptComponBlock(ionization, settings$annotation, generator)
     }
     
@@ -986,7 +986,7 @@ getScriptCode <- function(CCSCalibrant, anaInfoData, settings, noDate)
     if (nzchar(settings$annotation$formulasAlgo) || nzchar(settings$annotation$compoundsAlgo))
     {
         if (!doMSPLCompon)
-            genScriptMSPLBlock(generator, settings$annotation$diaConv)
+            genScriptMSPLBlock(generator, settings$annotation$deconvMSPL)
         addMFDB <- doTPsStructScr && settings$TP$TPDoMFDB
         genScriptAnnBlock(ionization, settings$general$IMS, settings$annotation, adductArg, doSusps, addMFDB, generator)
     }

@@ -80,7 +80,7 @@ newProjectAnnotationUI <- function(id)
                 ns = ns,
                 fillCol(
                     height = 25,
-                    checkboxInput(ns("diaConv"), "DIA convolution of MS peak lists")
+                    checkboxInput(ns("deconvMSPL"), "deconvolution of MS peak lists (eg for DIA data)")
                 )
             ),
             hr(),
@@ -121,7 +121,7 @@ newProjectAnnotationServer <- function(id, hasSuspects, IMSMode, settings)
             updateCheckboxInput(session, "selectIons", value = settings()$selectIons)
             updateSelectInput(session, "formulasAlgo", selected = settings()$formulasAlgo)
             updateSelectInput(session, "compoundsAlgo", selected = settings()$compoundsAlgo)
-            updateCheckboxInput(session, "diaConv", value = settings()$diaConv)
+            updateCheckboxInput(session, "deconvMSPL", value = settings()$deconvMSPL)
             updateSelectInput(session, "MSLibraryFormat", selected = settings()$MSLibraryFormat)
             updateTextInput(session, "MSLibraryPath", value = settings()$MSLibraryPath)
             updateCheckboxGroupInput(session, "estIDConf", selected = settings()$estIDConf)
@@ -149,8 +149,9 @@ newProjectAnnotationServer <- function(id, hasSuspects, IMSMode, settings)
                 annotateISF = input$annotateISF,
                 selectIons = input$selectIons,
                 formulasAlgo = input$formulasAlgo,
+                deconvMSPL = input$deconvMSPL,
                 compoundsAlgo = input$compoundsAlgo,
-                diaConv = input$diaConv,
+                deconvMSPL = input$deconvMSPL,
                 MSLibraryFormat = input$MSLibraryFormat,
                 MSLibraryPath = input$MSLibraryPath,
                 estIDConf = input$estIDConf,
@@ -168,7 +169,7 @@ defaultAnnotationSettings <- function()
         selectIons = TRUE,
         formulasAlgo = "",
         compoundsAlgo = "",
-        diaConv = FALSE,
+        deconvMSPL = FALSE,
         MSLibraryFormat = "msp",
         MSLibraryPath = "",
         estIDConf = unname(getIDConfUIOpts()),

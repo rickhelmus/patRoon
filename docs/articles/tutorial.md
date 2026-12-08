@@ -615,7 +615,7 @@ is used to execute MetFrag and generate the `compounds`.
     #> Identifying 25 feature groups with MetFrag...
     #> Converting to algorithm specific adducts... Done!
     #> ================================================================================
-    #> Loaded 936 compounds from 19 features (76.00%).
+    #> Loaded 971 compounds from 18 features (72.00%).
     #> Calculating annotation similarities... Done!
 
 See `?generateCompounds()` for more information on possible databases
@@ -642,7 +642,7 @@ candidates.
 \
 `compounds`` ``<-`` `[`estimateIDConfidence`](https://rickhelmus.github.io/patRoon/reference/id-conf.md)`(``compounds``, MSPeakLists ``=`` ``mslists``, formulas ``=`` ``formulas``, IDFile ``=`` ``"idlevelrules.yml"``)`
 
-    #> Estimating identification levels for 19 feature groups with a total of 936 candidates...
+    #> Estimating identification levels for 18 feature groups with a total of 971 candidates...
     #> ================================================================================
 
 ### Inspecting results
@@ -697,10 +697,10 @@ Similar as feature groups we can quickly peek at some results:
     #> compounds
     #>     |-- compoundsMF
     #> ---
-    #> Object size (indication): 3.7 MB
+    #> Object size (indication): 3.8 MB
     #> Algorithm: metfrag
-    #> Number of feature groups with compounds in this object: 19
-    #> Number of compounds: 936 (total), 49.3 (mean), 1 - 100 (min - max)
+    #> Number of feature groups with compounds in this object: 18
+    #> Number of compounds: 971 (total), 53.9 (mean), 8 - 100 (min - max)
 
 \
 [`as.data.table`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``mslists``)`
@@ -741,17 +741,17 @@ Similar as feature groups we can quickly peek at some results:
 
     #>               group explainedPeaks    score neutralMass                SMILES
     #>              <char>          <int>    <num>       <num>                <char>
-    #>   1:  M109_R192_155              1 4.166634    108.0687       C1=CC=C(C=C1)NN
-    #>   2:  M109_R192_155              1 3.913405    108.0687       C1=CC(=CC=C1N)N
-    #>   3:  M109_R192_155              1 3.857652    108.0687     C1=CC=C(C(=C1)N)N
+    #>   1:  M109_R192_155              1 4.159113    108.0687       C1=CC=C(C=C1)NN
+    #>   2:  M109_R192_155              1 3.911549    108.0687       C1=CC(=CC=C1N)N
+    #>   3:  M109_R192_155              1 3.848923    108.0687     C1=CC=C(C(=C1)N)N
     #>   4:  M109_R192_155              1 3.533509    108.0687     C1=CC(=CC(=C1)N)N
-    #>   5:  M109_R192_155              1 2.895269    108.0687       CC1=CN=C(C=N1)C
+    #>   5:  M109_R192_155              1 2.895395    108.0687       CC1=CN=C(C=N1)C
     #>  ---                                                                         
-    #> 932: M186_R293_1559              3 2.168060    185.2143       CCCCCCC(CCCC)CN
-    #> 933: M186_R293_1559              3 2.052083    185.2143   CCCC(CCC)(CC(C)C)NC
-    #> 934: M186_R293_1559              3 2.052069    185.2143     CCCC(CCC)(CCC)NCC
-    #> 935: M186_R293_1559              3 2.043274    185.2143 CC(C)CC(C)NC(C)CC(C)C
-    #> 936: M186_R293_1559              3 2.042262    185.2143   CCCC(CCC)(CCC)N(C)C
+    #> 967: M186_R293_1559              3 2.025800    185.2143   CCCC(CCC)(CC(C)C)NC
+    #> 968: M186_R293_1559              3 2.025765    185.2143     CCCC(CCC)(CCC)NCC
+    #> 969: M186_R293_1559              3 2.016250    185.2143   CCCC(CCC)(CCC)N(C)C
+    #> 970: M186_R293_1559              3 2.016180    185.2143 CC(C)CC(C)CC(C)CC(C)N
+    #> 971: M186_R293_1559              1 1.601207    185.2143     CC(C)(C)CCCCCCCCN
 
 \
 [`plotSpectrum`](https://rickhelmus.github.io/patRoon/reference/generics.md)`(``mslists``, ``"M186_R293_1559"``, MSLevel ``=`` ``2``)`

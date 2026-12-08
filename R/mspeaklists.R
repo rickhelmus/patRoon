@@ -724,9 +724,9 @@ setMethod("filter", "MSPeakLists", function(obj, MSLevel = 1:2, absMinIntensity 
 #'     \item It is recommended to first apply basic filters (\emph{e.g.} to remove low intensity peaks) before
 #'     deconvolution to avoid the need for excessive EIC generation.
 #'
-#'     \item \code{deconvolute} always forces \code{rtWindow=0} (see \link{MSPLEICParams}) when generating EICs,
-#'     \emph{i.e.} the exact retention time window of each feature is used, regardless of the value set in
-#'     \code{MSPLEICParams}.
+#'     \item \code{deconvolute} defaults to a small RT window \code{rtWindow=5} (see \link{MSPLEICParams}) when
+#'     generating EICs. A value of \code{>0} is recommended to ensure the EIC covers the entire peak. However, values
+#'     that are too large can include false data for correlation calculation (\emph{e.g.} from adjacent peaks).
 #'     }
 #'
 #' @param threshold The minimum correlation coefficient (between \samp{0} and \samp{1}) between the EIC of a mass peak
@@ -735,7 +735,8 @@ setMethod("filter", "MSPeakLists", function(obj, MSLevel = 1:2, absMinIntensity 
 #'
 #' @aliases deconvolute
 #' @export
-setMethod("deconvolute", "MSPeakLists", function(obj, fGroups, MSLevel, threshold, MSPLEICParams = getDefMSPLEICParams())
+setMethod("deconvolute", "MSPeakLists", function(obj, fGroups, MSLevel, threshold,
+                                                 MSPLEICParams = getDefMSPLEICParams(rtWindow = 5))
 {
     ac <- checkmate::makeAssertCollection()
     checkmate::assertClass(fGroups, "featureGroups", add = ac)
@@ -743,9 +744,6 @@ setMethod("deconvolute", "MSPeakLists", function(obj, fGroups, MSLevel, threshol
     checkmate::assertNumber(threshold, lower = 0, upper = 1, finite = TRUE, add = ac)
     assertMSPLEICParams(MSPLEICParams, add = ac)
     checkmate::reportAssertions(ac)
-
-    # deconvolution considers the exact feature retention time window, so rtWindow is always zero here
-    MSPLEICParams <- modifyList(MSPLEICParams, list(rtWindow = 0))
 
     fTable <- featureTable(fGroups)
     
@@ -759,6 +757,15 @@ setMethod("deconvolute", "MSPeakLists", function(obj, fGroups, MSLevel, threshol
                         fixedIsolationWidth = MSPLEICParams$fixedIsolationWindow, rtWindow = MSPLEICParams$rtWindow,
                         mzWindow = MSPLEICParams$mzWindow)
     
+    fillEIC <- function(eic, at, retmin, retmax)
+    {
+        # first decompress EIC by filling intensities, but then trim again so that (1) we have gaps filled and (2) we
+        # will only consider relevant EIC data.
+        ret <- cbind(time = at, intensity = doFillEIXIntensities(at, eic[, "time"], eic[, "intensity"]))
+        ret <- ret[numGTE(ret[, "time"], retmin - MSPLEICParams$rtWindow) &
+                       numLTE(ret[, "time"], retmax + MSPLEICParams$rtWindow), , drop = FALSE]
+        return(ret)
+    }
     
     # UNDONE: specify EICParams as arg?
     EICsFeat <- NULL
@@ -766,13 +773,13 @@ setMethod("deconvolute", "MSPeakLists", function(obj, fGroups, MSLevel, threshol
     {
         EICsFeat <- getFeatureEIXs(fGroups, "EIC", EIXParams = getDefEICParams(maxGap = MSPLEICParams$maxGap,
                                                                                minIntensityIMS = MSPLEICParams$minIntensityIMS,
-                                                                               window = 0))
+                                                                               window = MSPLEICParams$rtWindow))
         EICsFeat <- Map(names(EICsFeat), EICsFeat, f = function(ana, anaEICs)
         {
             at <- attr(anaEICs, "allXValues")
-            return(Map(names(anaEICs), anaEICs, f = function(fg, eic)
+            return(Map(names(anaEICs), anaEICs, f = function(grp, eic)
             {
-                cbind(time = at, intensity = doFillEIXIntensities(at, eic[, "time"], eic[, "intensity"]))
+                fillEIC(eic, at, fTable[[ana]][group == grp]$retmin, fTable[[ana]][group == grp]$retmax)
             }))
         })
     }
@@ -799,8 +806,7 @@ setMethod("deconvolute", "MSPeakLists", function(obj, fGroups, MSLevel, threshol
             grpEICs <- EICs[[ana]][[grp]]
             grpEICs <- Map(names(grpEICs), grpEICs, f = function(id, eic)
             {
-                m <- cbind(time = at, intensity = doFillEIXIntensities(at, eic[, "time"], eic[, "intensity"]))
-                return(m)
+                fillEIC(eic, at, fTable[[ana]][group == grp]$retmin, fTable[[ana]][group == grp]$retmax)
             })
             eicm <- do.call(cbind, lapply(grpEICs, \(eic) eic[, "intensity"]))
             colnames(eicm) <- names(grpEICs)

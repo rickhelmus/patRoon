@@ -9,6 +9,8 @@
     - greedy: reported one too few groups
     - EIC optims
     - KWM EIC args for piek
+    - add small default RT window to improve net components
+- update/check tests for correlation with RT window for decovolute() and net components
 
 
 ## general

@@ -482,6 +482,10 @@ setMethod("expandForIMS", "componentsNet", function(obj, ...) cannotExpandCompon
 #'     \item supports basic annotation of in-source fragments from MS2 data.
 #'
 #'   }
+#'   
+#'   The \code{EICParams} argument defaults to a small RT window \code{rtWindow=5} for EIC generation. A value of
+#'   \code{>0} is recommended to ensure the EIC covers the entire peak. However, values that are too large can include
+#'   false data for correlation calculation (\emph{e.g.} from adjacent peaks).
 #'
 #'   It is recommended to use the \code{\link[=plotGraph,componentsNet-method]{plotGraph()}} method to evaluate the
 #'   feature componentization, e.g. to evaluate different methods (\code{componMethod} argument) or relevant parameters.
@@ -549,6 +553,8 @@ setMethod("expandForIMS", "componentsNet", function(obj, ...) cannotExpandCompon
 #'   value of \code{A} is at least \code{mzFragBelow} below that of \code{B}. The value should be sufficiently high to
 #'   avoid taking a same MS2 scan for \code{A} and \code{B}, \emph{i.e.} \code{mzFragBelow} should be set based on the
 #'   MS2 isolation window of the instrument. Only relevant if \code{MSPeakLists} is set.
+#'
+#' @template EICParams-arg
 #'
 #' @templateVar ion TRUE
 #' @templateVar minSize TRUE
@@ -637,7 +643,8 @@ setMethod("generateComponentsNet", "featureGroups", function(fGroups, ionization
                                                              componSim = "pearson", componMinSim = 0.95,
                                                              componMaxP = 0.05, componMethod = "community",
                                                              componArgs = list(), groupClust = "complete",
-                                                             groupClustH = 0.5, annotAlgo = "imss",
+                                                             groupClustH = 0.5, EICParams = getDefEICParams(window = 5),
+                                                             annotAlgo = "imss",
                                                              annotAdducts = c("[M+H]+", "[M+Na]+", "[M+K]+", "[M+NH4]+",
                                                                               "[M-H]-", "[M-H2O-H]-"),
                                                              annotPrefAdducts = c("[M+H]+", "[M-H]-"),
@@ -654,6 +661,7 @@ setMethod("generateComponentsNet", "featureGroups", function(fGroups, ionization
     checkmate::assertChoice(componMethod, c("community", "cliques", "hcs", "hclust"), add = ac)
     checkmate::assertList(componArgs, any.missing = FALSE, names = "unique", null.ok = TRUE, add = ac)
     checkmate::assertNumber(groupClustH, finite = TRUE, lower = 0, upper = 1, add = ac)
+    assertEICParams(EICParams, add = ac)
     checkmate::assertChoice(annotAlgo, c("imss", "nontarget"), add = ac)
     checkmate::assert(
         checkmate::checkCharacter(annotAdducts, min.chars = 1, any.missing = FALSE, min.len = 2),
@@ -694,8 +702,8 @@ setMethod("generateComponentsNet", "featureGroups", function(fGroups, ionization
     }
     
     hash <- makeHash(fGroups, ionization, minSize, mzWindow, componSim, componMinSim, componMaxP, componMethod,
-                     componArgs, groupClust, groupClustH, annotAlgo, annotAdducts, annotPrefAdducts, annotArgs,
-                     MSPeakLists, mzFragBelow)
+                     componArgs, groupClust, groupClustH, EICParams, annotAlgo, annotAdducts, annotPrefAdducts,
+                     annotArgs, MSPeakLists, mzFragBelow)
     cd <- loadCacheData("componentsNet", hash)
     if (!is.null(cd))
         return(cd)
@@ -703,7 +711,7 @@ setMethod("generateComponentsNet", "featureGroups", function(fGroups, ionization
     fTable <- featureTable(fGroups)
     
     printf("Getting EICs for %d analyses...\n", length(fTable))
-    EICs <- getFeatureEIXs(fGroups, "EIC", EIXParams = getDefEICParams(window = 0))
+    EICs <- getFeatureEIXs(fGroups, "EIC", EIXParams = EICParams)
     EICXValues <- sapply(EICs, \(anaEICs) attr(anaEICs, "allXValues"), simplify = FALSE)
     
     printf("Generating feature components for %d analyses...\n", length(fTable))

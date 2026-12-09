@@ -241,14 +241,14 @@
       $annotations$selectIons
       [1] FALSE
       
+      $annotations$deconvMSPL
+      [1] FALSE
+      
       $annotations$formulasAlgo
       [1] "GenForm"
       
       $annotations$compoundsAlgo
       [1] "MetFrag"
-      
-      $annotations$deconvMSPL
-      [1] FALSE
       
       $annotations$MSLibraryFormat
       [1] "msp"

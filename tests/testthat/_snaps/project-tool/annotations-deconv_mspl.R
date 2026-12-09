@@ -5,7 +5,7 @@ library(patRoon)
 # initialization
 # -------------------------
 
-workPath <- "<WORK_PATH>/test-np/annotations-dia_conv"
+workPath <- "<WORK_PATH>/test-np/annotations-deconv_mspl"
 setwd(workPath)
 
 # NOTE: please set to a valid data.frame with analysis information. See ?`analysis-information` for more details.

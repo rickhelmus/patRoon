@@ -645,7 +645,7 @@ void EIC::snapAndAggregateToMS1(const std::vector<SpectrumRawTypes::Time> &MS1Ti
     SpectrumRawTypes::Intensity curInten = 0.0;
     unsigned curCount = 0;
     
-    auto commit = [&snappedScans, &snappedInts, &curInten, &curCount](SpectrumRawTypes::Scan s)
+    const auto commit = [&snappedScans, &snappedInts, &curInten, &curCount](SpectrumRawTypes::Scan s)
     {
         if (curCount > 0)
         {

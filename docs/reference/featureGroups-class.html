@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">patRoon</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -627,8 +627,8 @@ available).</p></li>
 <li><p><code>adducts(featureGroups) &lt;- value</code>: Sets adduct annotations for feature groups.</p></li>
 <li><p><code>concentrations(featureGroups)</code>: Accessor for <code>concentrations</code> slot.</p></li>
 <li><p><code>toxicities(featureGroups)</code>: Accessor for <code>toxicities</code> slot.</p></li>
-<li><p><code>x[i</code>: Subset on analyses/feature groups.</p></li>
-<li><p><code>x[[i</code>: Extract intensity values.</p></li>
+<li><p><code>x = featureGroups[i = ANY, j = ANY, drop = missing]</code>: Subset on analyses/feature groups.</p></li>
+<li><p><code>x = featureGroups[[i = ANY, j = ANY]]</code>: Extract intensity values.</p></li>
 <li><p><code>$</code>: Extract intensity values for a feature group.</p></li>
 <li><p><code>delete(featureGroups)</code>: Completely deletes specified feature groups.</p></li>
 <li><p><code>export(featureGroups)</code>: Exports feature groups to a <code class="file">.csv</code> file that is readable to Bruker ProfileAnalysis (a

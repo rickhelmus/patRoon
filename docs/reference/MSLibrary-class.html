@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">patRoon</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -251,8 +251,8 @@ for more details.</p></dd>
 <li><p><code>length(MSLibrary)</code>: Obtains the total number of records stored.</p></li>
 <li><p><code>names(MSLibrary)</code>: Obtains the names of the stored records (<code>DB_ID</code> field).</p></li>
 <li><p><code>show(MSLibrary)</code>: Shows summary information for this object.</p></li>
-<li><p><code>x[i</code>: Subset on records.</p></li>
-<li><p><code>x[[i</code>: Extracts a spectrum table for a record.</p></li>
+<li><p><code>x = MSLibrary[i = ANY, j = missing, drop = missing]</code>: Subset on records.</p></li>
+<li><p><code>x = MSLibrary[[i = ANY, j = missing]]</code>: Extracts a spectrum table for a record.</p></li>
 <li><p><code>$</code>: Extracts a spectrum table for a record.</p></li>
 <li><p><code>as.data.table(MSLibrary)</code>: Converts all the data (spectra and metadata) to a single <code>data.table</code>.</p></li>
 <li><p><code>delete(MSLibrary)</code>: Completely deletes specified full records or spectra.</p></li>

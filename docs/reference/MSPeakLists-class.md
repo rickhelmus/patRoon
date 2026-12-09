@@ -11,6 +11,8 @@ peakLists(obj, ...)
 
 averagedPeakLists(obj, ...)
 
+deconvolute(obj, ...)
+
 spectrumSimilarity(obj, ...)
 
 spectrumSimilarityIMS(obj, ...)
@@ -74,6 +76,15 @@ filter(
 )
 
 # S4 method for class 'MSPeakLists'
+deconvolute(
+  obj,
+  fGroups,
+  MSLevel,
+  threshold,
+  MSPLEICParams = getDefMSPLEICParams(rtWindow = 5)
+)
+
+# S4 method for class 'MSPeakLists'
 plotSpectrum(
   obj,
   groupName,
@@ -85,6 +96,23 @@ plotSpectrum(
   xlim = NULL,
   ylim = NULL,
   showLegend = TRUE,
+  ...
+)
+
+# S4 method for class 'MSPeakLists'
+plotChroms(
+  obj,
+  fGroups,
+  groupName,
+  analysis = NULL,
+  MSLevel = 1,
+  MSPLEICParams = getDefMSPLEICParams(),
+  retMin = FALSE,
+  title = NULL,
+  showLegend = TRUE,
+  xlim = NULL,
+  ylim = NULL,
+  EICs = NULL,
   ...
 )
 
@@ -134,6 +162,9 @@ filter(
 )
 
 # S4 method for class 'MSPeakListsSet'
+deconvolute(obj, fGroups, ...)
+
+# S4 method for class 'MSPeakListsSet'
 plotSpectrum(
   obj,
   groupName,
@@ -180,7 +211,7 @@ getDefIsolatePrecParams(...)
 
   For `delete`: passed to the function specified as `j`.
 
-  For `plotSpectrum`: passed to
+  For `plotSpectrum` and `plotChroms`: passed to
   [`plot`](https://rdrr.io/r/graphics/plot.default.html).
 
   For `spectrumSimilarityIMS`: passed to `spectrumSimilarity`
@@ -207,8 +238,10 @@ getDefIsolatePrecParams(...)
   indices (rows). If either is `NULL` then data for all is removed. `j`
   may also be a function: it will be called for each feature group, with
   the peak list table (a `data.table`), feature group name, analysis
-  (`NULL` if averaged function specifies the peak list indices (rows) to
-  be removed (specified as an `integer` or `logical`
+  (`NULL` if averaged peak list), type (`"MS"` or `"MSMS"`) and any
+  other arguments passed as `...` to `delete`. The return value of this
+  function specifies the peak list indices (rows) to be removed
+  (specified as an `integer` or `logical`
 
 - reAverage:
 
@@ -231,8 +264,7 @@ getDefIsolatePrecParams(...)
 
   The
   [`featureGroups`](https://rickhelmus.github.io/patRoon/reference/featureGroups-class.md)
-  object that was used to generate this object. If not `NULL` it is used
-  to add feature group information (retention and *m/z* values).
+  object that was used to generate the peak lists.
 
 - averaged:
 
@@ -369,6 +401,19 @@ getDefIsolatePrecParams(...)
 
   If `TRUE` then filters are applied in opposite manner.
 
+- threshold:
+
+  The minimum correlation coefficient (between `0` and `1`) between the
+  EIC of a mass peak and that of the precursor (or, for MS/MS, the MS1
+  peak of the feature). Mass peaks with a lower correlation are removed.
+
+- MSPLEICParams:
+
+  Parameters for creating EICs from `MSPeakLists`. See the [EIC
+  parameters for MS peak
+  lists](https://rickhelmus.github.io/patRoon/reference/MSPLEICParams.md)
+  documentation for details.
+
 - groupName:
 
   The name of the feature group for which a plot should be made. To
@@ -379,7 +424,10 @@ getDefIsolatePrecParams(...)
   The name of the analysis for which a plot should be made. If `NULL`
   then data from the feature group averaged peak list is used. When
   comparing spectra, either `NULL` or the analyses for both spectra
-  should be specified.
+  should be specified.\
+  \
+  `plotChroms`: if `analysis==NULL` then the peaks from the most intense
+  feature are used (not necessarily the same).
 
 - title:
 
@@ -407,6 +455,14 @@ getDefIsolatePrecParams(...)
 - showLegend:
 
   Set to `TRUE` to show a legend.
+
+- retMin:
+
+  Plot retention time in minutes (instead of seconds).
+
+- EICs:
+
+  Internal parameter for now and should be kept at `NULL` (default).
 
 - groupName1, groupName2:
 
@@ -505,11 +561,13 @@ isolating the precursor and its isotopes (see
 
 - `show(MSPeakLists)`: Shows summary information for this object.
 
-- `x[i`: Subset on analyses/feature groups.
+- `x = MSPeakLists[i = ANY, j = ANY, drop = missing]`: Subset on
+  analyses/feature groups.
 
-- `x[[i`: Extract a list with MS and MS/MS (if available) peak lists. If
-  the second argument (`j`) is not specified the averaged peak lists for
-  the group specified by the first argument (`i`) will be returned.
+- `x = MSPeakLists[[i = ANY, j = ANY]]`: Extract a list with MS and
+  MS/MS (if available) peak lists. If the second argument (`j`) is not
+  specified the averaged peak lists for the group specified by the first
+  argument (`i`) will be returned.
 
 - `$`: Extract group averaged MS peaklists for a feature group.
 
@@ -527,9 +585,44 @@ isolating the precursor and its isotopes (see
   re-averaged by default (see the `reAverage` argument). *not* filtered
   afterwards.
 
+- `deconvolute(MSPeakLists)`: Deconvolutes MS peak lists by retaining
+  only those mass peaks whose extracted ion chromatogram (EIC)
+  correlates well with that of the precursor. This helps to remove mass
+  peaks originating from co-eluting compounds and is highly recommended
+  for data-independent acquisition (DIA, SWATH, etc.) data. Furthermore,
+  it can also be useful for cleaning up MS1 data. The correlation
+  coefficient between the EIC of each mass peak and that of the
+  precursor is stored in the `corr` column of the peak lists (and can be
+  visualised with `plotChroms`); mass peaks with a correlation below
+  `threshold` are removed. For MS/MS peak lists (`MSLevel=2`) the
+  correlation with the EIC of the MS1 peak of the feature is taken into
+  account as well (the highest of both correlations is used).
+
+  **NOTE**:
+
+  - Deconvolution is only applied for feature peak lists; afterwards the
+    feature group peak lists are re-averaged (see the `reAverage`
+    argument for more details).
+
+  - It is recommended to first apply basic filters (*e.g.* to remove low
+    intensity peaks) before deconvolution to avoid the need for
+    excessive EIC generation.
+
+  - `deconvolute` defaults to a small RT window `rtWindow=5` (see
+    [MSPLEICParams](https://rickhelmus.github.io/patRoon/reference/MSPLEICParams.md))
+    when generating EICs. A value of `>0` is recommended to ensure the
+    EIC covers the entire peak. However, values that are too large can
+    include false data for correlation calculation (*e.g.* from adjacent
+    peaks).
+
 - `plotSpectrum(MSPeakLists)`: Plots a spectrum using MS or MS/MS peak
   lists for a given feature group. Two spectra can be compared when two
   feature groups are specified.
+
+- `plotChroms(MSPeakLists)`: Plots extracted ion chromatograms (EICs) of
+  the mass peaks in the peak list of a feature or feature group. If
+  correlation values were calculated with `deconvolute`, then these are
+  shown in the legend.
 
 - `spectrumSimilarity(MSPeakLists)`: Calculates the spectral similarity
   between two or more spectra.
@@ -570,6 +663,14 @@ isolating the precursor and its isotopes (see
   (**sets workflow**) [Analysis
   information](https://rickhelmus.github.io/patRoon/reference/analysis-information.md).
   Use the `analysisInfo` method for access.
+
+## Extracted ion chromatograms for MS2 data
+
+Extracted ion chromatograms for MS2 data are aligned on the retention
+time axis of MS1 data. This simplifies comparison of MS1/MS2
+chromatograms and ensures consistent retention time intervals. If
+multiple MS2 scans are clamped to a single retention time, *e.g.* with
+overlapping SWATH scans, then their intensities are averaged.
 
 ## Isolating precursor data
 

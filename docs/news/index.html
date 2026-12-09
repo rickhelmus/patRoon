@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">patRoon</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,43 @@
       <small>Source: <a href="https://github.com/rickhelmus/patRoon/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="3.2" id="patroon-32">patRoon 3.2<a class="anchor" aria-label="anchor" href="#patroon-32"></a></h2>
+<p><strong>Changes and new functionality</strong></p>
+<ul><li>
+<strong>Important</strong>: This releases changes the cache format. It is important to clear the cache when updating to this release. This can be done by running <code>clearCache("all")</code> or manually removing the <code>cache.sqlite</code> file from your project directory.</li>
+<li>
+<strong>Important</strong>: Homologous series detection was removed (i.e. <code>generateComponentsNontarget())</code>, as the required <code>nontarget</code> package does not provide this functionality anymore. <strong>NOTE</strong> the <code>nontarget</code> package is currently not available on GitHub, but will return in the future. Until then, you cannot use <code><a href="../reference/generateComponentsNet.html">generateComponentsNet()</a></code> with <code>annotAlgo="nontarget"</code> (unless you still have a copy of the package installed).</li>
+<li>MS peak list deconvolution and related changes
+<ul><li>A new <code><a href="../reference/MSPeakLists-class.html">deconvolute()</a></code> method function was added to deconvolute MS peak lists. This is primarily intended for DIA and SWATH-like MS2 data. See <code><a href="../reference/MSPeakLists-class.html">?deconvolute</a></code> and the updated handbook for details.</li>
+<li>
+<code><a href="../reference/generics.html">getEICs()</a></code> now supports EIC formation from MS2 data.</li>
+<li>New <code><a href="../reference/generics.html">plotChroms()</a></code> method for <code>MSPeakLists</code> and <code><a href="../reference/reporting.html">report()</a></code> functionality to visualize deconvoluted MS2 peak lists.</li>
+<li>The OpenTIMS <code>msdata</code> backend now supports DIA-PASEF data.</li>
+<li>The memory usage for EIC formation has been considerably improved.</li>
+<li>A new <code>KWM</code> parameter for <code><a href="../reference/findFeaturesPiek.html">getPiekEICParams()</a></code> was added that further reduces EIC memory usage, at the potential cost of some computational efficiency (default enabled).</li>
+<li>Feature-level MS peak lists include a new <code>groupID</code> column that refers to the peak ID in the corresponding feature group peak list.</li>
+</ul></li>
+<li>
+<code><a href="../reference/suspect-screening.html">screenSuspects()</a></code>
+<ul><li>
+<code>mzWindowRel</code> argument to match suspects by ppm (suggested by Carlo van Buiten)</li>
+<li>
+<code>rtWindow</code> and <code>mzWindow</code> arguments can be <code>NULL</code> to disable filtering</li>
+</ul></li>
+<li>
+<code><a href="../reference/generateComponentsNet.html">generateComponentsNet()</a></code>: add small default retention time window for EICs to improve ensure full peaks are captured</li>
+<li>
+<code><a href="../reference/generateCompoundsMetFrag.html">generateCompoundsMetFrag()</a></code>: add some more details in case of errors</li>
+</ul><p><strong>Fixes</strong></p>
+<ul><li>
+<code>checkFeatures()/checkComponents</code>
+<ul><li>Fixed: sorting the table and subsequently toggling a ‘keep’ value would lead to incorrect table selections (reported by Alessia Ore and Nikoline Marxen)</li>
+<li>Fixed: Next/Previous buttons did not work properly when the table was sorted</li>
+</ul></li>
+<li>Fixed: <code><a href="../reference/generateTPsAnnComp.html">generateTPsAnnComp()</a></code> did not properly handle multiple suspect hits for parents</li>
+<li>Fixed: <code><a href="../reference/groupFeaturesGreedy.html">groupFeaturesGreedy()</a></code>: reported number of groups was one too few</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="3.1" id="patroon-31">patRoon 3.1<a class="anchor" aria-label="anchor" href="#patroon-31"></a></h2>
 <p><strong>SIRIUS 6.0 support</strong></p>

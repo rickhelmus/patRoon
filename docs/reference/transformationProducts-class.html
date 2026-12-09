@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">patRoon</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -160,8 +160,8 @@ derived objects are created by <a href="generateTPs.html">TP generators</a>.</p>
 <li><p><code>length(transformationProducts)</code>: Obtain total number of transformation products.</p></li>
 <li><p><code>names(transformationProducts)</code>: Obtain the names of all parents in this object.</p></li>
 <li><p><code>show(transformationProducts)</code>: Show summary information for this object.</p></li>
-<li><p><code>x[i</code>: Subset on parents.</p></li>
-<li><p><code>x[[i</code>: Extracts a table with TPs for a parent.</p></li>
+<li><p><code>x = transformationProducts[i = ANY, j = missing, drop = missing]</code>: Subset on parents.</p></li>
+<li><p><code>x = transformationProducts[[i = ANY, j = missing]]</code>: Extracts a table with TPs for a parent.</p></li>
 <li><p><code>$</code>: Extracts a table with TPs for a parent.</p></li>
 <li><p><code>as.data.table(transformationProducts)</code>: Returns all TP data in a table.</p></li>
 <li><p><code>convertToSuspects(transformationProducts)</code>: Converts this object to a suspect list that can be used as input for

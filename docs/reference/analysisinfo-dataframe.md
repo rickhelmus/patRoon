@@ -85,8 +85,8 @@ plotBPCs(
 
 - MSLevel:
 
-  Integer vector with the ms levels (i.e., 1 for MS1 and 2 for MS2) to
-  obtain traces.
+  Integer with the MS level (i.e., 1 for MS1 or 2 for MS2) to obtain
+  traces.
 
 - retMin:
 

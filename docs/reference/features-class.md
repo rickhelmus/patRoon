@@ -306,8 +306,8 @@ delete(obj, i = NULL, j = NULL, ...)
 
 - MSLevel:
 
-  Integer vector with the ms levels (i.e., 1 for MS1 and 2 for MS2) to
-  obtain traces.
+  Integer with the MS level (i.e., 1 for MS1 or 2 for MS2) to obtain
+  traces.
 
 - retMin:
 
@@ -402,9 +402,11 @@ and derived objects are created by 'feature finders' such as
   However, filtering a `features` object may be useful to avoid grouping
   large amounts of features.
 
-- `x[i`: Subset on analyses.
+- `x = features[i = ANY, j = missing, drop = missing]`: Subset on
+  analyses.
 
-- `x[[i`: Extract a feature table for an analysis.
+- `x = features[[i = ANY, j = missing]]`: Extract a feature table for an
+  analysis.
 
 - `$`: Extract a feature table for an analysis.
 

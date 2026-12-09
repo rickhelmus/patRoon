@@ -227,7 +227,8 @@ unset(obj, set)
 - `show(featureGroupsScreening)`: Shows summary information for this
   object.
 
-- `x[i`: Subset on analyses, feature groups and/or suspects.
+- `x = featureGroupsScreening[i = ANY, j = ANY, drop = missing]`: Subset
+  on analyses, feature groups and/or suspects.
 
 - `delete(featureGroupsScreening)`: Completely deletes specified feature
   groups or screening results.

@@ -136,9 +136,11 @@ generators](https://rickhelmus.github.io/patRoon/reference/generateTPs.md).
 - `show(transformationProducts)`: Show summary information for this
   object.
 
-- `x[i`: Subset on parents.
+- `x = transformationProducts[i = ANY, j = missing, drop = missing]`:
+  Subset on parents.
 
-- `x[[i`: Extracts a table with TPs for a parent.
+- `x = transformationProducts[[i = ANY, j = missing]]`: Extracts a table
+  with TPs for a parent.
 
 - `$`: Extracts a table with TPs for a parent.
 

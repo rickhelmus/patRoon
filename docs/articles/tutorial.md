@@ -659,7 +659,7 @@ Similar as feature groups we can quickly peek at some results:
     #>       |-- MSPeakListsSet
     #>       |-- MSPeakListsUnset
     #> ---
-    #> Object size (indication): 844.6 kB
+    #> Object size (indication): 931.5 kB
     #> Algorithm: patroon
     #> Total peak count: 7307 (MS: 6860 - MS/MS: 447)
     #> Average peak count/analysis: 2436 (MS: 2287 - MS/MS: 149)

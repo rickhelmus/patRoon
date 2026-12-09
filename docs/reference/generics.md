@@ -447,7 +447,8 @@ groups for which data is present in this object.
 
 - Methods are defined for:
   [`components`](https://rickhelmus.github.io/patRoon/reference/components-class.md);
-  [`featureGroups`](https://rickhelmus.github.io/patRoon/reference/feature-plotting.md).
+  [`featureGroups`](https://rickhelmus.github.io/patRoon/reference/feature-plotting.md);
+  [`MSPeakLists`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md).
 
 `plotChroms3D` plots a three dimensional chromatogram.
 

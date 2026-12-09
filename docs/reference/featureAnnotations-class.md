@@ -295,9 +295,11 @@ are based on this class.
 
 - `length(featureAnnotations)`: Obtain total number of candidates.
 
-- `x[i`: Subset on feature groups.
+- `x = featureAnnotations[i = ANY, j = missing, drop = missing]`: Subset
+  on feature groups.
 
-- `x[[i`: Extracts annotation data for a feature group.
+- `x = featureAnnotations[[i = ANY, j = missing]]`: Extracts annotation
+  data for a feature group.
 
 - `$`: Extracts annotation data for a feature group.
 

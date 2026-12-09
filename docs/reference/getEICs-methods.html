@@ -15,7 +15,7 @@ options)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">patRoon</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,7 +82,15 @@ options).</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S4 method for class 'data.table'</span></span>
-<span><span class="fu"><a href="generics.html">getEICs</a></span><span class="op">(</span><span class="va">obj</span>, <span class="va">ranges</span>, maxGap <span class="op">=</span> <span class="fl">10</span>, output <span class="op">=</span> <span class="st">"fill"</span>, minIntensityIMS <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
+<span><span class="fu"><a href="generics.html">getEICs</a></span><span class="op">(</span></span>
+<span>  <span class="va">obj</span>,</span>
+<span>  <span class="va">ranges</span>,</span>
+<span>  maxGap <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  output <span class="op">=</span> <span class="st">"fill"</span>,</span>
+<span>  minIntensityIMS <span class="op">=</span> <span class="fl">25</span>,</span>
+<span>  MSLevel <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  fixedIsolationWidth <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S4 method for class 'data.frame'</span></span>
 <span><span class="fu"><a href="generics.html">getEICs</a></span><span class="op">(</span><span class="va">obj</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -111,7 +119,8 @@ object for which EICs should be generated.</p></dd>
 <dd><p>Should be <code>"fill"</code>, <code>"pad"</code> or <code>"raw"</code>. Internally, EIC data is compressed by omitting
 any zero intensity data points. If <code>output="fill"</code> then the zero intensity points are re-added to obtain
 continuous chromatograms. If <code>output="pad"</code> then zero intensity points are only re-added that surround others,
-which is sufficient for <em>e.g.</em> plotting. If <code>output="raw"</code> then the original compressed data is returned.</p></dd>
+which is sufficient for <em>e.g.</em> plotting. If <code>output="raw"</code> then the original compressed data is returned,
+including additional information such as <em>m/z</em> values (only supported for <code>MSLevel == 1</code>).</p></dd>
 
 
 <dt id="arg-groupname">groupName<a class="anchor" aria-label="anchor" href="#arg-groupname"></a></dt>
@@ -131,6 +140,24 @@ Furthermore, columns <code>"mobmin"</code> and <code>"mobmax"</code> can be adde
 <dt id="arg-minintensityims">minIntensityIMS<a class="anchor" aria-label="anchor" href="#arg-minintensityims"></a></dt>
 <dd><p>(<strong>IMS workflow</strong>) Raw intensity threshold for IMS data. This is primarily intended to speed up raw data
 processing.</p></dd>
+
+
+<dt id="arg-mslevel">MSLevel<a class="anchor" aria-label="anchor" href="#arg-mslevel"></a></dt>
+<dd><p>The MS level of the data to be used for EIC generation. This should be <samp>1</samp> or <samp>2</samp>.</p></dd>
+
+
+<dt id="arg-fixedisolationwidth">fixedIsolationWidth<a class="anchor" aria-label="anchor" href="#arg-fixedisolationwidth"></a></dt>
+<dd><p>Configures how MS/MS spectra are selected for a feature:</p><ul><li><p><code>NA</code>: select all spectra unconditionally, <em>i.e.</em> ignoring any precursor information of spectra.</p></li>
+<li><p><code>FALSE</code>: select the spectra that were recorded for the feature m/z, using the instrumental precursor
+  isolation window (<em>e.g.</em> quadrupole m/z width) as the selection tolerance.</p></li>
+<li><p>A numeric value: select the spectra that were recorded for the feature m/z within this tolerance window (+/-
+  precursor m/z).</p></li>
+<li><p>A two-sized <code>numeric</code> vector: select the spectra that were recorded for the feature m/z within the
+  specified minimum and maximum tolerance window (relative to the precursor m/z).</p></li>
+</ul><p>If no isolation was applied to record MS/MS data (<em>e.g.</em> data-independent MS/MS), then all MS/MS spectra will
+  be always be selected.</p>
+<p><strong>NOTE</strong>: Sometimes the isolation windows are not exported and cannot be deduced automatically (e.g. Agilent
+  data). In that case, <code>fixedIsolationWidth</code> needs to be set to a numeric or <code>NA</code> value.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -157,6 +184,13 @@ processing.</p></dd>
 mobility ranges (method for <code>data.table</code>).</p></li>
 <li><p><code>getEICs(data.frame)</code>: Wrapper for the <code>data.table</code> method (method for <code>data.frame</code>).</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="extracted-ion-chromatograms-for-ms-data">Extracted ion chromatograms for MS2 data<a class="anchor" aria-label="anchor" href="#extracted-ion-chromatograms-for-ms-data"></a></h2>
+    <p>Extracted ion chromatograms for MS2 data are aligned on the
+  retention time axis of MS1 data. This simplifies comparison of MS1/MS2 chromatograms and ensures consistent
+  retention time intervals. If multiple MS2 scans are clamped to a single retention time, <em>e.g.</em> with
+  overlapping SWATH scans, then their intensities are averaged.</p>
+    </div>
     <div class="section level2">
     <h2 id="use-of-raw-hrms-data">Use of raw HRMS data<a class="anchor" aria-label="anchor" href="#use-of-raw-hrms-data"></a></h2>
     <p>The <a href="msdata.html">raw data interface</a> of <span class="pkg">patRoon</span> is used by <code>getEICs</code> to

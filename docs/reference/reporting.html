@@ -9,7 +9,7 @@ annotations, and TPs."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">patRoon</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,6 +67,7 @@ annotations, and TPs.</p>
 <span>  path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  EICParams <span class="op">=</span> <span class="fu"><a href="EIXParams.html">getDefEICParams</a></span><span class="op">(</span>topMost <span class="op">=</span> <span class="fl">1</span>, topMostByReplicate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  EIMParams <span class="op">=</span> <span class="fu"><a href="EIXParams.html">getDefEIMParams</a></span><span class="op">(</span>topMost <span class="op">=</span> <span class="fl">1</span>, topMostByReplicate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  MSPLEICParams <span class="op">=</span> <span class="fu"><a href="MSPLEICParams.html">getDefMSPLEICParams</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  specSimParams <span class="op">=</span> <span class="fu"><a href="specSimParams.html">getDefSpecSimParams</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  clearPath <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  openReport <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -87,6 +88,7 @@ annotations, and TPs.</p>
 <span>  path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  EICParams <span class="op">=</span> <span class="fu"><a href="EIXParams.html">getDefEICParams</a></span><span class="op">(</span>topMost <span class="op">=</span> <span class="fl">1</span>, topMostByReplicate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  EIMParams <span class="op">=</span> <span class="fu"><a href="EIXParams.html">getDefEIMParams</a></span><span class="op">(</span>topMost <span class="op">=</span> <span class="fl">1</span>, topMostByReplicate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  MSPLEICParams <span class="op">=</span> <span class="fu"><a href="MSPLEICParams.html">getDefMSPLEICParams</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  specSimParams <span class="op">=</span> <span class="fu"><a href="specSimParams.html">getDefSpecSimParams</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  clearPath <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  openReport <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -129,6 +131,11 @@ object. Note that <code>MSPeakLists</code> must be set if either <code>formulas<
 <dt id="arg-eimparams">EIMParams<a class="anchor" aria-label="anchor" href="#arg-eimparams"></a></dt>
 <dd><p>A named <code>list</code> with parameters used for extracted ion mobilogram (EIM) creation. See the
 <a href="EIXParams.html">EIM parameters</a> documentation for more details.</p></dd>
+
+
+<dt id="arg-mspleicparams">MSPLEICParams<a class="anchor" aria-label="anchor" href="#arg-mspleicparams"></a></dt>
+<dd><p>Parameters for creating EICs from <code><a href="MSPeakLists-class.html">MSPeakLists</a></code>. See the
+<a href="MSPLEICParams.html">EIC parameters for MS peak lists</a> documentation for details.</p></dd>
 
 
 <dt id="arg-specsimparams">specSimParams<a class="anchor" aria-label="anchor" href="#arg-specsimparams"></a></dt>

@@ -40,8 +40,12 @@
   [`merge(`*`<MSLibrary>`*`,`*`<MSLibrary>`*`)`](https://rickhelmus.github.io/patRoon/reference/MSLibrary-class.md)
   : Class to store data from a loaded MS library
 
+- [`getDefMSPLEICParams()`](https://rickhelmus.github.io/patRoon/reference/MSPLEICParams.md)
+  : Extracted Ion Chromatogram parameters for MS peak lists
+
 - [`peakLists()`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
   [`averagedPeakLists()`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
+  [`deconvolute()`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
   [`spectrumSimilarity()`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
   [`spectrumSimilarityIMS()`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
   [`analyses(`*`<MSPeakLists>`*`)`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
@@ -55,6 +59,7 @@
   [`delete(`*`<MSPeakLists>`*`)`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
   [`filter(`*`<MSPeakLists>`*`)`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
   [`plotSpectrum(`*`<MSPeakLists>`*`)`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
+  [`plotChroms(`*`<MSPeakLists>`*`)`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
   [`analysisInfo(`*`<MSPeakListsSet>`*`)`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
   [`show(`*`<MSPeakListsSet>`*`)`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
   [`` `[`( ``*`<MSPeakListsSet>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<missing>`*`)`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)

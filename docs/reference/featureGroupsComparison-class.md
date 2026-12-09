@@ -65,9 +65,10 @@ Objects from this class are returned by
 - `length(featureGroupsComparison)`: Number of feature groups objects
   that were compared.
 
-- `x[i`: Subset on labels that were assigned to compared feature groups.
+- `x = featureGroupsComparison[i = ANY, j = missing, drop = missing]`:
+  Subset on labels that were assigned to compared feature groups.
 
-- `x[[i`: Extract a
+- `x = featureGroupsComparison[[i = ANY, j = missing]]`: Extract a
   [`featureGroups`](https://rickhelmus.github.io/patRoon/reference/featureGroups-class.md)
   object by its label.
 

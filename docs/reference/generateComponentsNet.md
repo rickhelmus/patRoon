@@ -21,6 +21,7 @@ generateComponentsNet(
   componArgs = list(),
   groupClust = "complete",
   groupClustH = 0.5,
+  EICParams = getDefEICParams(window = 5),
   annotAlgo = "imss",
   annotAdducts = c("[M+H]+", "[M+Na]+", "[M+K]+", "[M+NH4]+", "[M-H]-", "[M-H2O-H]-"),
   annotPrefAdducts = c("[M+H]+", "[M-H]-"),
@@ -130,6 +131,13 @@ The componentization approach was inspired by CAMERA and cliqueMS.
   [`fastcluster::hclust`](https://rdrr.io/pkg/fastcluster/man/hclust.html))
   and height at which to cut the tree for the consensus clustering step
   across analyses.
+
+- EICParams:
+
+  A named `list` with parameters used for extracted ion chromatogram
+  (EIC) creation. See the [EIC
+  parameters](https://rickhelmus.github.io/patRoon/reference/EIXParams.md)
+  documentation for more details.
 
 - annotAlgo:
 
@@ -363,6 +371,11 @@ Compared to other componentization algorithms supported in patRoon,
   thanks to the nontarget package, eg useful for halogenated compounds.
 
 - supports basic annotation of in-source fragments from MS2 data.
+
+The `EICParams` argument defaults to a small RT window `rtWindow=5` for
+EIC generation. A value of `>0` is recommended to ensure the EIC covers
+the entire peak. However, values that are too large can include false
+data for correlation calculation (*e.g.* from adjacent peaks).
 
 It is recommended to use the
 [`plotGraph()`](https://rickhelmus.github.io/patRoon/reference/componentsNet-class.md)

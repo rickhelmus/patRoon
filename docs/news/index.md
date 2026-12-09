@@ -1,5 +1,69 @@
 # Changelog
 
+## patRoon 3.2
+
+**Changes and new functionality**
+
+- **Important**: This releases changes the cache format. It is important
+  to clear the cache when updating to this release. This can be done by
+  running `clearCache("all")` or manually removing the `cache.sqlite`
+  file from your project directory.
+- **Important**: Homologous series detection was removed
+  (i.e. `generateComponentsNontarget())`, as the required `nontarget`
+  package does not provide this functionality anymore. **NOTE** the
+  `nontarget` package is currently not available on GitHub, but will
+  return in the future. Until then, you cannot use
+  [`generateComponentsNet()`](https://rickhelmus.github.io/patRoon/reference/generateComponentsNet.md)
+  with `annotAlgo="nontarget"` (unless you still have a copy of the
+  package installed).
+- MS peak list deconvolution and related changes
+  - A new
+    [`deconvolute()`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
+    method function was added to deconvolute MS peak lists. This is
+    primarily intended for DIA and SWATH-like MS2 data. See
+    [`?deconvolute`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md)
+    and the updated handbook for details.
+  - [`getEICs()`](https://rickhelmus.github.io/patRoon/reference/generics.md)
+    now supports EIC formation from MS2 data.
+  - New
+    [`plotChroms()`](https://rickhelmus.github.io/patRoon/reference/generics.md)
+    method for `MSPeakLists` and
+    [`report()`](https://rickhelmus.github.io/patRoon/reference/reporting.md)
+    functionality to visualize deconvoluted MS2 peak lists.
+  - The OpenTIMS `msdata` backend now supports DIA-PASEF data.
+  - The memory usage for EIC formation has been considerably improved.
+  - A new `KWM` parameter for
+    [`getPiekEICParams()`](https://rickhelmus.github.io/patRoon/reference/findFeaturesPiek.md)
+    was added that further reduces EIC memory usage, at the potential
+    cost of some computational efficiency (default enabled).
+  - Feature-level MS peak lists include a new `groupID` column that
+    refers to the peak ID in the corresponding feature group peak list.
+- [`screenSuspects()`](https://rickhelmus.github.io/patRoon/reference/suspect-screening.md)
+  - `mzWindowRel` argument to match suspects by ppm (suggested by Carlo
+    van Buiten)
+  - `rtWindow` and `mzWindow` arguments can be `NULL` to disable
+    filtering
+- [`generateComponentsNet()`](https://rickhelmus.github.io/patRoon/reference/generateComponentsNet.md):
+  add small default retention time window for EICs to improve ensure
+  full peaks are captured
+- [`generateCompoundsMetFrag()`](https://rickhelmus.github.io/patRoon/reference/generateCompoundsMetFrag.md):
+  add some more details in case of errors
+
+**Fixes**
+
+- `checkFeatures()/checkComponents`
+  - Fixed: sorting the table and subsequently toggling a ‘keep’ value
+    would lead to incorrect table selections (reported by Alessia Ore
+    and Nikoline Marxen)
+  - Fixed: Next/Previous buttons did not work properly when the table
+    was sorted
+- Fixed:
+  [`generateTPsAnnComp()`](https://rickhelmus.github.io/patRoon/reference/generateTPsAnnComp.md)
+  did not properly handle multiple suspect hits for parents
+- Fixed:
+  [`groupFeaturesGreedy()`](https://rickhelmus.github.io/patRoon/reference/groupFeaturesGreedy.md):
+  reported number of groups was one too few
+
 ## patRoon 3.1
 
 **SIRIUS 6.0 support**

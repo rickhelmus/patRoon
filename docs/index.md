@@ -18,6 +18,13 @@ acronym for *hyPhenated mAss specTROmetry nOn-target aNalysis*.
 
 ## Project news
 
+**December 2026** `patRoon 3.2.0` is now released. This release adds MS
+peak list deconvolution (eg for DIA and SWATH data) and integrates
+various smaller changes and fixes from user feedback. Please see the
+[Project
+NEWS](https://github.com/rickhelmus/patRoon/blob/master/NEWS.md) for
+more details.
+
 **September 2026** `patRoon 3.1.0` is now released. This release
 supports SIRIUS 6.0, adds a new componentization algorithm and
 integrates various smaller changes and fixes from user feedback. Please

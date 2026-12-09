@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">patRoon</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,6 +55,8 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">peakLists</span><span class="op">(</span><span class="va">obj</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">averagedPeakLists</span><span class="op">(</span><span class="va">obj</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">deconvolute</span><span class="op">(</span><span class="va">obj</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">spectrumSimilarity</span><span class="op">(</span><span class="va">obj</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
@@ -119,6 +121,15 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S4 method for class 'MSPeakLists'</span></span>
+<span><span class="fu">deconvolute</span><span class="op">(</span></span>
+<span>  <span class="va">obj</span>,</span>
+<span>  <span class="va">fGroups</span>,</span>
+<span>  <span class="va">MSLevel</span>,</span>
+<span>  <span class="va">threshold</span>,</span>
+<span>  MSPLEICParams <span class="op">=</span> <span class="fu"><a href="MSPLEICParams.html">getDefMSPLEICParams</a></span><span class="op">(</span>rtWindow <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S4 method for class 'MSPeakLists'</span></span>
 <span><span class="fu"><a href="generics.html">plotSpectrum</a></span><span class="op">(</span></span>
 <span>  <span class="va">obj</span>,</span>
 <span>  <span class="va">groupName</span>,</span>
@@ -130,6 +141,23 @@
 <span>  xlim <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ylim <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  showLegend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S4 method for class 'MSPeakLists'</span></span>
+<span><span class="fu"><a href="generics.html">plotChroms</a></span><span class="op">(</span></span>
+<span>  <span class="va">obj</span>,</span>
+<span>  <span class="va">fGroups</span>,</span>
+<span>  <span class="va">groupName</span>,</span>
+<span>  analysis <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  MSLevel <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  MSPLEICParams <span class="op">=</span> <span class="fu"><a href="MSPLEICParams.html">getDefMSPLEICParams</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  retMin <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  showLegend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  xlim <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ylim <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  EICs <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -179,6 +207,9 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S4 method for class 'MSPeakListsSet'</span></span>
+<span><span class="fu">deconvolute</span><span class="op">(</span><span class="va">obj</span>, <span class="va">fGroups</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S4 method for class 'MSPeakListsSet'</span></span>
 <span><span class="fu"><a href="generics.html">plotSpectrum</a></span><span class="op">(</span></span>
 <span>  <span class="va">obj</span>,</span>
 <span>  <span class="va">groupName</span>,</span>
@@ -224,7 +255,7 @@
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>For the <code>"["</code> operator: ignored.</p>
 <p>For <code>delete</code>: passed to the function specified as <code>j</code>.</p>
-<p>For <code>plotSpectrum</code>: passed to <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></code>.</p>
+<p>For <code>plotSpectrum</code> and <code>plotChroms</code>: passed to <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></code>.</p>
 <p>For <code>spectrumSimilarityIMS</code>: passed to <code>spectrumSimilarity</code></p>
 <p>For <a href="sets-workflow.html">sets workflow</a> methods: further arguments passed to the base <code>MSPeakLists</code> method.</p></dd>
 
@@ -235,7 +266,7 @@ their index or name, respectively (for the order/names see <code>analyses()/grou
 (similar to regular vectors). If missing all analyses/feature groups are selected.<br><br> For <code>[[</code>: should be a scalar value. If <code>j</code> is not specified, <code>i</code> selects by feature groups instead.<br><br> For <code>delete</code>: The data to remove from. <code>i</code> are the
 feature groups as numeric index, logical or character, <code>j</code> the MS peaks as numeric indices (rows). If either is
 <code>NULL</code> then data for all is removed. <code>j</code> may also be a function: it will be called for each feature group,
-with the peak list table (a <code>data.table</code>), feature group name, analysis (<code>NULL</code> if averaged
+with the peak list table (a <code>data.table</code>), feature group name, analysis (<code>NULL</code> if averaged peak list), type (<code>"MS"</code> or <code>"MSMS"</code>) and any other arguments passed as <code>...</code> to <code>delete</code>. The return value of this
 function specifies the peak list indices (rows) to be removed (specified as an <code>integer</code> or <code>logical</code></p></dd>
 
 
@@ -255,9 +286,7 @@ to reduce the <code>matrix</code> return value to a <code>numeric</code> vector.
 
 
 <dt id="arg-fgroups">fGroups<a class="anchor" aria-label="anchor" href="#arg-fgroups"></a></dt>
-<dd><p>The <code><a href="featureGroups-class.html">featureGroups</a></code> object that was used to
-generate this object. If not <code>NULL</code> it is used to add feature group
-information (retention and <em>m/z</em> values).</p></dd>
+<dd><p>The <code><a href="featureGroups-class.html">featureGroups</a></code> object that was used to generate the peak lists.</p></dd>
 
 
 <dt id="arg-averaged">averaged<a class="anchor" aria-label="anchor" href="#arg-averaged"></a></dt>
@@ -362,6 +391,17 @@ that precursors are never removed from MS peak lists). The <code>negate</code> a
 <dd><p>If <code>TRUE</code> then filters are applied in opposite manner.</p></dd>
 
 
+<dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
+<dd><p>The minimum correlation coefficient (between <samp>0</samp> and <samp>1</samp>) between the EIC of a mass peak
+and that of the precursor (or, for MS/MS, the MS1 peak of the feature). Mass peaks with a lower correlation are
+removed.</p></dd>
+
+
+<dt id="arg-mspleicparams">MSPLEICParams<a class="anchor" aria-label="anchor" href="#arg-mspleicparams"></a></dt>
+<dd><p>Parameters for creating EICs from <code>MSPeakLists</code>. See the
+<a href="MSPLEICParams.html">EIC parameters for MS peak lists</a> documentation for details.</p></dd>
+
+
 <dt id="arg-groupname">groupName<a class="anchor" aria-label="anchor" href="#arg-groupname"></a></dt>
 <dd><p>The name of the feature group for which a plot should be made. To compare spectra, two group names
 can be specified.</p></dd>
@@ -370,7 +410,7 @@ can be specified.</p></dd>
 <dt id="arg-analysis">analysis<a class="anchor" aria-label="anchor" href="#arg-analysis"></a></dt>
 <dd><p>The name of the analysis for which a plot should be made. If
 <code>NULL</code> then data from the feature group averaged peak list is used. When comparing spectra, either
-<code>NULL</code> or the analyses for both spectra should be specified.</p></dd>
+<code>NULL</code> or the analyses for both spectra should be specified. <br><br><code>plotChroms</code>: if <code>analysis==NULL</code> then the peaks from the most intense feature are used (not necessarily the same).</p></dd>
 
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
@@ -394,6 +434,14 @@ See the <a href="specSimParams.html">spectral similarity parameters</a> document
 
 <dt id="arg-showlegend">showLegend<a class="anchor" aria-label="anchor" href="#arg-showlegend"></a></dt>
 <dd><p>Set to <code>TRUE</code> to show a legend.</p></dd>
+
+
+<dt id="arg-retmin">retMin<a class="anchor" aria-label="anchor" href="#arg-retmin"></a></dt>
+<dd><p>Plot retention time in minutes (instead of seconds).</p></dd>
+
+
+<dt id="arg-eics">EICs<a class="anchor" aria-label="anchor" href="#arg-eics"></a></dt>
+<dd><p>Internal parameter for now and should be kept at <code>NULL</code> (default).</p></dd>
 
 
 <dt id="arg-groupname-groupname-">groupName1, groupName2<a class="anchor" aria-label="anchor" href="#arg-groupname-groupname-"></a></dt>
@@ -477,8 +525,8 @@ analyses for which data is present in this object.</p></li>
 feature groups for which data is present in this object.</p></li>
 <li><p><code>length(MSPeakLists)</code>: Obtain total number of <em>m/z</em> values.</p></li>
 <li><p><code>show(MSPeakLists)</code>: Shows summary information for this object.</p></li>
-<li><p><code>x[i</code>: Subset on analyses/feature groups.</p></li>
-<li><p><code>x[[i</code>: Extract a list with MS and MS/MS (if available) peak
+<li><p><code>x = MSPeakLists[i = ANY, j = ANY, drop = missing]</code>: Subset on analyses/feature groups.</p></li>
+<li><p><code>x = MSPeakLists[[i = ANY, j = ANY]]</code>: Extract a list with MS and MS/MS (if available) peak
 lists. If the second argument (<code>j</code>) is not specified the averaged peak
 lists for the group specified by the first argument (<code>i</code>) will be
 returned.</p></li>
@@ -489,8 +537,26 @@ returned.</p></li>
 subsequent workflow steps (<em>e.g.</em> formulae calculation and compounds identification) and/or speed up these
 processes. The filters are applied to peak lists for each feature and feature group. The feature group peak lists
 are <em>not</em> re-averaged by default (see the <code>reAverage</code> argument). <em>not</em> filtered afterwards.</p></li>
+<li><p><code>deconvolute(MSPeakLists)</code>: Deconvolutes MS peak lists by retaining only those mass peaks whose extracted ion
+  chromatogram (EIC) correlates well with that of the precursor. This helps to remove mass peaks originating from
+  co-eluting compounds and is highly recommended for data-independent acquisition (DIA, SWATH, etc.) data.
+  Furthermore, it can also be useful for cleaning up MS1 data. The correlation coefficient between the EIC of each
+  mass peak and that of the precursor is stored in the <code>corr</code> column of the peak lists (and can be visualised
+  with <code>plotChroms</code>); mass peaks with a correlation below <code>threshold</code> are removed. For MS/MS peak lists
+  (<code>MSLevel=2</code>) the correlation with the EIC of the MS1 peak of the feature is taken into account as well (the
+  highest of both correlations is used).</p>
+<p><strong>NOTE</strong>:</p><ul><li><p>Deconvolution is only applied for feature peak lists; afterwards the feature group peak lists are
+    re-averaged (see the <code>reAverage</code> argument for more details).</p></li>
+<li><p>It is recommended to first apply basic filters (<em>e.g.</em> to remove low intensity peaks) before
+    deconvolution to avoid the need for excessive EIC generation.</p></li>
+<li><p><code>deconvolute</code> defaults to a small RT window <code>rtWindow=5</code> (see <a href="MSPLEICParams.html">MSPLEICParams</a>) when
+    generating EICs. A value of <code>&gt;0</code> is recommended to ensure the EIC covers the entire peak. However, values
+    that are too large can include false data for correlation calculation (<em>e.g.</em> from adjacent peaks).</p></li>
+</ul></li>
 <li><p><code>plotSpectrum(MSPeakLists)</code>: Plots a spectrum using MS or MS/MS peak lists for a given feature group. Two spectra can be
 compared when two feature groups are specified.</p></li>
+<li><p><code>plotChroms(MSPeakLists)</code>: Plots extracted ion chromatograms (EICs) of the mass peaks in the peak list of a feature or
+feature group. If correlation values were calculated with <code>deconvolute</code>, then these are shown in the legend.</p></li>
 <li><p><code>spectrumSimilarity(MSPeakLists)</code>: Calculates the spectral similarity between two or more spectra.</p></li>
 <li><p><code>spectrumSimilarityIMS(MSPeakLists)</code>: Calculates the spectral similarity between spectra from IMS features (or feature groups)
 and their IMS precursors in post mobility workflows (see <code><a href="assignMobilities_feat.html">assignMobilities</a></code>).</p></li>
@@ -525,6 +591,13 @@ for access.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="extracted-ion-chromatograms-for-ms-data">Extracted ion chromatograms for MS2 data<a class="anchor" aria-label="anchor" href="#extracted-ion-chromatograms-for-ms-data"></a></h2>
+    <p>Extracted ion chromatograms for MS2 data are aligned on the
+  retention time axis of MS1 data. This simplifies comparison of MS1/MS2 chromatograms and ensures consistent
+  retention time intervals. If multiple MS2 scans are clamped to a single retention time, <em>e.g.</em> with
+  overlapping SWATH scans, then their intensities are averaged.</p>
+    </div>
     <div class="section level2">
     <h2 id="isolating-precursor-data">Isolating precursor data<a class="anchor" aria-label="anchor" href="#isolating-precursor-data"></a></h2>
     <p>Formula calculation typically relies on evaluating the measured isotopic pattern

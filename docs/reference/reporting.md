@@ -18,6 +18,7 @@ report(
   path = NULL,
   EICParams = getDefEICParams(topMost = 1, topMostByReplicate = TRUE),
   EIMParams = getDefEIMParams(topMost = 1, topMostByReplicate = TRUE),
+  MSPLEICParams = getDefMSPLEICParams(),
   specSimParams = getDefSpecSimParams(),
   clearPath = FALSE,
   openReport = TRUE,
@@ -38,6 +39,7 @@ report(
   path = NULL,
   EICParams = getDefEICParams(topMost = 1, topMostByReplicate = TRUE),
   EIMParams = getDefEIMParams(topMost = 1, topMostByReplicate = TRUE),
+  MSPLEICParams = getDefMSPLEICParams(),
   specSimParams = getDefSpecSimParams(),
   clearPath = FALSE,
   openReport = TRUE,
@@ -93,6 +95,14 @@ genReportSettingsFile(out = "report.yml", baseFrom = NULL)
   creation. See the [EIM
   parameters](https://rickhelmus.github.io/patRoon/reference/EIXParams.md)
   documentation for more details.
+
+- MSPLEICParams:
+
+  Parameters for creating EICs from
+  [`MSPeakLists`](https://rickhelmus.github.io/patRoon/reference/MSPeakLists-class.md).
+  See the [EIC parameters for MS peak
+  lists](https://rickhelmus.github.io/patRoon/reference/MSPLEICParams.md)
+  documentation for details.
 
 - specSimParams:
 

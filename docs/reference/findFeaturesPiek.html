@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">patRoon</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -243,7 +243,9 @@ ISSN 1097-0231.
     <code>minEICAdjPoints</code> to zero to disable continuity checks for time or data points, respectively. Set
     <code>minEICAdjIntensity</code> to zero to completely disable continuity checks.</p></li>
 <li><p><code>topMostEICMZ</code> Only keep this number of top-most intense EICs. The intensity is derived from the data
-    point with the highest intensity in the EIC. Set to zero to always select all EICs.</p>
+    point with the highest intensity in the EIC. Set to zero to always select all EICs.</p></li>
+<li><p><code>KWM</code> Set to <code>TRUE</code> to use the more recent k-way merge algorithm to sort all peaks prior to EIC
+    formation, which is generally more memory efficient but may be a bit slower for very large datasets.</p>
 <p>For IMS workflows, this parameter is <em>only</em> used to limit the number of EICs resulting from the 'pre-check'
     in the <em>m/z</em> dimension.</p></li>
 </ul><p>The following parameters are specifically used for IMS workflows:</p><ul><li><p><code>filterIMS</code> Similar to the <code>filter</code> parameter, but controls how mobility data is used for pre-filtering of EIC bins.</p>

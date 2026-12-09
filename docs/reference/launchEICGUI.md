@@ -15,6 +15,9 @@ launchEICGUI(obj)
 
 # S4 method for class 'featureGroups'
 launchEICGUI(obj)
+
+# S4 method for class 'featureGroupsScreening'
+launchEICGUI(obj)
 ```
 
 ## Arguments

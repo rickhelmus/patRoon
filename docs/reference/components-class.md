@@ -295,10 +295,11 @@ multiple specified `components` objects.
 
 - `show(components)`: Show summary information for this object.
 
-- `x[i`: Subset on components/feature groups.
+- `x = components[i = ANY, j = ANY, drop = missing]`: Subset on
+  components/feature groups.
 
-- `x[[i`: Extracts a component table, optionally filtered by a feature
-  group.
+- `x = components[[i = ANY, j = ANY]]`: Extracts a component table,
+  optionally filtered by a feature group.
 
 - `$`: Extracts a component table by component name.
 

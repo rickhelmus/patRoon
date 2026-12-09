@@ -236,9 +236,11 @@ to store the loaded MS library data.
 
 - `show(MSLibrary)`: Shows summary information for this object.
 
-- `x[i`: Subset on records.
+- `x = MSLibrary[i = ANY, j = missing, drop = missing]`: Subset on
+  records.
 
-- `x[[i`: Extracts a spectrum table for a record.
+- `x = MSLibrary[[i = ANY, j = missing]]`: Extracts a spectrum table for
+  a record.
 
 - `$`: Extracts a spectrum table for a record.
 

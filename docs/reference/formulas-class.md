@@ -398,8 +398,8 @@ class, please see its documentation for more methods and other details.
 
 - `show(formulas)`: Show summary information for this object.
 
-- `x[[i`: Extracts a formula table, either for a feature group or for
-  features in an analysis.
+- `x = formulas[[i = ANY, j = ANY]]`: Extracts a formula table, either
+  for a feature group or for features in an analysis.
 
 - `as.data.table(formulas)`: Generates a table with all candidate
   formulae for each feature group and other information such as element

@@ -30,7 +30,15 @@ getEICs(
 )
 
 # S4 method for class 'data.table'
-getEICs(obj, ranges, maxGap = 10, output = "fill", minIntensityIMS = 25)
+getEICs(
+  obj,
+  ranges,
+  maxGap = 10,
+  output = "fill",
+  minIntensityIMS = 25,
+  MSLevel = 1,
+  fixedIsolationWidth = FALSE
+)
 
 # S4 method for class 'data.frame'
 getEICs(obj, ...)
@@ -65,7 +73,8 @@ getEICs(obj, ...)
   continuous chromatograms. If `output="pad"` then zero intensity points
   are only re-added that surround others, which is sufficient for *e.g.*
   plotting. If `output="raw"` then the original compressed data is
-  returned.
+  returned, including additional information such as *m/z* values (only
+  supported for `MSLevel == 1`).
 
 - groupName:
 
@@ -90,6 +99,37 @@ getEICs(obj, ...)
 
   (**IMS workflow**) Raw intensity threshold for IMS data. This is
   primarily intended to speed up raw data processing.
+
+- MSLevel:
+
+  The MS level of the data to be used for EIC generation. This should be
+  `1` or `2`.
+
+- fixedIsolationWidth:
+
+  Configures how MS/MS spectra are selected for a feature:
+
+  - `NA`: select all spectra unconditionally, *i.e.* ignoring any
+    precursor information of spectra.
+
+  - `FALSE`: select the spectra that were recorded for the feature m/z,
+    using the instrumental precursor isolation window (*e.g.* quadrupole
+    m/z width) as the selection tolerance.
+
+  - A numeric value: select the spectra that were recorded for the
+    feature m/z within this tolerance window (+/- precursor m/z).
+
+  - A two-sized `numeric` vector: select the spectra that were recorded
+    for the feature m/z within the specified minimum and maximum
+    tolerance window (relative to the precursor m/z).
+
+  If no isolation was applied to record MS/MS data (*e.g.*
+  data-independent MS/MS), then all MS/MS spectra will be always be
+  selected.
+
+  **NOTE**: Sometimes the isolation windows are not exported and cannot
+  be deduced automatically (e.g. Agilent data). In that case,
+  `fixedIsolationWidth` needs to be set to a numeric or `NA` value.
 
 - ...:
 
@@ -124,6 +164,14 @@ chromatogram.
 
 - `getEICs(data.frame)`: Wrapper for the `data.table` method (method for
   `data.frame`).
+
+## Extracted ion chromatograms for MS2 data
+
+Extracted ion chromatograms for MS2 data are aligned on the retention
+time axis of MS1 data. This simplifies comparison of MS1/MS2
+chromatograms and ensures consistent retention time intervals. If
+multiple MS2 scans are clamped to a single retention time, *e.g.* with
+overlapping SWATH scans, then their intensities are averaged.
 
 ## Use of raw HRMS data
 

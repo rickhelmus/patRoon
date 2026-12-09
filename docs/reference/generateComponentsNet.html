@@ -9,7 +9,7 @@ profiles."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">patRoon</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,7 @@ profiles.</p>
 <span>  componArgs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  groupClust <span class="op">=</span> <span class="st">"complete"</span>,</span>
 <span>  groupClustH <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  EICParams <span class="op">=</span> <span class="fu"><a href="EIXParams.html">getDefEICParams</a></span><span class="op">(</span>window <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
 <span>  annotAlgo <span class="op">=</span> <span class="st">"imss"</span>,</span>
 <span>  annotAdducts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"[M+H]+"</span>, <span class="st">"[M+Na]+"</span>, <span class="st">"[M+K]+"</span>, <span class="st">"[M+NH4]+"</span>, <span class="st">"[M-H]-"</span>, <span class="st">"[M-H2O-H]-"</span><span class="op">)</span>,</span>
 <span>  annotPrefAdducts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"[M+H]+"</span>, <span class="st">"[M-H]-"</span><span class="op">)</span>,</span>
@@ -158,6 +159,11 @@ connected in the network.</p></dd>
 <dt id="arg-groupclust-groupclusth">groupClust, groupClustH<a class="anchor" aria-label="anchor" href="#arg-groupclust-groupclusth"></a></dt>
 <dd><p>Clustering method (see <code><a href="https://rdrr.io/pkg/fastcluster/man/hclust.html" class="external-link">fastcluster::hclust</a></code>) and
 height at which to cut the tree for the consensus clustering step across analyses.</p></dd>
+
+
+<dt id="arg-eicparams">EICParams<a class="anchor" aria-label="anchor" href="#arg-eicparams"></a></dt>
+<dd><p>A named <code>list</code> with parameters used for extracted ion chromatogram (EIC) creation. See the
+<a href="EIXParams.html">EIC parameters</a> documentation for more details.</p></dd>
 
 
 <dt id="arg-annotalgo">annotAlgo<a class="anchor" aria-label="anchor" href="#arg-annotalgo"></a></dt>
@@ -322,7 +328,10 @@ MS2 isolation window of the instrument. Only relevant if <code>MSPeakLists</code
 <li><p>supports isotope annotation that is not based on 13C differences thanks to the <span class="pkg">nontarget</span> package, eg
     useful for halogenated compounds.</p></li>
 <li><p>supports basic annotation of in-source fragments from MS2 data.</p></li>
-</ul><p>It is recommended to use the <code><a href="componentsNet-class.html">plotGraph()</a></code> method to evaluate the
+</ul><p>The <code>EICParams</code> argument defaults to a small RT window <code>rtWindow=5</code> for EIC generation. A value of
+  <code>&gt;0</code> is recommended to ensure the EIC covers the entire peak. However, values that are too large can include
+  false data for correlation calculation (<em>e.g.</em> from adjacent peaks).</p>
+<p>It is recommended to use the <code><a href="componentsNet-class.html">plotGraph()</a></code> method to evaluate the
   feature componentization, e.g. to evaluate different methods (<code>componMethod</code> argument) or relevant parameters.</p>
     </div>
     <div class="section level2">

@@ -181,7 +181,8 @@ Objects from this type are returned by the `compounds` method for
 
 - `show(compoundsCluster)`: Show summary information for this object.
 
-- `x[i`: Subset on feature groups.
+- `x = compoundsCluster[i = ANY, j = missing, drop = missing]`: Subset
+  on feature groups.
 
 - `treeCut(compoundsCluster)`: Manually (re-)cut a dendrogram that was
   generated for a feature group.

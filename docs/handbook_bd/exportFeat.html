@@ -23,7 +23,7 @@
 <meta name="author" content="Rick Helmus" />
 
 
-<meta name="date" content="2026-12-08" />
+<meta name="date" content="2026-12-09" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -416,21 +416,21 @@ div.csl-indent {
 <p><strong><em>NOTE</em></strong> None of the exporting and conversion functions support data from <a href="setsWorkflow.html#setsWorkflow">sets workflows</a> or <a href="IMSWorkflow.html#IMSWorkflow">IMS workflows</a>. For this reason, the <code>set</code> argument must be given to specify for which features should be exported in sets workflows, and any IMS features will <em>not</em> be exported.</p>
 </blockquote>
 <p>Some examples for these functions are shown below.</p>
-<div class="sourceCode" id="cb342"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb342-1"><a href="exportFeat.html#cb342-1" tabindex="-1"></a><span class="fu">export</span>(fGroups, <span class="st">&quot;brukertasq&quot;</span>, <span class="at">out =</span> <span class="st">&quot;my_targets.csv&quot;</span>)</span>
-<span id="cb342-2"><a href="exportFeat.html#cb342-2" tabindex="-1"></a></span>
-<span id="cb342-3"><a href="exportFeat.html#cb342-3" tabindex="-1"></a><span class="co"># convert features to xcmsSet.</span></span>
-<span id="cb342-4"><a href="exportFeat.html#cb342-4" tabindex="-1"></a><span class="co"># </span><span class="al">NOTE</span><span class="co">: loadRawData should only be FALSE when the analysis data files cannot be</span></span>
-<span id="cb342-5"><a href="exportFeat.html#cb342-5" tabindex="-1"></a><span class="co"># loaded by the algorithm (e.g. when features were obtained with DataAnalysis and data was not exported to mz(X)ML)</span></span>
-<span id="cb342-6"><a href="exportFeat.html#cb342-6" tabindex="-1"></a>xset <span class="ot">&lt;-</span> <span class="fu">getXCMSSet</span>(fList, <span class="at">loadRawData =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb342-7"><a href="exportFeat.html#cb342-7" tabindex="-1"></a>xsetg <span class="ot">&lt;-</span> <span class="fu">getXCMSSet</span>(fGroups, <span class="at">loadRawData =</span> <span class="cn">TRUE</span>) <span class="co"># get grouped xcmsSet</span></span>
-<span id="cb342-8"><a href="exportFeat.html#cb342-8" tabindex="-1"></a></span>
-<span id="cb342-9"><a href="exportFeat.html#cb342-9" tabindex="-1"></a><span class="co"># using the new XCMS3 interface</span></span>
-<span id="cb342-10"><a href="exportFeat.html#cb342-10" tabindex="-1"></a>xdata <span class="ot">&lt;-</span> <span class="fu">getXCMSnExp</span>(fList)</span>
-<span id="cb342-11"><a href="exportFeat.html#cb342-11" tabindex="-1"></a>xdata <span class="ot">&lt;-</span> <span class="fu">getXCMSnExp</span>(fGroups)</span>
-<span id="cb342-12"><a href="exportFeat.html#cb342-12" tabindex="-1"></a>xdataPos <span class="ot">&lt;-</span> <span class="fu">getXCMSnExp</span>(fGroupsSet, <span class="at">set =</span> <span class="st">&quot;positive&quot;</span>) <span class="co"># sets workflow</span></span>
-<span id="cb342-13"><a href="exportFeat.html#cb342-13" tabindex="-1"></a></span>
-<span id="cb342-14"><a href="exportFeat.html#cb342-14" tabindex="-1"></a><span class="co"># KPIC2 conversion. Like XCMS it optionally loads the raw data.</span></span>
-<span id="cb342-15"><a href="exportFeat.html#cb342-15" tabindex="-1"></a>picSet <span class="ot">&lt;-</span> <span class="fu">getPICSet</span>(fList, <span class="at">loadRawData =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb345"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb345-1"><a href="exportFeat.html#cb345-1" tabindex="-1"></a><span class="fu">export</span>(fGroups, <span class="st">&quot;brukertasq&quot;</span>, <span class="at">out =</span> <span class="st">&quot;my_targets.csv&quot;</span>)</span>
+<span id="cb345-2"><a href="exportFeat.html#cb345-2" tabindex="-1"></a></span>
+<span id="cb345-3"><a href="exportFeat.html#cb345-3" tabindex="-1"></a><span class="co"># convert features to xcmsSet.</span></span>
+<span id="cb345-4"><a href="exportFeat.html#cb345-4" tabindex="-1"></a><span class="co"># </span><span class="al">NOTE</span><span class="co">: loadRawData should only be FALSE when the analysis data files cannot be</span></span>
+<span id="cb345-5"><a href="exportFeat.html#cb345-5" tabindex="-1"></a><span class="co"># loaded by the algorithm (e.g. when features were obtained with DataAnalysis and data was not exported to mz(X)ML)</span></span>
+<span id="cb345-6"><a href="exportFeat.html#cb345-6" tabindex="-1"></a>xset <span class="ot">&lt;-</span> <span class="fu">getXCMSSet</span>(fList, <span class="at">loadRawData =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb345-7"><a href="exportFeat.html#cb345-7" tabindex="-1"></a>xsetg <span class="ot">&lt;-</span> <span class="fu">getXCMSSet</span>(fGroups, <span class="at">loadRawData =</span> <span class="cn">TRUE</span>) <span class="co"># get grouped xcmsSet</span></span>
+<span id="cb345-8"><a href="exportFeat.html#cb345-8" tabindex="-1"></a></span>
+<span id="cb345-9"><a href="exportFeat.html#cb345-9" tabindex="-1"></a><span class="co"># using the new XCMS3 interface</span></span>
+<span id="cb345-10"><a href="exportFeat.html#cb345-10" tabindex="-1"></a>xdata <span class="ot">&lt;-</span> <span class="fu">getXCMSnExp</span>(fList)</span>
+<span id="cb345-11"><a href="exportFeat.html#cb345-11" tabindex="-1"></a>xdata <span class="ot">&lt;-</span> <span class="fu">getXCMSnExp</span>(fGroups)</span>
+<span id="cb345-12"><a href="exportFeat.html#cb345-12" tabindex="-1"></a>xdataPos <span class="ot">&lt;-</span> <span class="fu">getXCMSnExp</span>(fGroupsSet, <span class="at">set =</span> <span class="st">&quot;positive&quot;</span>) <span class="co"># sets workflow</span></span>
+<span id="cb345-13"><a href="exportFeat.html#cb345-13" tabindex="-1"></a></span>
+<span id="cb345-14"><a href="exportFeat.html#cb345-14" tabindex="-1"></a><span class="co"># KPIC2 conversion. Like XCMS it optionally loads the raw data.</span></span>
+<span id="cb345-15"><a href="exportFeat.html#cb345-15" tabindex="-1"></a>picSet <span class="ot">&lt;-</span> <span class="fu">getPICSet</span>(fList, <span class="at">loadRawData =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 </div>
             </section>
 

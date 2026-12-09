@@ -707,9 +707,10 @@ grouping of features across analyses.
 
 - `toxicities(featureGroups)`: Accessor for `toxicities` slot.
 
-- `x[i`: Subset on analyses/feature groups.
+- `x = featureGroups[i = ANY, j = ANY, drop = missing]`: Subset on
+  analyses/feature groups.
 
-- `x[[i`: Extract intensity values.
+- `x = featureGroups[[i = ANY, j = ANY]]`: Extract intensity values.
 
 - `$`: Extract intensity values for a feature group.
 

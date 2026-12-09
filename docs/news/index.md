@@ -48,6 +48,7 @@
   full peaks are captured
 - [`generateCompoundsMetFrag()`](https://rickhelmus.github.io/patRoon/reference/generateCompoundsMetFrag.md):
   add some more details in case of errors
+- `patRoonExt`: updated SIRIUS, MetFrag, OpenMS and PubChemLite-CCS
 
 **Fixes**
 

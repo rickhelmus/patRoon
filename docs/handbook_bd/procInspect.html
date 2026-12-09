@@ -492,17 +492,17 @@ div.csl-indent {
 <span id="cb70-2"><a href="procInspect.html#cb70-2" tabindex="-1"></a>fList[[<span class="st">&quot;standard-pos-1&quot;</span>]][, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span></code></pre></div>
 <pre><code>#&gt;                          ID     ret        mz       area intensity  retmin
 #&gt;                      &lt;char&gt;   &lt;num&gt;     &lt;num&gt;      &lt;num&gt;     &lt;num&gt;   &lt;num&gt;
-#&gt;   1:  f_7155285401457013390  14.139  98.97533 4778875.50    330176   5.945
-#&gt;   2:  f_8165541384414410610   4.750  98.97542   96640.85    125856   4.351
-#&gt;   3:  f_7475846400766144516   7.144 100.11199  470442.00    283356   5.945
-#&gt;   4:  f_7119523763115581430  28.127 100.11208 5225358.00    304644  11.141
-#&gt;   5:  f_4065729274177341722   4.550 100.11208  168080.50     76724   1.961
+#&gt;   1:  f_7975491766858528102  14.139  98.97533 4778875.50    330176   5.945
+#&gt;   2: f_11497667589955393064   4.750  98.97542   96640.85    125856   4.351
+#&gt;   3:  f_6532804567830695241   7.144 100.11199  470442.00    283356   5.945
+#&gt;   4: f_14838254393175055571  28.127 100.11208 5225358.00    304644  11.141
+#&gt;   5:  f_7985054940909243436   4.550 100.11208  168080.50     76724   1.961
 #&gt;  ---                                                                      
-#&gt; 543: f_10901849499973715917 383.363 415.21303  364565.80    135352 381.122
-#&gt; 544: f_10355214530431884958   9.143 425.15511  415152.56    121928   8.143
-#&gt; 545: f_12179099731837162540 319.805 425.18879  732124.40    210844 317.060
-#&gt; 546: f_10601541288655621928  10.142 427.03246  365056.88    114896   8.143
-#&gt; 547:  f_5272556409234693110   9.143 433.00456 3165096.80    946000   8.143</code></pre>
+#&gt; 543: f_17885703456174477557 383.363 415.21303  364565.80    135352 381.122
+#&gt; 544:  f_4781795408817220816   9.143 425.15511  415152.56    121928   8.143
+#&gt; 545: f_17053085477549426982 319.805 425.18879  732124.40    210844 317.060
+#&gt; 546:  f_3843513340223679962  10.142 427.03246  365056.88    114896   8.143
+#&gt; 547:    f_26542021437555123   9.143 433.00456 3165096.80    946000   8.143</code></pre>
 <div class="sourceCode" id="cb72"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb72-1"><a href="procInspect.html#cb72-1" tabindex="-1"></a><span class="co"># Feature group intensities</span></span>
 <span id="cb72-2"><a href="procInspect.html#cb72-2" tabindex="-1"></a>fGroups<span class="sc">$</span>M120_R268_30</span></code></pre></div>
 <pre><code>#&gt; [1] 264836 245372 216560</code></pre>
@@ -562,17 +562,17 @@ div.csl-indent {
 <span id="cb84-2"><a href="procInspect.html#cb84-2" tabindex="-1"></a><span class="fu">as.data.table</span>(fList)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span></code></pre></div>
 <pre><code>#&gt;             analysis                     ID     ret        mz      area intensity
 #&gt;               &lt;char&gt;                 &lt;char&gt;   &lt;num&gt;     &lt;num&gt;     &lt;num&gt;     &lt;num&gt;
-#&gt;    1:  solvent-pos-1  f_2239353966629337512  13.176  98.97537 4345231.5    391476
-#&gt;    2:  solvent-pos-1 f_10245820720361444677   7.181 100.11197  797112.1    426956
-#&gt;    3:  solvent-pos-1  f_1867920467912580062 192.178 100.11211 9609998.0    750532
-#&gt;    4:  solvent-pos-1   f_169645242905475214  19.171 100.11217 5784410.5    370376
-#&gt;    5:  solvent-pos-1 f_13071104393364002560   4.786 100.11220  551723.6    567312
+#&gt;    1:  solvent-pos-1 f_16748747360069520852  13.176  98.97537 4345231.5    391476
+#&gt;    2:  solvent-pos-1  f_9213303759276864481   7.181 100.11197  797112.1    426956
+#&gt;    3:  solvent-pos-1  f_7119886464873325435 192.178 100.11211 9609998.0    750532
+#&gt;    4:  solvent-pos-1  f_8367892228153031743  19.171 100.11217 5784410.5    370376
+#&gt;    5:  solvent-pos-1 f_16363106930650896501   4.786 100.11220  551723.6    567312
 #&gt;   ---                                                                            
-#&gt; 2923: standard-pos-3 f_12504497293409869975 318.892 425.18866  666531.5    232636
-#&gt; 2924: standard-pos-3  f_6013244941661997997   9.114 427.03242  362024.1    114744
-#&gt; 2925: standard-pos-3  f_8814285670649450628 318.892 427.18678  200193.5     77768
-#&gt; 2926: standard-pos-3 f_10090881983011812124 382.682 432.23984  217612.9     97648
-#&gt; 2927: standard-pos-3  f_4229422428074381582   9.114 433.00457 3086864.0    912920</code></pre>
+#&gt; 2923: standard-pos-3  f_4985834414468134803 318.892 425.18866  666531.5    232636
+#&gt; 2924: standard-pos-3 f_12784942978764039526   9.114 427.03242  362024.1    114744
+#&gt; 2925: standard-pos-3 f_11241112157953742603 318.892 427.18678  200193.5     77768
+#&gt; 2926: standard-pos-3  f_9604115243887293092 382.682 432.23984  217612.9     97648
+#&gt; 2927: standard-pos-3  f_1477505396878605728   9.114 433.00457 3086864.0    912920</code></pre>
 <div class="sourceCode" id="cb86"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb86-1"><a href="procInspect.html#cb86-1" tabindex="-1"></a><span class="co"># Returns group info and intensity values for each feature group</span></span>
 <span id="cb86-2"><a href="procInspect.html#cb86-2" tabindex="-1"></a><span class="fu">as.data.table</span>(fGroups, <span class="at">average =</span> <span class="cn">TRUE</span>) <span class="co"># average intensities for replicates</span></span></code></pre></div>
 <pre><code>#&gt;              group      ret       mz standard-pos_intensity

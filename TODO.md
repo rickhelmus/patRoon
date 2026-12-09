@@ -1,15 +1,3 @@
-# Priority
-
-- NEWS
-    - groupID column in MSPL --> clear cache
-    - greedy: reported one too few groups
-    - EIC optims
-    - KWM EIC args for piek
-    - add small default RT window to improve net components
-    - getEICs() supports MS2
-    - plotChroms() and report() for MSPL
-
-
 ## general
 
 

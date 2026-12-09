@@ -276,7 +276,10 @@ averageSpectraList <- function(spectraList, clusterMzWindow, topMost, minIntensi
         avgSpec <- averagedSpectra[[i]]
         setDT(avgSpec)
         if (getClusts)
+        {
             attr(avgSpec, "grouping") <- grouping
+            attr(avgSpec, "clusts") <- NULL
+        }
         
         if (nrow(avgSpec) == 0)
             return(avgSpec)

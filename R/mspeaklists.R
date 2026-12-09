@@ -162,6 +162,7 @@ setMethod("averageMSPeakLists", "MSPeakLists", function(obj)
                          c("fgroup_abundance_rel", "fgroup_abundance_abs", "feat_abundance_rel", "feat_abundance_abs"))
                 
                 grouping <- attr(pl, "grouping")
+                attr(pl, "grouping") <- NULL
                 names(grouping) <- names(allPL[[grp]])
                 obj@peakLists <<- Map(obj@peakLists, names(obj@peakLists), f = function(plAna, ana)
                 {

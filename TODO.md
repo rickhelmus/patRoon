@@ -8,7 +8,6 @@
     - add small default RT window to improve net components
     - getEICs() supports MS2
     - plotChroms() and report() for MSPL
-- update/check tests for correlation with RT window for decovolute() and net components
 
 
 ## general

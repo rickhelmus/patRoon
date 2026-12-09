@@ -20,6 +20,7 @@ available on GitHub, but will return in the future. Until then, you cannot use `
     * `mzWindowRel` argument to match suspects by ppm (suggested by Carlo van Buiten)
     * `rtWindow` and `mzWindow` arguments can be `NULL` to disable filtering
 * `generateComponentsNet()`: add small default retention time window for EICs to improve ensure full peaks are captured
+* `generateCompoundsMetFrag()`: add some more details in case of errors
 
 
 **Fixes**

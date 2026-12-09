@@ -436,7 +436,18 @@ MFMPErrorHandler <- function(cmd, exitStatus, retries)
         if (retries >= cmd$errorRetries)
         {
             warning(sprintf("Could not run MetFrag for %s - exit code: %d - Log: %s",
-                            cmd$gName, exitStatus, cmd$logFile))
+                            cmd$gName, exitStatus, cmd$logFile), call. = FALSE)
+            warnLast3Lines <- function(wh, log)
+            {
+                logLines <- strsplit(log, "\n")[[1]]
+                if (length(logLines) > 3)
+                    logLines <- tail(logLines, 3)
+                txt <- paste0(logLines, collapse = "\n")
+                if (nzchar(txt))
+                    warning(sprintf("Last 3 %s lines: %s", wh, txt), call. = FALSE)
+            }
+            warnLast3Lines("stdout", cmd$stdoutLog)
+            warnLast3Lines("stderr", cmd$stderrLog)
             return(FALSE)
         }
         warning(sprintf("Restarting failed MetFrag command for %s - exit: %d (retry %d/%d)",

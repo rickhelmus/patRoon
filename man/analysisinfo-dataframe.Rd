@@ -73,7 +73,7 @@
 of two containing the min/max values. The maximum can be Inf to specify no maximum range. Set to NULL to skip this
 step.}
 
-\item{MSLevel}{Integer vector with the ms levels (i.e., 1 for MS1 and 2 for MS2) to obtain traces.}
+\item{MSLevel}{Integer with the MS level (i.e., 1 for MS1 or 2 for MS2) to obtain traces.}
 
 \item{retMin}{Plot retention time in minutes (instead of seconds).}
 

@@ -179,7 +179,7 @@ This class derives from \code{\link{featureGroups}} and adds suspect screening i
 
 \item \code{show(featureGroupsScreening)}: Shows summary information for this object.
 
-\item \code{x[i}: Subset on analyses, feature groups and/or
+\item \code{x = featureGroupsScreening[i = ANY, j = ANY, drop = missing]}: Subset on analyses, feature groups and/or
 suspects.
 
 \item \code{delete(featureGroupsScreening)}: Completely deletes specified feature groups or screening results.

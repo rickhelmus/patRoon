@@ -419,65 +419,75 @@ import(methods)
 import(shiny)
 importFrom(Rcpp,evalCpp)
 importFrom(Rdpack,reprompt)
-importFrom(checkmate,makeAssertion)
-importFrom(checkmate,vname)
-importFrom(grDevices,adjustcolor)
-importFrom(grDevices,colorRampPalette)
-importFrom(grDevices,dev.off)
-importFrom(grDevices,png)
-importFrom(graphics,abline)
-importFrom(graphics,axis)
-importFrom(graphics,barplot)
-importFrom(graphics,close.screen)
-importFrom(graphics,contour)
-importFrom(graphics,grconvertX)
-importFrom(graphics,grconvertY)
-importFrom(graphics,grid)
-importFrom(graphics,layout)
-importFrom(graphics,legend)
-importFrom(graphics,lines)
-importFrom(graphics,par)
-importFrom(graphics,persp)
-importFrom(graphics,plot.new)
-importFrom(graphics,points)
-importFrom(graphics,polygon)
-importFrom(graphics,rasterImage)
-importFrom(graphics,rect)
-importFrom(graphics,screen)
-importFrom(graphics,segments)
-importFrom(graphics,split.screen)
-importFrom(graphics,strwidth)
-importFrom(graphics,text)
-importFrom(graphics,title)
-importFrom(graphics,xinch)
-importFrom(graphics,yinch)
+importFrom(checkmate,
+  makeAssertion,
+  vname
+)
+importFrom(grDevices,
+  adjustcolor,
+  colorRampPalette,
+  dev.off,
+  png
+)
+importFrom(graphics,
+  abline,
+  axis,
+  barplot,
+  close.screen,
+  contour,
+  grconvertX,
+  grconvertY,
+  grid,
+  layout,
+  legend,
+  lines,
+  par,
+  persp,
+  plot.new,
+  points,
+  polygon,
+  rasterImage,
+  rect,
+  screen,
+  segments,
+  split.screen,
+  strwidth,
+  text,
+  title,
+  xinch,
+  yinch
+)
 importFrom(magrittr,"%>%")
-importFrom(stats,as.dendrogram)
-importFrom(stats,as.dist)
-importFrom(stats,as.formula)
-importFrom(stats,cor)
-importFrom(stats,cutree)
-importFrom(stats,dist)
-importFrom(stats,hclust)
-importFrom(stats,heatmap)
-importFrom(stats,lm)
-importFrom(stats,median)
-importFrom(stats,order.dendrogram)
-importFrom(stats,p.adjust)
-importFrom(stats,rect.hclust)
-importFrom(stats,sd)
-importFrom(stats,setNames)
-importFrom(stats,t.test)
-importFrom(stats,weighted.mean)
-importFrom(utils,data)
-importFrom(utils,getFromNamespace)
-importFrom(utils,head)
-importFrom(utils,modifyList)
-importFrom(utils,read.csv)
-importFrom(utils,setTxtProgressBar)
-importFrom(utils,tail)
-importFrom(utils,txtProgressBar)
-importFrom(utils,write.csv)
-importFrom(utils,write.table)
+importFrom(stats,
+  as.dendrogram,
+  as.dist,
+  as.formula,
+  cor,
+  cutree,
+  dist,
+  hclust,
+  heatmap,
+  lm,
+  median,
+  order.dendrogram,
+  p.adjust,
+  rect.hclust,
+  sd,
+  setNames,
+  t.test,
+  weighted.mean
+)
+importFrom(utils,
+  data,
+  getFromNamespace,
+  head,
+  modifyList,
+  read.csv,
+  setTxtProgressBar,
+  tail,
+  txtProgressBar,
+  write.csv,
+  write.table
+)
 importFrom(withr,defer)
 useDynLib(patRoon, .registration = TRUE)

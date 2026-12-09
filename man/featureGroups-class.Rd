@@ -566,9 +566,9 @@ available).
 
 \item \code{toxicities(featureGroups)}: Accessor for \code{toxicities} slot.
 
-\item \code{x[i}: Subset on analyses/feature groups.
+\item \code{x = featureGroups[i = ANY, j = ANY, drop = missing]}: Subset on analyses/feature groups.
 
-\item \code{x[[i}: Extract intensity values.
+\item \code{x = featureGroups[[i = ANY, j = ANY]]}: Extract intensity values.
 
 \item \code{$}: Extract intensity values for a feature group.
 

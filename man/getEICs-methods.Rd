@@ -24,7 +24,15 @@
   output = "fill"
 )
 
-\S4method{getEICs}{data.table}(obj, ranges, maxGap = 10, output = "fill", minIntensityIMS = 25)
+\S4method{getEICs}{data.table}(
+  obj,
+  ranges,
+  maxGap = 10,
+  output = "fill",
+  minIntensityIMS = 25,
+  MSLevel = 1,
+  fixedIsolationWidth = FALSE
+)
 
 \S4method{getEICs}{data.frame}(obj, ...)
 }
@@ -41,7 +49,8 @@ object for which EICs should be generated.}
 \item{output}{Should be \code{"fill"}, \code{"pad"} or \code{"raw"}. Internally, EIC data is compressed by omitting
 any zero intensity data points. If \code{output="fill"} then the zero intensity points are re-added to obtain
 continuous chromatograms. If \code{output="pad"} then zero intensity points are only re-added that surround others,
-which is sufficient for \emph{e.g.} plotting. If \code{output="raw"} then the original compressed data is returned.}
+which is sufficient for \emph{e.g.} plotting. If \code{output="raw"} then the original compressed data is returned,
+including additional information such as \emph{m/z} values (only supported for \code{MSLevel == 1}).}
 
 \item{groupName}{A \code{character} vector with the names of the feature groups for which EICs should be generated.}
 
@@ -53,6 +62,29 @@ Furthermore, columns \code{"mobmin"} and \code{"mobmax"} can be added for mobili
 
 \item{minIntensityIMS}{\IMSWF Raw intensity threshold for IMS data. This is primarily intended to speed up raw data
 processing.}
+
+\item{MSLevel}{The MS level of the data to be used for EIC generation. This should be \samp{1} or \samp{2}.}
+
+\item{fixedIsolationWidth}{Configures how MS/MS spectra are selected for a feature: \itemize{
+
+  \item \code{NA}: select all spectra unconditionally, \emph{i.e.} ignoring any precursor information of spectra.
+
+  \item \code{FALSE}: select the spectra that were recorded for the feature m/z, using the instrumental precursor
+  isolation window (\emph{e.g.} quadrupole m/z width) as the selection tolerance.
+
+  \item A numeric value: select the spectra that were recorded for the feature m/z within this tolerance window (+/-
+  precursor m/z).
+
+  \item A two-sized \code{numeric} vector: select the spectra that were recorded for the feature m/z within the
+  specified minimum and maximum tolerance window (relative to the precursor m/z).
+
+  }
+
+  If no isolation was applied to record MS/MS data (\emph{e.g.} data-independent MS/MS), then all MS/MS spectra will
+  be always be selected.
+  
+  \strong{NOTE}: Sometimes the isolation windows are not exported and cannot be deduced automatically (e.g. Agilent
+  data). In that case, \code{fixedIsolationWidth} needs to be set to a numeric or \code{NA} value.}
 
 \item{\dots}{For the \code{data.frame} method: further arguments passed to the \code{data.table} method.}
 }
@@ -86,6 +118,13 @@ mobility ranges (method for \code{data.table}).
 \item \code{getEICs(data.frame)}: Wrapper for the \code{data.table} method (method for \code{data.frame}).
 
 }}
+\section{Extracted ion chromatograms for MS2 data}{
+ Extracted ion chromatograms for MS2 data are aligned on the
+  retention time axis of MS1 data. This simplifies comparison of MS1/MS2 chromatograms and ensures consistent
+  retention time intervals. If multiple MS2 scans are clamped to a single retention time, \emph{e.g.} with
+  overlapping SWATH scans, then their intensities are averaged.
+}
+
 \section{Use of raw HRMS data}{
  The \link[=msdata]{raw data interface} of \pkg{patRoon} is used by \code{getEICs} to
   process HRMS (or IMS-HRMS) data. Please see \link[=msdata]{its documentation} for more information on the supported

@@ -167,9 +167,9 @@ This class is used by \code{\link{loadMSLibrary}} to store the loaded MS library
 
 \item \code{show(MSLibrary)}: Shows summary information for this object.
 
-\item \code{x[i}: Subset on records.
+\item \code{x = MSLibrary[i = ANY, j = missing, drop = missing]}: Subset on records.
 
-\item \code{x[[i}: Extracts a spectrum table for a record.
+\item \code{x = MSLibrary[[i = ANY, j = missing]]}: Extracts a spectrum table for a record.
 
 \item \code{$}: Extracts a spectrum table for a record.
 

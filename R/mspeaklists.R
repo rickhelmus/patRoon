@@ -56,6 +56,8 @@ NULL
 #'   vector)
 #' @templateVar dollarOpName feature group
 #' @template sub_sel_del-args
+#' 
+#' @template MS2EIC
 #'
 #' @section Isolating precursor data: Formula calculation typically relies on evaluating the measured isotopic pattern
 #'   from the precursor to score candidates. Some algorithms (currently only \command{GenForm}) penalize candidates if
@@ -719,7 +721,7 @@ setMethod("filter", "MSPeakLists", function(obj, MSLevel = 1:2, absMinIntensity 
 #'   \strong{NOTE}: \itemize{
 #'
 #'     \item Deconvolution is only applied for feature peak lists; afterwards the feature group peak lists are
-#'     re-averaged (see \link{reAverage} for more details).
+#'     re-averaged (see the \code{reAverage} argument for more details).
 #'     
 #'     \item It is recommended to first apply basic filters (\emph{e.g.} to remove low intensity peaks) before
 #'     deconvolution to avoid the need for excessive EIC generation.

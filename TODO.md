@@ -1,14 +1,13 @@
 # Priority
 
-- docs
-    - double check deconvolute docs
-    - update docs
 - NEWS
     - groupID column in MSPL --> clear cache
     - greedy: reported one too few groups
     - EIC optims
     - KWM EIC args for piek
     - add small default RT window to improve net components
+    - getEICs() supports MS2
+    - plotChroms() and report() for MSPL
 - update/check tests for correlation with RT window for decovolute() and net components
 
 

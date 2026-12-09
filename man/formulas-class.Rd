@@ -318,7 +318,7 @@ analyses for which data is present in this object.
 
 \item \code{show(formulas)}: Show summary information for this object.
 
-\item \code{x[[i}: Extracts a formula table, either for a feature group or for features in an analysis.
+\item \code{x = formulas[[i = ANY, j = ANY]]}: Extracts a formula table, either for a feature group or for features in an analysis.
 
 \item \code{as.data.table(formulas)}: Generates a table with all candidate formulae for each feature group and other information such
 as element counts.

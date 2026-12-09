@@ -248,7 +248,7 @@ qualities), a \code{character} vector with names of qualities to calculate (e.g.
 \item{parallel}{If set to \code{TRUE} then code is executed in parallel through the \CRANpkg{future} package. Please
 see the parallelization section in the handbook for more details.}
 
-\item{MSLevel}{Integer vector with the ms levels (i.e., 1 for MS1 and 2 for MS2) to obtain traces.}
+\item{MSLevel}{Integer with the MS level (i.e., 1 for MS1 or 2 for MS2) to obtain traces.}
 
 \item{retMin}{Plot retention time in minutes (instead of seconds).}
 
@@ -318,9 +318,9 @@ that this (and much more) functionality is also provided by the
 filtering a \code{features} object may be useful to avoid grouping large
 amounts of features.
 
-\item \code{x[i}: Subset on analyses.
+\item \code{x = features[i = ANY, j = missing, drop = missing]}: Subset on analyses.
 
-\item \code{x[[i}: Extract a feature table for an analysis.
+\item \code{x = features[[i = ANY, j = missing]]}: Extract a feature table for an analysis.
 
 \item \code{$}: Extract a feature table for an analysis.
 

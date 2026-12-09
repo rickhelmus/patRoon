@@ -187,6 +187,9 @@ The \code{piek} algorithm extends and improves on the simple and fast feature de
     \item \code{topMostEICMZ} Only keep this number of top-most intense EICs. The intensity is derived from the data
     point with the highest intensity in the EIC. Set to zero to always select all EICs.
 
+    \item \code{KWM} Set to \code{TRUE} to use the more recent k-way merge algorithm to sort all peaks prior to EIC
+    formation, which is generally more memory efficient but may be a bit slower for very large datasets.
+
     For IMS workflows, this parameter is \emph{only} used to limit the number of EICs resulting from the 'pre-check'
     in the \emph{m/z} dimension.
 

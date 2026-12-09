@@ -241,9 +241,9 @@ feature groups for which data is present in this object.
 
 \item \code{show(components)}: Show summary information for this object.
 
-\item \code{x[i}: Subset on components/feature groups.
+\item \code{x = components[i = ANY, j = ANY, drop = missing]}: Subset on components/feature groups.
 
-\item \code{x[[i}: Extracts a component table, optionally filtered by a feature group.
+\item \code{x = components[[i = ANY, j = ANY]]}: Extracts a component table, optionally filtered by a feature group.
 
 \item \code{$}: Extracts a component table by component name.
 

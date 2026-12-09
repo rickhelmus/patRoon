@@ -19,7 +19,10 @@
 \alias{as.data.table,MSPeakLists-method}
 \alias{delete,MSPeakLists-method}
 \alias{filter,MSPeakLists-method}
+\alias{deconvolute,MSPeakLists-method}
+\alias{deconvolute}
 \alias{plotSpectrum,MSPeakLists-method}
+\alias{plotChroms,MSPeakLists-method}
 \alias{spectrumSimilarity,MSPeakLists-method}
 \alias{spectrumSimilarity}
 \alias{spectrumSimilarityIMS,MSPeakLists-method}
@@ -32,6 +35,7 @@
 \alias{as.data.table,MSPeakListsSet-method}
 \alias{delete,MSPeakListsSet-method}
 \alias{filter,MSPeakListsSet-method}
+\alias{deconvolute,MSPeakListsSet-method}
 \alias{plotSpectrum,MSPeakListsSet-method}
 \alias{spectrumSimilarity,MSPeakListsSet-method}
 \alias{MSPeakListsUnset-class}
@@ -43,6 +47,8 @@
 peakLists(obj, ...)
 
 averagedPeakLists(obj, ...)
+
+deconvolute(obj, ...)
 
 spectrumSimilarity(obj, ...)
 
@@ -94,6 +100,14 @@ spectrumSimilarityIMS(obj, ...)
   negate = FALSE
 )
 
+\S4method{deconvolute}{MSPeakLists}(
+  obj,
+  fGroups,
+  MSLevel,
+  threshold,
+  MSPLEICParams = getDefMSPLEICParams(rtWindow = 5)
+)
+
 \S4method{plotSpectrum}{MSPeakLists}(
   obj,
   groupName,
@@ -105,6 +119,22 @@ spectrumSimilarityIMS(obj, ...)
   xlim = NULL,
   ylim = NULL,
   showLegend = TRUE,
+  ...
+)
+
+\S4method{plotChroms}{MSPeakLists}(
+  obj,
+  fGroups,
+  groupName,
+  analysis = NULL,
+  MSLevel = 1,
+  MSPLEICParams = getDefMSPLEICParams(),
+  retMin = FALSE,
+  title = NULL,
+  showLegend = TRUE,
+  xlim = NULL,
+  ylim = NULL,
+  EICs = NULL,
   ...
 )
 
@@ -145,6 +175,8 @@ spectrumSimilarityIMS(obj, ...)
   sets = NULL
 )
 
+\S4method{deconvolute}{MSPeakListsSet}(obj, fGroups, ...)
+
 \S4method{plotSpectrum}{MSPeakListsSet}(
   obj,
   groupName,
@@ -183,7 +215,7 @@ getDefIsolatePrecParams(...)
 
   For \code{delete}: passed to the function specified as \code{j}.
   
-  For \code{plotSpectrum}: passed to \code{\link[graphics]{plot}}.
+  For \code{plotSpectrum} and \code{plotChroms}: passed to \code{\link[graphics]{plot}}.
   
   For \code{spectrumSimilarityIMS}: passed to \code{spectrumSimilarity}
 
@@ -194,7 +226,7 @@ their index or name, respectively (for the order/names see \code{analyses()/grou
 (similar to regular vectors). If missing all analyses/feature groups are selected.\cr\cr For \code{[[}: should be a scalar value. If \code{j} is not specified, \code{i} selects by feature groups instead.\cr\cr For \code{delete}: The data to remove from. \code{i} are the
 feature groups as numeric index, logical or character, \code{j} the MS peaks as numeric indices (rows). If either is
 \code{NULL} then data for all is removed. \code{j} may also be a function: it will be called for each feature group,
-with the peak list table (a \code{data.table}), feature group name, analysis (\code{NULL} if averaged
+with the peak list table (a \code{data.table}), feature group name, analysis (\code{NULL} if averaged peak list), type (\code{"MS"} or \code{"MSMS"}) and any other arguments passed as \code{\dots} to \code{delete}. The return value of this
 function specifies the peak list indices (rows) to be removed (specified as an \code{integer} or \code{logical}}
 
 \item{reAverage}{Set to \code{TRUE} to regenerate group averaged MS peak lists. \strong{NOTE} it is very important
@@ -206,9 +238,7 @@ to reduce the \code{matrix} return value to a \code{numeric} vector.}
 
 \item{name}{The feature group name (partially matched).}
 
-\item{fGroups}{The \code{\link{featureGroups}} object that was used to
-generate this object. If not \code{NULL} it is used to add feature group
-information (retention and \emph{m/z} values).}
+\item{fGroups}{The \code{\link{featureGroups}} object that was used to generate the peak lists.}
 
 \item{averaged}{If \code{TRUE} then feature group averaged peak list data is
 used.}
@@ -285,12 +315,19 @@ that precursors are never removed from MS peak lists). The \code{negate} argumen
 
 \item{negate}{If \code{TRUE} then filters are applied in opposite manner.}
 
+\item{threshold}{The minimum correlation coefficient (between \samp{0} and \samp{1}) between the EIC of a mass peak
+and that of the precursor (or, for MS/MS, the MS1 peak of the feature). Mass peaks with a lower correlation are
+removed.}
+
+\item{MSPLEICParams}{Parameters for creating EICs from \code{\link{MSPeakLists}}. See the
+\link[=MSPLEICParams]{EIC parameters for MS peak lists} documentation for details.}
+
 \item{groupName}{The name of the feature group for which a plot should be made. To compare spectra, two group names
 can be specified.}
 
 \item{analysis}{The name of the analysis for which a plot should be made. If
 \code{NULL} then data from the feature group averaged peak list is used. When comparing spectra, either
-\code{NULL} or the analyses for both spectra should be specified.}
+\code{NULL} or the analyses for both spectra should be specified. \cr\cr\code{plotChroms}: if \code{analysis==NULL} then the peaks from the most intense feature are used (not necessarily the same).}
 
 \item{title}{The title of the plot. If \code{NULL} a title will be automatically made.}
 
@@ -304,6 +341,10 @@ See the \link[=specSimParams]{spectral similarity parameters} documentation for 
 \code{\link[graphics]{plot}}. Set to \code{NULL} for automatic plot sizing.}
 
 \item{showLegend}{Set to \code{TRUE} to show a legend.}
+
+\item{retMin}{Plot retention time in minutes (instead of seconds).}
+
+\item{EICs}{Internal parameter for now and should be kept at \code{NULL} (default).}
 
 \item{groupName1, groupName2}{The names of the feature groups for which the comparison should be made. If both
 arguments are specified then a comparison is made with the spectra specified by \code{groupName1} \emph{vs} those
@@ -378,9 +419,9 @@ feature groups for which data is present in this object.
 
 \item \code{show(MSPeakLists)}: Shows summary information for this object.
 
-\item \code{x[i}: Subset on analyses/feature groups.
+\item \code{x = MSPeakLists[i = ANY, j = ANY, drop = missing]}: Subset on analyses/feature groups.
 
-\item \code{x[[i}: Extract a list with MS and MS/MS (if available) peak
+\item \code{x = MSPeakLists[[i = ANY, j = ANY]]}: Extract a list with MS and MS/MS (if available) peak
 lists. If the second argument (\code{j}) is not specified the averaged peak
 lists for the group specified by the first argument (\code{i}) will be
 returned.
@@ -396,8 +437,33 @@ subsequent workflow steps (\emph{e.g.} formulae calculation and compounds identi
 processes. The filters are applied to peak lists for each feature and feature group. The feature group peak lists
 are \emph{not} re-averaged by default (see the \code{reAverage} argument). \emph{not} filtered afterwards.
 
+\item \code{deconvolute(MSPeakLists)}: Deconvolutes MS peak lists by retaining only those mass peaks whose extracted ion
+  chromatogram (EIC) correlates well with that of the precursor. This helps to remove mass peaks originating from
+  co-eluting compounds and is highly recommended for data-independent acquisition (DIA, SWATH, etc.) data.
+  Furthermore, it can also be useful for cleaning up MS1 data. The correlation coefficient between the EIC of each
+  mass peak and that of the precursor is stored in the \code{corr} column of the peak lists (and can be visualised
+  with \code{plotChroms}); mass peaks with a correlation below \code{threshold} are removed. For MS/MS peak lists
+  (\code{MSLevel=2}) the correlation with the EIC of the MS1 peak of the feature is taken into account as well (the
+  highest of both correlations is used).
+
+  \strong{NOTE}: \itemize{
+
+    \item Deconvolution is only applied for feature peak lists; afterwards the feature group peak lists are
+    re-averaged (see the \code{reAverage} argument for more details).
+    
+    \item It is recommended to first apply basic filters (\emph{e.g.} to remove low intensity peaks) before
+    deconvolution to avoid the need for excessive EIC generation.
+
+    \item \code{deconvolute} defaults to a small RT window \code{rtWindow=5} (see \link{MSPLEICParams}) when
+    generating EICs. A value of \code{>0} is recommended to ensure the EIC covers the entire peak. However, values
+    that are too large can include false data for correlation calculation (\emph{e.g.} from adjacent peaks).
+    }
+
 \item \code{plotSpectrum(MSPeakLists)}: Plots a spectrum using MS or MS/MS peak lists for a given feature group. Two spectra can be
 compared when two feature groups are specified.
+
+\item \code{plotChroms(MSPeakLists)}: Plots extracted ion chromatograms (EICs) of the mass peaks in the peak list of a feature or
+feature group. If correlation values were calculated with \code{deconvolute}, then these are shown in the legend.
 
 \item \code{spectrumSimilarity(MSPeakLists)}: Calculates the spectral similarity between two or more spectra.
 
@@ -421,6 +487,13 @@ and their IMS precursors in post mobility workflows (see \code{\link[=assignMobi
 \item{\code{analysisInfo}}{\setsWF  \link[=analysis-information]{Analysis information}. Use the \code{analysisInfo} method
 for access.}
 }}
+
+\section{Extracted ion chromatograms for MS2 data}{
+ Extracted ion chromatograms for MS2 data are aligned on the
+  retention time axis of MS1 data. This simplifies comparison of MS1/MS2 chromatograms and ensures consistent
+  retention time intervals. If multiple MS2 scans are clamped to a single retention time, \emph{e.g.} with
+  overlapping SWATH scans, then their intensities are averaged.
+}
 
 \section{Isolating precursor data}{
  Formula calculation typically relies on evaluating the measured isotopic pattern

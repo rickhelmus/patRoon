@@ -413,7 +413,7 @@ please refer to the linked method documentation for each generic.
 \code{plotChroms} plots extracted ion chromatogram(s).
 
 \itemize{
-    \item Methods are defined for: \code{\link[=plotChroms,components-method]{components}}; \code{\link[=plotChroms,featureGroups-method]{featureGroups}}.
+    \item Methods are defined for: \code{\link[=plotChroms,components-method]{components}}; \code{\link[=plotChroms,featureGroups-method]{featureGroups}}; \code{\link[=plotChroms,MSPeakLists-method]{MSPeakLists}}.
 }
 
 \code{plotChroms3D} plots a three dimensional chromatogram.

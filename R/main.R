@@ -926,6 +926,7 @@ NULL
 #' @template fixedIso-arg
 #' @template minIntensityIMS-arg
 #' @template EICParams-arg
+#' @template MS2EIC
 #'
 #' @return A \code{list} with for each analysis a \code{list} with EIC data. For the \code{data.table} and
 #'   \code{data.frame} methods the EICs are ordered according to the rows in \code{ranges}. For the \code{features} and

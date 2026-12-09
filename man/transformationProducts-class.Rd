@@ -102,9 +102,9 @@ derived objects are created by \link[=generateTPs]{TP generators}.
 
 \item \code{show(transformationProducts)}: Show summary information for this object.
 
-\item \code{x[i}: Subset on parents.
+\item \code{x = transformationProducts[i = ANY, j = missing, drop = missing]}: Subset on parents.
 
-\item \code{x[[i}: Extracts a table with TPs for a parent.
+\item \code{x = transformationProducts[[i = ANY, j = missing]]}: Extracts a table with TPs for a parent.
 
 \item \code{$}: Extracts a table with TPs for a parent.
 

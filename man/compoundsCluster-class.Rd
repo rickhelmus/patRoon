@@ -147,7 +147,7 @@ clusters per feature group.
 
 \item \code{show(compoundsCluster)}: Show summary information for this object.
 
-\item \code{x[i}: Subset on feature groups.
+\item \code{x = compoundsCluster[i = ANY, j = missing, drop = missing]}: Subset on feature groups.
 
 \item \code{treeCut(compoundsCluster)}: Manually (re-)cut a dendrogram that was
 generated for a feature group.

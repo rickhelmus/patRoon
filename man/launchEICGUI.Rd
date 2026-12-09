@@ -5,6 +5,7 @@
 \alias{launchEICGUI,data.frame-method}
 \alias{launchEICGUI,features-method}
 \alias{launchEICGUI,featureGroups-method}
+\alias{launchEICGUI,featureGroupsScreening-method}
 \title{Launch EIC/EIM GUI}
 \usage{
 launchEICGUI(obj, ...)
@@ -14,6 +15,8 @@ launchEICGUI(obj, ...)
 \S4method{launchEICGUI}{features}(obj)
 
 \S4method{launchEICGUI}{featureGroups}(obj)
+
+\S4method{launchEICGUI}{featureGroupsScreening}(obj)
 }
 \arguments{
 \item{obj}{For data.frame method: analysis information data.frame. For other methods: features/featureGroups object.}

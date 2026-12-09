@@ -23,6 +23,7 @@ generateComponentsNet(fGroups, ...)
   componArgs = list(),
   groupClust = "complete",
   groupClustH = 0.5,
+  EICParams = getDefEICParams(window = 5),
   annotAlgo = "imss",
   annotAdducts = c("[M+H]+", "[M+Na]+", "[M+K]+", "[M+NH4]+", "[M-H]-", "[M-H2O-H]-"),
   annotPrefAdducts = c("[M+H]+", "[M-H]-"),
@@ -86,6 +87,9 @@ connected in the network.}
 
 \item{groupClust, groupClustH}{Clustering method (see \code{\link[fastcluster:hclust]{fastcluster::hclust}}) and
 height at which to cut the tree for the consensus clustering step across analyses.}
+
+\item{EICParams}{A named \code{list} with parameters used for extracted ion chromatogram (EIC) creation. See the
+\link[=EIXParams]{EIC parameters} documentation for more details.}
 
 \item{annotAlgo}{Annotation algorithm: \code{"imss"} for annotation using
 \code{\link[InterpretMSSpectrum:findMAIN]{InterpretMSSpectrum::findMAIN}} or \code{"nontarget"} for annotation
@@ -210,6 +214,10 @@ Features are first grouped per analysis into feature components by constructing 
     \item supports basic annotation of in-source fragments from MS2 data.
 
   }
+  
+  The \code{EICParams} argument defaults to a small RT window \code{rtWindow=5} for EIC generation. A value of
+  \code{>0} is recommended to ensure the EIC covers the entire peak. However, values that are too large can include
+  false data for correlation calculation (\emph{e.g.} from adjacent peaks).
 
   It is recommended to use the \code{\link[=plotGraph,componentsNet-method]{plotGraph()}} method to evaluate the
   feature componentization, e.g. to evaluate different methods (\code{componMethod} argument) or relevant parameters.

@@ -64,6 +64,8 @@ setMethod("launchEICGUI", "featureGroups", function(obj)
     shiny::shinyApp(gui$ui, gui$server)
 })
 
+#' @rdname launchEICGUI
+#' @export
 setMethod("launchEICGUI", "featureGroupsScreening", function(obj)
 {
     analysisInfo <- analysisInfo(obj)

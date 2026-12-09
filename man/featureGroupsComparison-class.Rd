@@ -49,9 +49,9 @@ Objects from this class are returned by \code{\link{comparison}}.
 
 \item \code{length(featureGroupsComparison)}: Number of feature groups objects that were compared.
 
-\item \code{x[i}: Subset on labels that were assigned to compared feature groups.
+\item \code{x = featureGroupsComparison[i = ANY, j = missing, drop = missing]}: Subset on labels that were assigned to compared feature groups.
 
-\item \code{x[[i}: Extract a \code{\link{featureGroups}} object by its label.
+\item \code{x = featureGroupsComparison[[i = ANY, j = missing]]}: Extract a \code{\link{featureGroups}} object by its label.
 
 \item \code{$}: Extract a compound table for a feature group.
 

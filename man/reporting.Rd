@@ -19,6 +19,7 @@ report(
   path = NULL,
   EICParams = getDefEICParams(topMost = 1, topMostByReplicate = TRUE),
   EIMParams = getDefEIMParams(topMost = 1, topMostByReplicate = TRUE),
+  MSPLEICParams = getDefMSPLEICParams(),
   specSimParams = getDefSpecSimParams(),
   clearPath = FALSE,
   openReport = TRUE,
@@ -38,6 +39,7 @@ report(
   path = NULL,
   EICParams = getDefEICParams(topMost = 1, topMostByReplicate = TRUE),
   EIMParams = getDefEIMParams(topMost = 1, topMostByReplicate = TRUE),
+  MSPLEICParams = getDefMSPLEICParams(),
   specSimParams = getDefSpecSimParams(),
   clearPath = FALSE,
   openReport = TRUE,
@@ -65,6 +67,9 @@ object. Note that \code{MSPeakLists} must be set if either \code{formulas} or \c
 
 \item{EIMParams}{A named \code{list} with parameters used for extracted ion mobilogram (EIM) creation. See the
 \link[=EIXParams]{EIM parameters} documentation for more details.}
+
+\item{MSPLEICParams}{Parameters for creating EICs from \code{\link{MSPeakLists}}. See the
+\link[=MSPLEICParams]{EIC parameters for MS peak lists} documentation for details.}
 
 \item{specSimParams}{A named \code{list} with parameters that influence the calculation of MS spectra similarities.
 See the \link[=specSimParams]{spectral similarity parameters} documentation for more details.}

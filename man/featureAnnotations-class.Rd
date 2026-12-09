@@ -219,9 +219,9 @@ feature groups for which data is present in this object.
 
 \item \code{length(featureAnnotations)}: Obtain total number of candidates.
 
-\item \code{x[i}: Subset on feature groups.
+\item \code{x = featureAnnotations[i = ANY, j = missing, drop = missing]}: Subset on feature groups.
 
-\item \code{x[[i}: Extracts annotation data for a feature group.
+\item \code{x = featureAnnotations[[i = ANY, j = missing]]}: Extracts annotation data for a feature group.
 
 \item \code{$}: Extracts annotation data for a feature group.
 

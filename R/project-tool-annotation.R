@@ -151,7 +151,6 @@ newProjectAnnotationServer <- function(id, hasSuspects, IMSMode, settings)
                 formulasAlgo = input$formulasAlgo,
                 deconvMSPL = input$deconvMSPL,
                 compoundsAlgo = input$compoundsAlgo,
-                deconvMSPL = input$deconvMSPL,
                 MSLibraryFormat = input$MSLibraryFormat,
                 MSLibraryPath = input$MSLibraryPath,
                 estIDConf = input$estIDConf,

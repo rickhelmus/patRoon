@@ -13,6 +13,19 @@ featuresXCMS3 <- setClass("featuresXCMS3", slots = list(xdata = "ANY"), contains
 setMethod("initialize", "featuresXCMS3",
           function(.Object, ...) callNextMethod(.Object, algorithm = "xcms3", ...))
 
+.featuresXCMS3Schema <- list(
+    class = "featuresXCMS3",
+    version = 1L,
+    description = "Features identified by XCMS (new interface).",
+    include = "features",
+    fields = list(xdata = "any"),
+    optional = "xdata",
+    tables = list()
+)
+.featuresXCMS3Mapping <- list(
+    xdata = list(get = function(x) x@xdata, set = function(x, v) { x@xdata <- v; x })
+)
+
 #' @rdname features-class
 #' @export
 setMethod("delete", "featuresXCMS3", function(obj, i = NULL, j = NULL, ...)

@@ -11,6 +11,17 @@ featuresTable <- setClass("featuresTable", contains = "features")
 
 setMethod("initialize", "featuresTable", function(.Object, ...) callNextMethod(.Object, algorithm = "table", ...))
 
+.featuresTableSchema <- list(
+    class = "featuresTable",
+    version = 1L,
+    description = "Features imported from a table.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresTableMapping <- list()
+
 #' Import features from a table
 #'
 #' This function imports features from a table, which can be either a \code{data frame} or a path to a file with tabular

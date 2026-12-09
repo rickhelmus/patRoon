@@ -72,6 +72,20 @@ featuresPiek <- setClass("featuresPiek", slots = c(mzProfiles = "list", EIMs = "
 setMethod("initialize", "featuresPiek",
           function(.Object, ...) callNextMethod(.Object, algorithm = "piek", ...))
 
+.featuresPiekSchema <- list(
+    class = "featuresPiek",
+    version = 1L,
+    description = "Features identified by piek.",
+    include = "features",
+    fields = list(mzProfiles = "list", EIMs = "list"),
+    optional = c("mzProfiles", "EIMs"),
+    tables = list()
+)
+.featuresPiekMapping <- list(
+    mzProfiles = list(get = function(x) x@mzProfiles, set = function(x, v) { x@mzProfiles <- v; x }),
+    EIMs = list(get = function(x) x@EIMs, set = function(x, v) { x@EIMs <- v; x })
+)
+
 #' @rdname features-class
 #' @export
 setMethod("delete", "featuresPiek", function(obj, i = NULL, j = NULL, ...)

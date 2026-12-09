@@ -58,6 +58,19 @@ featuresKPIC2 <- setClass("featuresKPIC2", slots = list(picsList = "list"), cont
 setMethod("initialize", "featuresKPIC2",
           function(.Object, ...) callNextMethod(.Object, algorithm = "kpic2", ...))
 
+.featuresKPIC2Schema <- list(
+    class = "featuresKPIC2",
+    version = 1L,
+    description = "Features identified by KPIC2.",
+    include = "features",
+    fields = list(picsList = "list"),
+    optional = "picsList",
+    tables = list()
+)
+.featuresKPIC2Mapping <- list(
+    picsList = list(get = function(x) x@picsList, set = function(x, v) { x@picsList <- v; x })
+)
+
 setMethod("reorderAnalyses", "featuresKPIC2", function(obj, anas)
 {
     oldAnas <- analyses(obj)

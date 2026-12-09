@@ -28,6 +28,17 @@ featuresBrukerTASQ <- setClass("featuresBrukerTASQ", contains = "features")
 setMethod("initialize", "featuresBrukerTASQ",
           function(.Object, ...) callNextMethod(.Object, algorithm = "bruker_tasq", ...))
 
+.featuresBrukerTASQSchema <- list(
+    class = "featuresBrukerTASQ",
+    version = 1L,
+    description = "Features imported from Bruker TASQ.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresBrukerTASQMapping <- list()
+
 
 # internally used by TASQ feature groups
 importFeaturesBrukerTASQ <- function(TASQExportFile, analysisInfo)

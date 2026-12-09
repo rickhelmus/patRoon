@@ -12,6 +12,19 @@ featuresXCMS <- setClass("featuresXCMS", slots = list(xs = "ANY"), contains = "f
 setMethod("initialize", "featuresXCMS",
           function(.Object, ...) callNextMethod(.Object, algorithm = "xcms", ...))
 
+.featuresXCMSSchema <- list(
+    class = "featuresXCMS",
+    version = 1L,
+    description = "Features identified by XCMS (legacy interface).",
+    include = "features",
+    fields = list(xs = "any"),
+    optional = "xs",
+    tables = list()
+)
+.featuresXCMSMapping <- list(
+    xs = list(get = function(x) x@xs, set = function(x, v) { x@xs <- v; x })
+)
+
 setMethod("reorderAnalyses", "featuresXCMS", function(obj, anas)
 {
     obj <- callNextMethod()

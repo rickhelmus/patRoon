@@ -48,6 +48,17 @@ featuresSAFD <- setClass("featuresSAFD", contains = "features")
 setMethod("initialize", "featuresSAFD",
           function(.Object, ...) callNextMethod(.Object, algorithm = "safd", ...))
 
+.featuresSAFDSchema <- list(
+    class = "featuresSAFD",
+    version = 1L,
+    description = "Features identified by SAFD.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresSAFDMapping <- list()
+
 makeSAFDCommand <- function(inPath, fileName, cent, mzRange, maxNumbIter, maxTPeakW, resolution,
                             minMSW, RThreshold, minInt, sigIncThreshold, S2N, minPeakWS, centroidMethod, centroidDM)
 {

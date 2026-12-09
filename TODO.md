@@ -1,3 +1,11 @@
+# DEVEL
+
+## Serialization
+
+- cleanup and improve tests
+- check if S4 export should always be optional (when opaqueBlobs=T)
+
+
 # General
 
 - predictTox()/predictRespFactors(): SIRIUS methods don't pass some args to parent method (eg parallel)

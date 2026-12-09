@@ -102,9 +102,31 @@ featuresFromFeatGroups <- setClass("featuresFromFeatGroups", contains = "feature
 setMethod("initialize", "featuresFromFeatGroups",
           function(.Object, ...) callNextMethod(.Object, algorithm = "collapsed_feature_groups", ...))
 
+.featuresFromFeatGroupsSchema <- list(
+    class = "featuresFromFeatGroups",
+    version = 1L,
+    description = "Pseudo features collapsed from compared feature groups.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresFromFeatGroupsMapping <- list()
+
 #' @rdname featureGroups-compare
 #' @export
 featuresConsensus <- setClass("featuresConsensus", contains = "features")
+
+.featuresConsensusSchema <- list(
+    class = "featuresConsensus",
+    version = 1L,
+    description = "Consensus features from compared feature groups.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresConsensusMapping <- list()
 
 #' @rdname featureGroups-compare
 #' @export

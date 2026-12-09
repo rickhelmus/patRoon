@@ -12,6 +12,17 @@ featuresEnviPick <- setClass("featuresEnviPick", contains = "features")
 setMethod("initialize", "featuresEnviPick",
           function(.Object, ...) callNextMethod(.Object, algorithm = "envipick", ...))
 
+.featuresEnviPickSchema <- list(
+    class = "featuresEnviPick",
+    version = 1L,
+    description = "Features identified by enviPick.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresEnviPickMapping <- list()
+
 
 #' Find features using enviPick
 #'

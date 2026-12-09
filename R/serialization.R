@@ -2,6 +2,24 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
+# Classes whose initialize() forces a fixed algorithm must not receive algorithm again (it would be a duplicated
+# argument)
+serConstrFixedAlgo <- function(gen)
+{
+    force(gen)
+    function(fields)
+    {
+        fields$algorithm <- NULL
+        do.call(gen, fields)
+    }
+}
+
+serConstr <- function(gen)
+{
+    force(gen)
+    function(fields) do.call(gen, fields)
+}
+
 # The registry is intentionally closed: each registered class must declare a
 # schema and mapping beside its class, and have a reconstruction codec here.
 .serializationRegistry <- list(
@@ -13,7 +31,77 @@
     featuresOpenMS = list(
         schema = .featuresOpenMSSchema,
         mapping = .featuresOpenMSMapping,
-        construct = \(fields) { fields$algorithm <- NULL; do.call(featuresOpenMS, fields) }
+        construct = serConstrFixedAlgo(featuresOpenMS)
+    ),
+    featuresXCMS3 = list(
+        schema = .featuresXCMS3Schema,
+        mapping = .featuresXCMS3Mapping,
+        construct = serConstrFixedAlgo(featuresXCMS3)
+    ),
+    featuresXCMS = list(
+        schema = .featuresXCMSSchema,
+        mapping = .featuresXCMSMapping,
+        construct = serConstrFixedAlgo(featuresXCMS)
+    ),
+    featuresBruker = list(
+        schema = .featuresBrukerSchema,
+        mapping = .featuresBrukerMapping,
+        construct = serConstrFixedAlgo(featuresBruker)
+    ),
+    featuresBrukerTASQ = list(
+        schema = .featuresBrukerTASQSchema,
+        mapping = .featuresBrukerTASQMapping,
+        construct = serConstrFixedAlgo(featuresBrukerTASQ)
+    ),
+    featuresEnviPick = list(
+        schema = .featuresEnviPickSchema,
+        mapping = .featuresEnviPickMapping,
+        construct = serConstrFixedAlgo(featuresEnviPick)
+    ),
+    featuresKPIC2 = list(
+        schema = .featuresKPIC2Schema,
+        mapping = .featuresKPIC2Mapping,
+        construct = serConstrFixedAlgo(featuresKPIC2)
+    ),
+    featuresPiek = list(
+        schema = .featuresPiekSchema,
+        mapping = .featuresPiekMapping,
+        construct = serConstrFixedAlgo(featuresPiek)
+    ),
+    featuresSAFD = list(
+        schema = .featuresSAFDSchema,
+        mapping = .featuresSAFDMapping,
+        construct = serConstrFixedAlgo(featuresSAFD)
+    ),
+    featuresSIRIUS = list(
+        schema = .featuresSIRIUSSchema,
+        mapping = .featuresSIRIUSMapping,
+        construct = serConstrFixedAlgo(featuresSIRIUS)
+    ),
+    featuresTable = list(
+        schema = .featuresTableSchema,
+        mapping = .featuresTableMapping,
+        construct = serConstrFixedAlgo(featuresTable)
+    ),
+    featuresFromFeatGroups = list(
+        schema = .featuresFromFeatGroupsSchema,
+        mapping = .featuresFromFeatGroupsMapping,
+        construct = serConstrFixedAlgo(featuresFromFeatGroups)
+    ),
+    featuresConsensus = list(
+        schema = .featuresConsensusSchema,
+        mapping = .featuresConsensusMapping,
+        construct = serConstr(featuresConsensus)
+    ),
+    featuresSet = list(
+        schema = .featuresSetSchema,
+        mapping = .featuresSetMapping,
+        construct = serConstr(featuresSet)
+    ),
+    featuresUnset = list(
+        schema = .featuresUnsetSchema,
+        mapping = .featuresUnsetMapping,
+        construct = serConstr(featuresUnset)
     )
 )
 
@@ -46,7 +134,7 @@ serializationMapping <- function(class)
     mapping
 }
 
-jsonEncodeValue <- function(x)
+jsonEncodeValue <- function(x, opaqueBlobs = TRUE)
 {
     if (is.null(x))
         return(list(`$Rtype` = "null"))
@@ -62,11 +150,19 @@ jsonEncodeValue <- function(x)
             else
                 length(rn)
         }
-        return(list(`$Rtype` = "table", columns = lapply(x, jsonEncodeValue), names = names(x),
-                    types = lapply(x, typeof), nrow = n))
+        return(list(`$Rtype` = "table", columns = lapply(x, jsonEncodeValue, opaqueBlobs = opaqueBlobs),
+                    names = names(x), types = lapply(x, typeof), nrow = n))
+    }
+    if (isS4(x))
+    {
+        # opaque binary payload (eg xcms objects in ANY slots); can be skipped with opaqueBlobs=FALSE
+        if (!opaqueBlobs)
+            return(list(`$Rtype` = "null"))
+        return(list(`$Rtype` = "s4", class = class(x)[1],
+                    data = jsonlite::base64_enc(serialize(x, connection = NULL, ascii = FALSE))))
     }
     if (checkmate::testList(x))
-        return(lapply(x, jsonEncodeValue))
+        return(lapply(x, jsonEncodeValue, opaqueBlobs = opaqueBlobs))
     cls <- class(x)
     if (is.factor(x)) x <- as.character(x)
     if (length(x) == 0)
@@ -85,6 +181,8 @@ jsonDecodeValue <- function(x)
 {
     if (checkmate::testList(x) && identical(x$`$Rtype`, "null"))
         return(NULL)
+    if (checkmate::testList(x) && identical(x$`$Rtype`, "s4"))
+        return(unserialize(jsonlite::base64_dec(x$data)))
     if (checkmate::testList(x) && identical(x$`$Rtype`, "NA"))
         return(switch(x$type, logical = NA, integer = NA_integer_, double = NA_real_, character = NA_character_, NA))
     if (checkmate::testList(x) && identical(x$`$Rtype`, "vector"))
@@ -154,6 +252,8 @@ validateSerializedValue <- function(value, type, name)
         character = checkmate::testCharacter(value),
         string = checkmate::testString(value, na.ok = FALSE),
         logical = checkmate::testFlag(value),
+        list = checkmate::testList(value),
+        any = TRUE,
         TRUE) # UNDONE: or FALSE?
     if (!ok)
         stop("Invalid value for declared field '", name, "' (expected ", type, ")", call. = FALSE)
@@ -213,30 +313,34 @@ upgradeSerializedObject <- function(document, schema)
     return(document)
 }
 
-#' Serialize supported feature objects to JSON
+#' Serialize supported workflow objects to JSON
 #'
-#' Uses class schemas and mappings to encode registered feature objects.
-#' Declared core columns are validated while additional algorithm-specific
+#' Uses class schemas and mappings to encode registered workflow objects (currently all concrete
+#' \code{features} classes). Declared core columns are validated while additional algorithm-specific
 #' columns are retained. Typed missing values and
 #' NULL are encoded with explicit sentinels. Objects can be reconstructed when
 #' their registered class declares a constructor.
-#' @param object A registered feature object.
+#' @param object A registered workflow object.
 #' @param pretty Format JSON for readability.
+#' @param opaqueBlobs If \code{TRUE} (default), S4 objects (\emph{e.g.} vendor objects stored in
+#'   \code{ANY} slots such as \code{featuresXCMS3}'s \code{xdata}) are encoded as an opaque base64
+#'   blob so they round-trip losslessly. If \code{FALSE}, they are encoded as \code{NULL}.
 #' @return A character scalar containing JSON.
 #' @export
-serializeObj <- function(object, pretty = FALSE)
+serializeObj <- function(object, pretty = FALSE, opaqueBlobs = TRUE)
 {
     checkmate::assertClass(object, "workflowStep")
+    checkmate::assertFlag(opaqueBlobs)
     cls <- class(object)[1]
     schema <- serializationSchema(cls)
     mapping <- serializationMapping(cls)
-    fields <- lapply(mapping, \(m) jsonEncodeValue(m$get(object)))
+    fields <- lapply(mapping, \(m) jsonEncodeValue(m$get(object), opaqueBlobs = opaqueBlobs))
     validateSerializedFields(lapply(fields, jsonDecodeValue), schema)
     doc <- list(class = cls, version = schema$version, description = schema$description, fields = fields)
     return(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null", pretty = pretty))
 }
 
-#' Deserialize supported feature objects from JSON
+#' Deserialize supported workflow objects from JSON
 #'
 #' Validates document version, schema fields, and declared columns before
 #' reconstruction. The registered class must declare a reconstruction constructor.

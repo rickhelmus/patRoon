@@ -13,6 +13,17 @@ featuresSIRIUS <- setClass("featuresSIRIUS", contains = "features")
 setMethod("initialize", "featuresSIRIUS",
           function(.Object, ...) callNextMethod(.Object, algorithm = "sirius", ...))
 
+.featuresSIRIUSSchema <- list(
+    class = "featuresSIRIUS",
+    version = 1L,
+    description = "Features identified by SIRIUS.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresSIRIUSMapping <- list()
+
 #' Find features using SIRIUS
 #'
 #' Uses \href{https://bio.informatik.uni-jena.de/software/sirius/}{SIRIUS} to find features.

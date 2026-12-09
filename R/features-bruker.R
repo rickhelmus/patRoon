@@ -17,6 +17,17 @@ featuresBruker <- setClass("featuresBruker", contains = "features")
 setMethod("initialize", "featuresBruker",
           function(.Object, ...) callNextMethod(.Object, algorithm = "bruker_da", ...))
 
+.featuresBrukerSchema <- list(
+    class = "featuresBruker",
+    version = 1L,
+    description = "Features identified by Bruker DataAnalysis.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresBrukerMapping <- list()
+
 #' Find features using Bruker DataAnalysis
 #'
 #' Uses the 'Find Molecular Features' (FMF) algorithm of Bruker DataAnalysis vendor software to find features.

@@ -87,6 +87,17 @@ doMakeFeaturesSet <- function(featuresList, adducts)
 #' @export
 featuresSet <- setClass("featuresSet", contains = "features")
 
+.featuresSetSchema <- list(
+    class = "featuresSet",
+    version = 1L,
+    description = "Features combined into a set workflow.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresSetMapping <- list()
+
 #' @rdname features-class
 #' @export
 setMethod("sets", "featuresSet", function(obj) unique(analysisInfo(obj)$set))
@@ -187,6 +198,17 @@ setMethod("makeSet", "featuresSet", function(obj, ...)
 #' @rdname features-class
 #' @export
 featuresUnset <- setClass("featuresUnset", contains = "features")
+
+.featuresUnsetSchema <- list(
+    class = "featuresUnset",
+    version = 1L,
+    description = "Features from a set workflow converted back to per-set (ionized) features.",
+    include = "features",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featuresUnsetMapping <- list()
 
 #' @rdname features-class
 #' @export

@@ -174,7 +174,8 @@ sanitizeMSLibrary <- function(lib, prefCalcChemProps, neutralChemProps, potAdduc
         # UNDONE: this is rather slow... MassBank has SPLASH values, so not that important...
         printf("Calculating missing SPLASH values...\n")
         checkPackage("splashR", "berlinguyinca/spectra-hash", "splashR")
-        lib$records[is.na(SPLASH), SPLASH := withProg(.N, FALSE, sapply(lib$spectra, function(sp)
+        whNA <- which(is.na(lib$records$SPLASH))
+        lib$records[whNA, SPLASH := withProg(.N, FALSE, sapply(lib$spectra[whNA], function(sp)
         {
             doProgress()
             splashR::getSplash(sp)

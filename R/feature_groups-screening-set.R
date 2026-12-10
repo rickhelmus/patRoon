@@ -146,6 +146,20 @@ featureGroupsScreeningSet <- setClass("featureGroupsScreeningSet",
 setMethod("initialize", "featureGroupsScreeningSet",
           function(.Object, ...) callNextMethod(.Object, algorithm = "screening-set", ...))
 
+.featureGroupsScreeningSetSchema <- list(
+    class = "featureGroupsScreeningSet",
+    version = 1L,
+    description = "Feature groups with suspect screening results combined into sets.",
+    include = "featureGroupsSet",
+    fields = list(screenInfo = "table", MS2QuantMeta = "list"),
+    optional = c("screenInfo", "MS2QuantMeta"),
+    tables = list(screenInfo = list(columns = list(), additional = TRUE))
+)
+.featureGroupsScreeningSetMapping <- list(
+    screenInfo = list(get = function(x) x@screenInfo, set = function(x, v) { x@screenInfo <- v; x }),
+    MS2QuantMeta = list(get = function(x) x@MS2QuantMeta, set = function(x, v) { x@MS2QuantMeta <- v; x })
+)
+
 setMethod("clearMobilities", "featureGroupsScreeningSet", doFGroupScreeningClearMobilities)
 
 #' @rdname featureGroupsScreening-class
@@ -525,6 +539,17 @@ setMethod("screenSuspectsP", "featureGroupsScreeningSet", function(obj, param = 
 #' @export
 featureGroupsSetScreeningUnset <- setClass("featureGroupsSetScreeningUnset",
                                            contains = "featureGroupsScreening")
+
+.featureGroupsSetScreeningUnsetSchema <- list(
+    class = "featureGroupsSetScreeningUnset",
+    version = 1L,
+    description = "Screened feature groups from a single set (unset).",
+    include = "featureGroupsScreening",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featureGroupsSetScreeningUnsetMapping <- list()
 
 #' @rdname featureGroupsScreening-class
 #' @export

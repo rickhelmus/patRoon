@@ -11,6 +11,17 @@ featureGroupsBrukerTASQ <- setClass("featureGroupsBrukerTASQ", contains = "featu
 setMethod("initialize", "featureGroupsBrukerTASQ",
           function(.Object, ...) callNextMethod(.Object, algorithm = "bruker_tasq", ...))
 
+.featureGroupsBrukerTASQSchema <- list(
+    class = "featureGroupsBrukerTASQ",
+    version = 1L,
+    description = "Feature groups imported from Bruker TASQ.",
+    include = "featureGroups",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featureGroupsBrukerTASQMapping <- list()
+
 #' Imports feature groups from Bruker TASQ
 #'
 #' Imports screening results from Bruker TASQ as feature groups.

@@ -14,6 +14,19 @@ featureGroupsXCMS3 <- setClass("featureGroupsXCMS3", slots = c(xdata = "ANY"), c
 setMethod("initialize", "featureGroupsXCMS3",
           function(.Object, ...) callNextMethod(.Object, algorithm = "xcms3", ...))
 
+.featureGroupsXCMS3Schema <- list(
+    class = "featureGroupsXCMS3",
+    version = 1L,
+    description = "Feature groups obtained with XCMS (new interface).",
+    include = "featureGroups",
+    fields = list(xdata = "any"),
+    optional = "xdata",
+    tables = list()
+)
+.featureGroupsXCMS3Mapping <- list(
+    xdata = list(get = function(x) x@xdata, set = function(x, v) { x@xdata <- v; x })
+)
+
 
 #' Group features using XCMS (new interface)
 #'

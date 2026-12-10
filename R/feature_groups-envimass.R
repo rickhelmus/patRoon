@@ -17,6 +17,17 @@ featureGroupsEnviMass <- setClass("featureGroupsEnviMass", contains = "featureGr
 setMethod("initialize", "featureGroupsEnviMass",
           function(.Object, ...) callNextMethod(.Object, algorithm = "envimass", ...))
 
+.featureGroupsEnviMassSchema <- list(
+    class = "featureGroupsEnviMass",
+    version = 1L,
+    description = "Feature groups imported from enviMass.",
+    include = "featureGroups",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featureGroupsEnviMassMapping <- list()
+
 
 #' Imports feature groups from enviMass
 #'

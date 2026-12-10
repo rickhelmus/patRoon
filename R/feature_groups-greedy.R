@@ -13,6 +13,17 @@ featureGroupsGreedy <- setClass("featureGroupsGreedy", contains = "featureGroups
 setMethod("initialize", "featureGroupsGreedy",
           function(.Object, ...) callNextMethod(.Object, algorithm = "greedy", ...))
 
+.featureGroupsGreedySchema <- list(
+    class = "featureGroupsGreedy",
+    version = 1L,
+    description = "Feature groups obtained with the greedy grouping algorithm.",
+    include = "featureGroups",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featureGroupsGreedyMapping <- list()
+
 #' Group features using greedy algorithm
 #'
 #' Group features using a greedy algorithm that maximizes group scores based on retention time, m/z, mobility, and

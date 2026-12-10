@@ -45,6 +45,20 @@ featureGroupsScreening <- setClass("featureGroupsScreening",
 setMethod("initialize", "featureGroupsScreening",
           function(.Object, ...) callNextMethod(.Object, algorithm = "screening", ...))
 
+.featureGroupsScreeningSchema <- list(
+    class = "featureGroupsScreening",
+    version = 1L,
+    description = "Feature groups with suspect screening results.",
+    include = "featureGroups",
+    fields = list(screenInfo = "table", MS2QuantMeta = "list"),
+    optional = c("screenInfo", "MS2QuantMeta"),
+    tables = list(screenInfo = list(columns = list(), additional = TRUE))
+)
+.featureGroupsScreeningMapping <- list(
+    screenInfo = list(get = function(x) x@screenInfo, set = function(x, v) { x@screenInfo <- v; x }),
+    MS2QuantMeta = list(get = function(x) x@MS2QuantMeta, set = function(x, v) { x@MS2QuantMeta <- v; x })
+)
+
 setMethod("clearMobilities", "featureGroupsScreening", doFGroupScreeningClearMobilities)
 
 #' @describeIn featureGroupsScreening Returns a table with screening information

@@ -14,6 +14,23 @@ serConstrFixedAlgo <- function(gen)
     }
 }
 
+# Same as serConstrFixedAlgo, but restores the serialized algorithm afterwards: some classes (eg
+# featureGroupsSetScreeningUnset) force a base algorithm in initialize() while their actual algorithm carries a
+# derived suffix (eg "..._unset")
+serConstrFixedAlgoRestore <- function(gen)
+{
+    force(gen)
+    function(fields)
+    {
+        algo <- fields$algorithm
+        fields$algorithm <- NULL
+        obj <- do.call(gen, fields)
+        if (!is.null(algo))
+            obj@algorithm <- algo
+        obj
+    }
+}
+
 serConstr <- function(gen)
 {
     force(gen)
@@ -102,6 +119,91 @@ serConstr <- function(gen)
         schema = .featuresUnsetSchema,
         mapping = .featuresUnsetMapping,
         construct = serConstr(featuresUnset)
+    ),
+    featureGroups = list(
+        schema = .featureGroupsJSONSchema,
+        mapping = .featureGroupsJSONMapping,
+        construct = NULL
+    ),
+    featureGroupsBruker = list(
+        schema = .featureGroupsBrukerSchema,
+        mapping = .featureGroupsBrukerMapping,
+        construct = serConstrFixedAlgo(featureGroupsBruker)
+    ),
+    featureGroupsEnviMass = list(
+        schema = .featureGroupsEnviMassSchema,
+        mapping = .featureGroupsEnviMassMapping,
+        construct = serConstrFixedAlgo(featureGroupsEnviMass)
+    ),
+    featureGroupsGreedy = list(
+        schema = .featureGroupsGreedySchema,
+        mapping = .featureGroupsGreedyMapping,
+        construct = serConstrFixedAlgo(featureGroupsGreedy)
+    ),
+    featureGroupsKPIC2 = list(
+        schema = .featureGroupsKPIC2Schema,
+        mapping = .featureGroupsKPIC2Mapping,
+        construct = serConstrFixedAlgo(featureGroupsKPIC2)
+    ),
+    featureGroupsOpenMS = list(
+        schema = .featureGroupsOpenMSSchema,
+        mapping = .featureGroupsOpenMSMapping,
+        construct = serConstrFixedAlgo(featureGroupsOpenMS)
+    ),
+    featureGroupsSIRIUS = list(
+        schema = .featureGroupsSIRIUSSchema,
+        mapping = .featureGroupsSIRIUSMapping,
+        construct = serConstrFixedAlgo(featureGroupsSIRIUS)
+    ),
+    featureGroupsTable = list(
+        schema = .featureGroupsTableSchema,
+        mapping = .featureGroupsTableMapping,
+        construct = serConstrFixedAlgo(featureGroupsTable)
+    ),
+    featureGroupsBrukerTASQ = list(
+        schema = .featureGroupsBrukerTASQSchema,
+        mapping = .featureGroupsBrukerTASQMapping,
+        construct = serConstrFixedAlgo(featureGroupsBrukerTASQ)
+    ),
+    featureGroupsXCMS = list(
+        schema = .featureGroupsXCMSSchema,
+        mapping = .featureGroupsXCMSMapping,
+        construct = serConstrFixedAlgo(featureGroupsXCMS)
+    ),
+    featureGroupsXCMS3 = list(
+        schema = .featureGroupsXCMS3Schema,
+        mapping = .featureGroupsXCMS3Mapping,
+        construct = serConstrFixedAlgo(featureGroupsXCMS3)
+    ),
+    featureGroupsSet = list(
+        schema = .featureGroupsSetSchema,
+        mapping = .featureGroupsSetMapping,
+        construct = serConstr(featureGroupsSet)
+    ),
+    featureGroupsUnset = list(
+        schema = .featureGroupsUnsetSchema,
+        mapping = .featureGroupsUnsetMapping,
+        construct = serConstr(featureGroupsUnset)
+    ),
+    featureGroupsConsensus = list(
+        schema = .featureGroupsConsensusSchema,
+        mapping = .featureGroupsConsensusMapping,
+        construct = serConstr(featureGroupsConsensus)
+    ),
+    featureGroupsScreening = list(
+        schema = .featureGroupsScreeningSchema,
+        mapping = .featureGroupsScreeningMapping,
+        construct = serConstrFixedAlgo(featureGroupsScreening)
+    ),
+    featureGroupsScreeningSet = list(
+        schema = .featureGroupsScreeningSetSchema,
+        mapping = .featureGroupsScreeningSetMapping,
+        construct = serConstrFixedAlgo(featureGroupsScreeningSet)
+    ),
+    featureGroupsSetScreeningUnset = list(
+        schema = .featureGroupsSetScreeningUnsetSchema,
+        mapping = .featureGroupsSetScreeningUnsetMapping,
+        construct = serConstrFixedAlgoRestore(featureGroupsSetScreeningUnset)
     )
 )
 
@@ -138,6 +240,10 @@ jsonEncodeValue <- function(x, opaqueBlobs = TRUE)
 {
     if (is.null(x))
         return(list(`$Rtype` = "null"))
+    # nested workflow objects (eg the features slot of featureGroups): encode as a full embedded document so they
+    # round-trip through their own registry entry; must precede the isS4 branch as all workflow objects are S4
+    if (inherits(x, "workflowStep"))
+        return(c(list(`$Rtype` = "workflow"), encodeWorkflowDoc(x, opaqueBlobs = opaqueBlobs)))
     if (checkmate::testDataFrame(x))
     {
         n <- if (length(names(x)))
@@ -179,6 +285,11 @@ jsonEncodeValue <- function(x, opaqueBlobs = TRUE)
 
 jsonDecodeValue <- function(x)
 {
+    if (checkmate::testList(x) && identical(x$`$Rtype`, "workflow"))
+    {
+        x$`$Rtype` <- NULL
+        return(reconstructWorkflowDoc(x))
+    }
     if (checkmate::testList(x) && identical(x$`$Rtype`, "null"))
         return(NULL)
     if (checkmate::testList(x) && identical(x$`$Rtype`, "s4"))
@@ -252,7 +363,9 @@ validateSerializedValue <- function(value, type, name)
         character = checkmate::testCharacter(value),
         string = checkmate::testString(value, na.ok = FALSE),
         logical = checkmate::testFlag(value),
+        logChar = checkmate::testCharacter(value, len = 1L, any.missing = FALSE) || checkmate::testFlag(value),
         list = checkmate::testList(value),
+        workflow = checkmate::testClass(value, "workflowStep"),
         any = TRUE,
         TRUE) # UNDONE: or FALSE?
     if (!ok)
@@ -313,13 +426,42 @@ upgradeSerializedObject <- function(document, schema)
     return(document)
 }
 
+# Encode a registered workflow object into a document list (class/version/description/fields) with JSON-encoded
+# fields. Nested workflow objects (eg featureGroups' features slot) are encoded recursively via jsonEncodeValue.
+encodeWorkflowDoc <- function(object, opaqueBlobs = TRUE)
+{
+    cls <- class(object)[1]
+    schema <- serializationSchema(cls)
+    mapping <- serializationMapping(cls)
+    fields <- lapply(mapping, \(m) jsonEncodeValue(m$get(object), opaqueBlobs = opaqueBlobs))
+    validateSerializedFields(lapply(fields, jsonDecodeValue), schema)
+    list(class = cls, version = schema$version, description = schema$description, fields = fields)
+}
+
+# Reconstruct a registered workflow object from an (already parsed) document list.
+reconstructWorkflowDoc <- function(doc)
+{
+    if (is.null(doc$class))
+        stop("Unknown serialized class", call. = FALSE)
+    schema <- serializationSchema(doc$class)
+    doc <- upgradeSerializedObject(doc, schema)
+    fields <- lapply(doc$fields, jsonDecodeValue)
+    validateSerializedFields(fields, schema)
+    constructor <- .serializationRegistry[[doc$class]]$construct
+    if (!checkmate::testFunction(constructor))
+        stop("Serialized class cannot be instantiated: ", doc$class, call. = FALSE)
+    constructor(fields)
+}
+
 #' Serialize supported workflow objects to JSON
 #'
 #' Uses class schemas and mappings to encode registered workflow objects (currently all concrete
-#' \code{features} classes). Declared core columns are validated while additional algorithm-specific
-#' columns are retained. Typed missing values and
+#' \code{features} and \code{featureGroups} classes). Declared core columns are validated while additional
+#' algorithm-specific columns are retained. Typed missing values and
 #' NULL are encoded with explicit sentinels. Objects can be reconstructed when
-#' their registered class declares a constructor.
+#' their registered class declares a constructor. Nested workflow objects (\emph{e.g.} the
+#' \code{features} object embedded in a \code{featureGroups} object) are encoded recursively as an embedded
+#' document and reconstructed as well.
 #' @param object A registered workflow object.
 #' @param pretty Format JSON for readability.
 #' @param opaqueBlobs If \code{TRUE} (default), S4 objects (\emph{e.g.} vendor objects stored in
@@ -331,19 +473,15 @@ serializeObj <- function(object, pretty = FALSE, opaqueBlobs = TRUE)
 {
     checkmate::assertClass(object, "workflowStep")
     checkmate::assertFlag(opaqueBlobs)
-    cls <- class(object)[1]
-    schema <- serializationSchema(cls)
-    mapping <- serializationMapping(cls)
-    fields <- lapply(mapping, \(m) jsonEncodeValue(m$get(object), opaqueBlobs = opaqueBlobs))
-    validateSerializedFields(lapply(fields, jsonDecodeValue), schema)
-    doc <- list(class = cls, version = schema$version, description = schema$description, fields = fields)
+    doc <- encodeWorkflowDoc(object, opaqueBlobs = opaqueBlobs)
     return(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null", pretty = pretty))
 }
 
 #' Deserialize supported workflow objects from JSON
 #'
 #' Validates document version, schema fields, and declared columns before
-#' reconstruction. The registered class must declare a reconstruction constructor.
+#' reconstruction. The registered class must declare a reconstruction constructor. Embedded workflow
+#' objects (see \code{\link{serializeObj}}) are reconstructed recursively.
 #' @param json JSON text or path to a JSON file.
 #' @return A reconstructed object of the registered class.
 #' @export
@@ -353,14 +491,5 @@ deserializeObj <- function(json)
     if (file.exists(json))
         json <- paste(readLines(json, warn = FALSE), collapse = "\n")
     doc <- jsonlite::fromJSON(json, simplifyVector = FALSE)
-    if (is.null(doc$class))
-        stop("Unknown serialized class", call. = FALSE)
-    schema <- serializationSchema(doc$class)
-    doc <- upgradeSerializedObject(doc, schema)
-    fields <- lapply(doc$fields, jsonDecodeValue)
-    validateSerializedFields(fields, schema)
-    constructor <- .serializationRegistry[[doc$class]]$construct
-    if (!checkmate::testFunction(constructor))
-        stop("Serialized class cannot be instantiated: ", doc$class, call. = FALSE)
-    return(constructor(fields))
+    reconstructWorkflowDoc(doc)
 }

@@ -14,6 +14,19 @@ featureGroupsKPIC2 <- setClass("featureGroupsKPIC2", slots = c(picsSetGrouped = 
 setMethod("initialize", "featureGroupsKPIC2",
           function(.Object, ...) callNextMethod(.Object, algorithm = "kpic2", ...))
 
+.featureGroupsKPIC2Schema <- list(
+    class = "featureGroupsKPIC2",
+    version = 1L,
+    description = "Feature groups obtained with KPIC2.",
+    include = "featureGroups",
+    fields = list(picsSetGrouped = "list"),
+    optional = "picsSetGrouped",
+    tables = list()
+)
+.featureGroupsKPIC2Mapping <- list(
+    picsSetGrouped = list(get = function(x) x@picsSetGrouped, set = function(x, v) { x@picsSetGrouped <- v; x })
+)
+
 #' Group features using KPIC2
 #'
 #' Uses the the \href{https://github.com/hcji/KPIC2}{KPIC2} \R package for grouping of features.

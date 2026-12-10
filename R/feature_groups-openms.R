@@ -14,6 +14,17 @@ featureGroupsOpenMS <- setClass("featureGroupsOpenMS", contains = "featureGroups
 setMethod("initialize", "featureGroupsOpenMS",
           function(.Object, ...) callNextMethod(.Object, algorithm = "openms", ...))
 
+.featureGroupsOpenMSSchema <- list(
+    class = "featureGroupsOpenMS",
+    version = 1L,
+    description = "Feature groups obtained with OpenMS.",
+    include = "featureGroups",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featureGroupsOpenMSMapping <- list()
+
 
 #' Group features using OpenMS
 #'

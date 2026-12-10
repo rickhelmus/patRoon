@@ -53,6 +53,23 @@ featureGroupsSet <- setClass("featureGroupsSet",
                                        annotationsChanged = "list"),
                              contains = "featureGroups")
 
+.featureGroupsSetSchema <- list(
+    class = "featureGroupsSet",
+    version = 1L,
+    description = "Feature groups combined into sets.",
+    include = "featureGroups",
+    fields = list(groupAlgo = "character", groupArgs = "list", groupVerbose = "logChar",
+                  annotationsChanged = "list"),
+    optional = c("groupAlgo", "groupArgs", "groupVerbose", "annotationsChanged"),
+    tables = list()
+)
+.featureGroupsSetMapping <- list(
+    groupAlgo = list(get = function(x) x@groupAlgo, set = function(x, v) { x@groupAlgo <- v; x }),
+    groupArgs = list(get = function(x) x@groupArgs, set = function(x, v) { x@groupArgs <- v; x }),
+    groupVerbose = list(get = function(x) x@groupVerbose, set = function(x, v) { x@groupVerbose <- v; x }),
+    annotationsChanged = list(get = function(x) x@annotationsChanged, set = function(x, v) { x@annotationsChanged <- v; x })
+)
+
 #' @rdname featureGroups-class
 #' @export
 setMethod("sets", "featureGroupsSet", function(obj) sets(getFeatures(obj)))
@@ -481,6 +498,17 @@ setMethod("makeSet", "featureGroupsSet", function(obj, ...)
 #' @rdname featureGroups-class
 #' @export
 featureGroupsUnset <- setClass("featureGroupsUnset", contains = "featureGroups")
+
+.featureGroupsUnsetSchema <- list(
+    class = "featureGroupsUnset",
+    version = 1L,
+    description = "Feature groups from a single set (unset).",
+    include = "featureGroups",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featureGroupsUnsetMapping <- list()
 
 #' @rdname featureGroups-class
 #' @export

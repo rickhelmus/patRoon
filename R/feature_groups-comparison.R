@@ -132,6 +132,17 @@ featuresConsensus <- setClass("featuresConsensus", contains = "features")
 #' @export
 featureGroupsConsensus <- setClass("featureGroupsConsensus", contains = "featureGroups")
 
+.featureGroupsConsensusSchema <- list(
+    class = "featureGroupsConsensus",
+    version = 1L,
+    description = "Consensus feature groups from a comparison.",
+    include = "featureGroups",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featureGroupsConsensusMapping <- list()
+
 
 # pseudo features: feature groups are converted to features by averaging their
 # intensities. Given feature group objects are then considered as an 'analysis'.

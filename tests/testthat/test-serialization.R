@@ -217,6 +217,160 @@ test_that("class-specific slots round-trip (xcms3/xcms blobs, kpic2 picsList, pi
     expect_identical(out@EIMs, obj@EIMs)
 })
 
+test_that("all concrete featureGroups classes are registered (except unused featureGroupsIMS)", {
+    classes <- c("featureGroupsBruker", "featureGroupsEnviMass", "featureGroupsGreedy", "featureGroupsKPIC2",
+                 "featureGroupsOpenMS", "featureGroupsSIRIUS", "featureGroupsTable", "featureGroupsBrukerTASQ",
+                 "featureGroupsXCMS", "featureGroupsXCMS3", "featureGroupsSet", "featureGroupsUnset",
+                 "featureGroupsConsensus", "featureGroupsScreening", "featureGroupsScreeningSet",
+                 "featureGroupsSetScreeningUnset")
+    for (cls in classes)
+    {
+        expect_true(is.list(serializationSchema(cls)), info = cls)
+        expect_true(is.list(serializationMapping(cls)), info = cls)
+        expect_true(checkmate::testFunction(.serializationRegistry[[cls]]$construct), info = cls)
+        sch <- serializationSchema(cls)
+        expect_true(all(c("groups", "groupInfo", "features", "ftindex", "algorithm") %in% names(sch$fields)),
+                    info = cls)
+    }
+    expect_null(.serializationRegistry$featureGroups$construct) # base class stays non-instantiable
+    expect_error(serializationSchema("featureGroupsIMS"), "Unsupported serialized class")
+})
+
+makeMinimalFGroups <- function(gen, featGen = featuresOpenMS, ...)
+{
+    ai <- data.table::data.table(analysis = "a")
+    ft <- data.table::data.table(mz = 1, ret = 2, intensity = 3)
+    feat <- featGen(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
+                    hasIMS = FALSE, fromIMS = FALSE)
+    gen(groups = data.table::data.table(G1 = 3), groupInfo = data.table::data.table(group = "G1", ret = 2, mz = 1),
+        features = feat, ftindex = data.table::data.table(G1 = 1L), ...)
+}
+
+test_that("featureGroups round-trip with embedded features object", {
+    for (case in list(list(gen = featureGroupsOpenMS, algo = "openms"),
+                      list(gen = featureGroupsXCMS3, algo = "xcms3"),
+                      list(gen = featureGroupsXCMS, algo = "xcms"),
+                      list(gen = featureGroupsGreedy, algo = "greedy"),
+                      list(gen = featureGroupsTable, algo = "table")))
+    {
+        obj <- makeMinimalFGroups(case$gen)
+        out <- deserializeObj(serializeObj(obj))
+        expect_true(is(out, class(obj)[1]), info = case$algo)
+        expect_identical(algorithm(out), case$algo, info = case$algo)
+        expect_identical(out@groups, obj@groups, info = case$algo)
+        expect_identical(out@groupInfo, obj@groupInfo, info = case$algo)
+        expect_identical(out@ftindex, obj@ftindex, info = case$algo)
+        expect_s4_class(getFeatures(out), "featuresOpenMS")
+        expect_identical(analysisInfo(getFeatures(out)), analysisInfo(getFeatures(obj)), info = case$algo)
+        expect_identical(featureTable(getFeatures(out)), featureTable(getFeatures(obj)), info = case$algo)
+    }
+})
+
+test_that("featureGroups workflow sentinel embeds and reconstructs the nested document", {
+    obj <- makeMinimalFGroups(featureGroupsOpenMS)
+    enc <- jsonEncodeValue(obj@features)
+    expect_identical(enc$`$Rtype`, "workflow")
+    expect_identical(enc$class, "featuresOpenMS")
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    expect_identical(doc$fields$features$`$Rtype`, "workflow")
+    expect_identical(doc$fields$features$class, "featuresOpenMS")
+    # tampering the nested class must fail through the registry
+    doc$fields$features$class <- "compounds"
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Unsupported serialized class")
+})
+
+test_that("featureGroups class-specific slots round-trip", {
+    s4 <- methods::setClass("dummyFGBlob", slots = c(v = "numeric"))()
+    s4@v <- 7
+
+    obj <- makeMinimalFGroups(featureGroupsXCMS3, xdata = s4)
+    out <- deserializeObj(serializeObj(obj))
+    expect_s4_class(out@xdata, "dummyFGBlob")
+    expect_identical(out@xdata@v, 7)
+
+    # blob omitted from JSON -> NULL slot
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$xdata <- NULL
+    out <- deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null"))
+    expect_null(out@xdata)
+    expect_identical(algorithm(out), "xcms3")
+
+    # opaqueBlobs=FALSE -> NULL slot
+    out <- deserializeObj(serializeObj(obj, opaqueBlobs = FALSE))
+    expect_null(out@xdata)
+
+    obj <- makeMinimalFGroups(featureGroupsXCMS, xs = s4)
+    out <- deserializeObj(serializeObj(obj))
+    expect_s4_class(out@xs, "dummyFGBlob")
+    expect_identical(out@xs@v, 7)
+
+    obj <- makeMinimalFGroups(featureGroupsKPIC2, picsSetGrouped = list(a = data.table::data.table(idx = 1L)))
+    out <- deserializeObj(serializeObj(obj))
+    expect_identical(out@picsSetGrouped, obj@picsSetGrouped)
+
+    obj <- makeMinimalFGroups(featureGroupsSIRIUS, groupInfoSIR = data.table::data.table(group = "G1", score = 0.9))
+    out <- deserializeObj(serializeObj(obj))
+    expect_identical(out@groupInfoSIR, obj@groupInfoSIR)
+})
+
+test_that("featureGroups set-derived classes keep algorithm and set slots", {
+    base <- list(groups = data.table::data.table(G1 = 3),
+                 groupInfo = data.table::data.table(group = "G1", ret = 2, mz = 1),
+                 ftindex = data.table::data.table(G1 = 1L))
+    ai <- data.table::data.table(analysis = "a", set = "S1")
+    ft <- data.table::data.table(mz = 1, ret = 2, intensity = 3)
+    feat <- featuresSet(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
+                        hasIMS = FALSE, fromIMS = FALSE, algorithm = "openms-set")
+
+    obj <- do.call(featureGroupsSet,
+                   c(base, list(features = feat, algorithm = "openms-set", groupAlgo = "openms",
+                                groupArgs = list(ppm = 5), groupVerbose = TRUE)))
+    out <- deserializeObj(serializeObj(obj))
+    expect_s4_class(out, "featureGroupsSet")
+    expect_identical(algorithm(out), "openms-set")
+    expect_identical(out@groupAlgo, "openms")
+    expect_identical(out@groupArgs, list(ppm = 5))
+    expect_identical(out@groupVerbose, TRUE)
+    expect_s4_class(getFeatures(out), "featuresSet")
+    expect_identical(algorithm(getFeatures(out)), "openms-set")
+
+    for (gen in list(featureGroupsUnset, featureGroupsConsensus))
+    {
+        obj <- do.call(gen, c(base, list(features = feat, algorithm = "openms_unset")))
+        out <- deserializeObj(serializeObj(obj))
+        expect_true(is(out, class(obj)[1]))
+        expect_identical(algorithm(out), "openms_unset")
+    }
+})
+
+test_that("screening featureGroups classes round-trip with their slots and algorithms", {
+    sInfo <- data.table::data.table(group = "G1", suspect = "A", score = 0.5)
+    obj <- makeMinimalFGroups(featureGroupsScreening, screenInfo = sInfo, MS2QuantMeta = list(a = 1L))
+    out <- deserializeObj(serializeObj(obj))
+    expect_s4_class(out, "featureGroupsScreening")
+    expect_identical(algorithm(out), "screening")
+    expect_identical(out@screenInfo, sInfo)
+    expect_identical(out@MS2QuantMeta, list(a = 1L))
+
+    obj <- makeMinimalFGroups(featureGroupsScreeningSet, screenInfo = sInfo, MS2QuantMeta = list(a = 1L),
+                              groupAlgo = "openms", groupArgs = list(), groupVerbose = FALSE)
+    out <- deserializeObj(serializeObj(obj))
+    expect_s4_class(out, "featureGroupsScreeningSet")
+    expect_identical(algorithm(out), "screening-set")
+    expect_identical(out@screenInfo, sInfo)
+    expect_identical(out@groupAlgo, "openms")
+    expect_identical(out@groupVerbose, FALSE)
+
+    # unset variant: initialize forces "screening", the serialized "_unset" algorithm must be restored
+    obj <- makeMinimalFGroups(featureGroupsSetScreeningUnset, screenInfo = sInfo)
+    obj@algorithm <- "screening_unset"
+    out <- deserializeObj(serializeObj(obj))
+    expect_s4_class(out, "featureGroupsSetScreeningUnset")
+    expect_identical(algorithm(out), "screening_unset")
+    expect_identical(out@screenInfo, sInfo)
+})
+
 test_that("serialization checks versions and required feature columns", {
     expect_error(deserializeObj('{"class":"featuresOpenMS","version":99,"fields":{}}'), "version")
     obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),

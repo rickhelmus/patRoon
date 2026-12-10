@@ -11,6 +11,17 @@ featureGroupsTable <- setClass("featureGroupsTable", contains = "featureGroups")
 setMethod("initialize", "featureGroupsTable",
           function(.Object, ...) callNextMethod(.Object, algorithm = "table", ...))
 
+.featureGroupsTableSchema <- list(
+    class = "featureGroupsTable",
+    version = 1L,
+    description = "Feature groups imported from a table.",
+    include = "featureGroups",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featureGroupsTableMapping <- list()
+
 #' Import feature groups from a table
 #'
 #' This function imports grouped features from a table, which can be either a \code{data frame} or a path to a file with

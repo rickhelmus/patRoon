@@ -13,6 +13,19 @@ featureGroupsXCMS <- setClass("featureGroupsXCMS", slots = c(xs = "ANY"), contai
 setMethod("initialize", "featureGroupsXCMS",
           function(.Object, ...) callNextMethod(.Object, algorithm = "xcms", ...))
 
+.featureGroupsXCMSSchema <- list(
+    class = "featureGroupsXCMS",
+    version = 1L,
+    description = "Feature groups obtained with XCMS (old interface).",
+    include = "featureGroups",
+    fields = list(xs = "any"),
+    optional = "xs",
+    tables = list()
+)
+.featureGroupsXCMSMapping <- list(
+    xs = list(get = function(x) x@xs, set = function(x, v) { x@xs <- v; x })
+)
+
 #' Group features using XCMS (old interface)
 #'
 #' Group and align features with the legacy \code{\link[xcms]{xcmsSet}} function from the \pkg{xcms} package.

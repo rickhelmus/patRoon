@@ -12,6 +12,17 @@ featureGroupsBruker <- setClass("featureGroupsBruker", contains = "featureGroups
 setMethod("initialize", "featureGroupsBruker",
           function(.Object, ...) callNextMethod(.Object, algorithm = "bruker_profile", ...))
 
+.featureGroupsBrukerSchema <- list(
+    class = "featureGroupsBruker",
+    version = 1L,
+    description = "Feature groups imported from Bruker ProfileAnalysis.",
+    include = "featureGroups",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+.featureGroupsBrukerMapping <- list()
+
 
 #' Imports feature groups from Bruker ProfileAnalysis
 #'

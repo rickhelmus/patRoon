@@ -15,6 +15,19 @@ featureGroupsSIRIUS <- setClass("featureGroupsSIRIUS", slots = c(groupInfoSIR = 
 setMethod("initialize", "featureGroupsSIRIUS",
           function(.Object, ...) callNextMethod(.Object, algorithm = "sirius", ...))
 
+.featureGroupsSIRIUSSchema <- list(
+    class = "featureGroupsSIRIUS",
+    version = 1L,
+    description = "Feature groups obtained with SIRIUS.",
+    include = "featureGroups",
+    fields = list(groupInfoSIR = "table"),
+    optional = "groupInfoSIR",
+    tables = list(groupInfoSIR = list(columns = list(), additional = TRUE))
+)
+.featureGroupsSIRIUSMapping <- list(
+    groupInfoSIR = list(get = function(x) x@groupInfoSIR, set = function(x, v) { x@groupInfoSIR <- v; x })
+)
+
 
 #' Group features using SIRIUS
 #'

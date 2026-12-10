@@ -542,7 +542,7 @@ genScriptComponBlockP <- function(ionization, settingsAnnon, generator)
         list(name = "ionization", value = ionization, quote = TRUE, condition = ionization != "both")
     ))
 
-    if (settingsAnnon$selectIons && settingsAnnon$componAlgo != "nontarget")
+    if (settingsAnnon$selectIons)
     {
         pa <- switch(ionization,
                      positive = "[M+H]+",
@@ -730,7 +730,7 @@ genScriptReportLegacyBlockP <- function(settingsAnn, settingsReport, doTPs, gene
         return(NULL)
 
     doForms <- nzchar(settingsAnn$formulasAlgo); doComps <- nzchar(settingsAnn$compoundsAlgo)
-    componVal <- if (doTPs || (nzchar(settingsAnn$componAlgo) && (!settingsAnn$selectIons || settingsAnn$componAlgo == "nontarget")))
+    componVal <- if (doTPs || (nzchar(settingsAnn$componAlgo) && !settingsAnn$selectIons))
         ".$components"
     else
         "NULL"
@@ -783,8 +783,7 @@ getScriptCodeP <- function(CCSCalibrant, anaInfoData, settings, noDate)
     adductArg <- list(
         name = "adduct", value = if (ionization == "positive") "[M+H]+" else "[M-H]-",
         quote = TRUE,
-        condition = ionization != "both" &&
-            (!nzchar(settings$annotation$componAlgo) || settings$annotation$componAlgo == "nontarget" || !settings$annotation$selectIons)
+        condition = ionization != "both" && (!nzchar(settings$annotation$componAlgo) || !settings$annotation$selectIons)
     )
 
     generator <- scriptGeneratorP$new()

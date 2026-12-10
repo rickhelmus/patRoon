@@ -423,16 +423,6 @@ setMethod("generateComponentsPTPs", "workflow",
           \(obj, param = NULL, ...) doWfCompon(obj, algo = "TPs", param = param, ...,
                                                slotNameIn = c("fGroups", "TPs", "MSPeakLists", "formulas", "compounds")))
 
-#' @rdname generateComponentsNontarget
-setMethod("generateComponentsP", c("workflow", "ComponentsNontargetParam"),
-          \(obj, param = NULL, ..., ionization = NULL) doWfCompon(obj, algo = "Nontarget", param = param,
-                                                                  inputs = list(ionization = ionization), ...))
-
-#' @rdname generateComponentsNontarget
-setMethod("generateComponentsPNontarget", "workflow",
-          \(obj, param = NULL, ..., ionization = NULL) doWfCompon(obj, algo = "Nontarget", param = param,
-                                                                  inputs = list(ionization = ionization), ...))
-
 
 doWfTPs <- function(obj, ..., parents, algo, slotNameIn = character(), inputs = list())
 {

@@ -320,9 +320,6 @@ setGeneric("generateComponentsPCAMERA", function(obj, ...) standardGeneric("gene
 #' @rdname generateComponentsNet
 setGeneric("generateComponentsPNet", function(obj, ...) standardGeneric("generateComponentsPNet"))
 
-#' @rdname generateComponentsNontarget
-setGeneric("generateComponentsPNontarget", function(obj, ...) standardGeneric("generateComponentsPNontarget"))
-
 #' @rdname generateComponentsIntClust
 setGeneric("generateComponentsPIntClust", function(obj, ...) standardGeneric("generateComponentsPIntClust"))
 

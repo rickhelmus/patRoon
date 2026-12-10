@@ -26,7 +26,6 @@ test_that("all param classes can be constructed without errors", {
     expect_error(ComponentsOpenMSParam(), NA)
     expect_error(ComponentsIntClustParam(), NA)
     expect_error(ComponentsRAMClustRParam(), NA)
-    expect_error(ComponentsNontargetParam(), NA)
     expect_error(ComponentsSpecClustParam(), NA)
     expect_error(ComponentsCliqueMSParam(), NA)
     expect_error(ComponentsCAMERAParam(), NA)

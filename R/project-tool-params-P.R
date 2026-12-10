@@ -132,7 +132,6 @@ settingsToParamsP <- function(settings, CCSCalibrant = NULL)
                           CAMERA = "ComponentsCAMERAParam",
                           OpenMS = "ComponentsOpenMSParam",
                           cliqueMS = "ComponentsCliqueMSParam",
-                          nontarget = "ComponentsNontargetParam",
                           IntClust = "ComponentsIntClustParam",
                           SpecClust = "ComponentsSpecClustParam",
                           NULL)
@@ -143,7 +142,7 @@ settingsToParamsP <- function(settings, CCSCalibrant = NULL)
         else
             addParam(componClass)
 
-        if (settingsAnn$selectIons && settingsAnn$componAlgo != "nontarget")
+        if (settingsAnn$selectIons)
             addParam("SelectIonsParam", onlyMonoIso = TRUE)
     }
 

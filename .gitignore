@@ -4,7 +4,6 @@ log
 # History files
 .Rhistory
 .Rapp.history
-
 # Session Data files
 .RData
 cache.sqlite
@@ -41,3 +40,4 @@ src/patRoon.so
 .DS_Store
 .vscode
 .posit/assistant
+.kilo

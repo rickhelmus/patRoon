@@ -336,6 +336,7 @@ renderParamNode <- function(path, val, def)
             do.call(shiny::tagList, subWidgets)
         )
         widget <- shiny::tags$details(
+            id = paste0(id, "__details"),
             shiny::tags$summary(label),
             body
         )
@@ -504,6 +505,30 @@ createParamUI <- function(obj = NULL)
 
     ui <- shiny::fluidPage(
         shiny::titlePanel("Parameter Configuration"),
+        shiny::tags$script(shiny::HTML(paste(
+            "window.paramDetailsState = {};",
+            "document.addEventListener('toggle', function(e) {",
+            "    if (e.target.tagName === 'DETAILS' && e.target.id)",
+            "        window.paramDetailsState[e.target.id] = e.target.open;",
+            "}, true);",
+            "function restoreParamDetails() {",
+            "    document.querySelectorAll('details[id]').forEach(function(d) {",
+            "        if (d.id in window.paramDetailsState)",
+            "            d.open = window.paramDetailsState[d.id];",
+            "    });",
+            "}",
+            "var paramInputsObs = new MutationObserver(function(muts) {",
+            "    if (muts.some(function(m) { return m.addedNodes.length > 0; }))",
+            "        restoreParamDetails();",
+            "});",
+            "$(document).on('shiny:connected', function() {",
+            "    var el = document.getElementById('paramInputs');",
+            "    if (el) paramInputsObs.observe(el, {childList: true});",
+            "});",
+            "$(document).on('shiny:value', function(e) {",
+            "    if (e.target.id === 'paramInputs') restoreParamDetails();",
+            "});"
+        ))),
         shiny::sidebarLayout(
             shiny::sidebarPanel(
                 width = 3,

@@ -1,8 +1,484 @@
+# SPDX-FileCopyrightText: 2016-2026 Rick Helmus <r.helmus@uva.nl>
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+#' @include param.R
+#' @include utils-param.R
+NULL
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
+
+# Generate a unique input ID from a path vector (e.g. c("specSimParams", "method"))
+paramInputId <- function(path)
+{
+    paste0("param_", paste(path, collapse = "__"))
+}
+
+# Extract the effective default value from a definition, handling .default()
+getDefaultValue <- function(def)
+{
+    d <- def$default
+    if (isDefault(d))
+        return(if (hasDefaultSet(d)) d@def else .default())
+    return(d)
+}
+
+# Recursively replace .default leaves in a (possibly nested) value with their
+# filled values, using template as fallback for unset .default objects
+fillDefaultsInValue <- function(value, template)
+{
+    if (isDefault(value))
+    {
+        d <- value@def
+        unset <- is.null(d) ||
+            (length(d) == 1 && is.na(d) && !is.null(attr(d, "missing")) && isTRUE(attr(d, "missing")))
+        if (unset)
+            return(if (!is.null(template) && !isDefault(template)) template else NULL)
+        return(d)
+    }
+    if (is.list(value) && !is.data.frame(value) && is.list(template) && !is.data.frame(template))
+    {
+        return(Map(names(value), value, f = function(nm, v)
+            fillDefaultsInValue(v, if (nm %in% names(template)) template[[nm]] else NULL)))
+    }
+    return(value)
+}
+
+# Check whether the current value differs from the definition default.
+# .default leaves are filled first so that untouched nested objects (lists of
+# .default leaves) compare equal to their plain definition defaults.
+isParamModified <- function(def, currentValue)
+{
+    defVal <- getDefaultValue(def)
+    if (isDefault(defVal))
+        return(!isDefault(currentValue))
+    if (isDefault(currentValue))
+    {
+        # a .default means "use the default"; only a .default wrapping a
+        # different explicit value counts as modified
+        if (!hasDefaultSet(currentValue))
+            return(FALSE)
+        return(!isTRUE(all.equal(currentValue@def, defVal, check.attributes = FALSE)))
+    }
+    filledCurrent <- fillDefaultsInValue(currentValue, defVal)
+    filledDef <- fillDefaultsInValue(defVal, defVal)
+    return(!isTRUE(all.equal(filledCurrent, filledDef, check.attributes = FALSE)))
+}
+
+# Split a comma-separated string into a trimmed character vector (NULL if empty)
+splitCommaInput <- function(x)
+{
+    if (is.null(x) || !nzchar(x))
+        return(NULL)
+    parts <- trimws(strsplit(x, ",", fixed = TRUE)[[1]])
+    parts[nzchar(parts)]
+}
+
+# Join a character vector into a comma-separated string for display
+joinCommaInput <- function(x)
+{
+    if (is.null(x) || length(x) == 0)
+        return("")
+    paste(x, collapse = ", ")
+}
+
+# Serialise a value to JSON for text area inputs (NULL-safe)
+toJSONSafe <- function(val)
+{
+    if (is.null(val))
+        return("null")
+    tryCatch(
+        jsonlite::toJSON(val, auto_unbox = TRUE, pretty = TRUE, na = "null"),
+        error = function(e) "{}"
+    )
+}
+
+# Parse JSON from a text area, returning NULL on empty/invalid input
+parseJSONSafe <- function(raw)
+{
+    if (is.null(raw) || !nzchar(trimws(raw)) || identical(trimws(raw), "null"))
+        return(NULL)
+    tryCatch(jsonlite::fromJSON(raw, simplifyVector = FALSE), error = function(e) NULL)
+}
+
+# Complex (nested) parameter types: name -> function returning a template list
+# with the known sub-fields. Used to render structured sub-inputs.
+complexTypeTemplates <- list(
+    specSimParams = function() getDefSpecSimParams(),
+    EICParams = function() getDefEICParams(),
+    EIMParams = function() getDefEIMParams(),
+    MSPLEICParams = function() getDefMSPLEICParams(),
+    TPStructParams = function() getDefTPStructParams(),
+    predAggrParams = function() getDefPredAggrParams(),
+    IMSMatchParams = function() getIMSMatchParams("mobility"),
+    IMSRangeParams = function() getIMSRangeParams("mobility", 0, 1),
+    CCSParams = function() getCCSParams("mason-schamp_k"),
+    genEICParams = function() getPiekEICParams(),
+    peakParams = function() tryCatch(getDefPeakParams("chrom", "piek"), error = function(e) list())
+)
+
+# Derive per-sub-field definitions for a complex type by inspecting the
+# template (or current value) list. Each sub-field gets a synthetic def with
+# an inferred type.
+complexTypeSubDefs <- function(type, value, defDefault = NULL)
+{
+    template <- NULL
+    tmplFunc <- complexTypeTemplates[[type]]
+    if (!is.null(tmplFunc))
+        template <- tryCatch(tmplFunc(), error = function(e) NULL)
+
+    # merge template and current value names so user-added fields also show up
+    src <- template
+    if (!is.null(value) && is.list(value) && !is.data.frame(value))
+        src <- utils::modifyList(if (is.null(src)) list() else src, value, keep.null = TRUE)
+    # fall back to the definition default when neither template nor value is
+    # available (eg plain "list" types such as genEICParams/peakParams when
+    # collecting values without a current value at hand)
+    if ((is.null(src) || length(src) == 0) && !is.null(defDefault) && is.list(defDefault) &&
+        !is.data.frame(defDefault))
+        src <- defDefault
+    if (is.null(src) || length(src) == 0)
+        return(list())
+
+    # unwrap .default leaves so sub-field types are inferred from actual values
+    # (and not misdetected as generic "list"/JSON inputs)
+    src <- lapply(src, function(v)
+    {
+        if (!isDefault(v))
+            return(v)
+        d <- v@def
+        if (is.null(d) || (length(d) == 1 && is.na(d) && !is.null(attr(d, "missing")) &&
+                           isTRUE(attr(d, "missing"))))
+            return(NULL)
+        return(d)
+    })
+
+    inferSubDef <- function(v)
+    {
+        if (is.logical(v) && length(v) == 1)
+            return(list(type = "flag", description = ""))
+        if (is.function(v))
+            return(list(type = "function", description = ""))
+        if (is.character(v) && length(v) == 1)
+            return(list(type = "string", description = ""))
+        if (is.numeric(v) && length(v) == 1)
+        {
+            # integer-valued numbers are counts only when they are whole and
+            # non-negative; fractional values (e.g. weights) stay "number"
+            if (!is.na(v) && v == floor(v) && v >= 0)
+                return(list(type = "count", description = "", typeCheckArgs = list(positive = TRUE)))
+            return(list(type = "number", description = "", typeCheckArgs = list()))
+        }
+        if (is.numeric(v) && length(v) == 2)
+            return(list(type = "range", description = "", typeCheckArgs = list(null.ok = TRUE)))
+        if (is.character(v))
+            return(list(type = "character", description = "", typeCheckArgs = list(null.ok = TRUE)))
+        if (is.numeric(v))
+            return(list(type = "numeric", description = "", typeCheckArgs = list(null.ok = TRUE)))
+        if (is.list(v) && !is.data.frame(v))
+            return(list(type = "list", description = "", typeCheckArgs = list(null.ok = TRUE)))
+        return(list(type = "list", description = "", typeCheckArgs = list(null.ok = TRUE)))
+    }
+
+    Map(names(src), src, f = function(nm, v)
+    {
+        d <- inferSubDef(v)
+        d$default <- v # carry the actual default so widgets show it and badges compare against it
+        return(d)
+    })
+}
+
+# Is this definition a complex/nested type that should render as a sub-panel?
+isComplexType <- function(def)
+{
+    t <- def$type
+    !is.null(t) && (t %in% names(complexTypeTemplates) || t == "list" && is.list(def$default) &&
+                    !is.data.frame(def$default) && length(def$default) > 0)
+}
+
+# ---------------------------------------------------------------------------
+# Recursive UI rendering
+# ---------------------------------------------------------------------------
+
+# Create the label tag for a parameter (name + description + indicators)
+paramLabel <- function(name, def, currentValue)
+{
+    # Initialize badges as an empty list to hold shiny tag objects
+    badges <- list()
+    
+    if (isDefault(currentValue))
+        badges <- c(badges, list(shiny::tags$span("default", class = "badge",
+                                                style = "background-color:#6c757d;margin-left:6px;")))
+    else if (isParamModified(def, currentValue))
+        badges <- c(badges, list(shiny::tags$span("modified", class = "badge",
+                                                style = "background-color:#0d6efd;margin-left:6px;")))
+
+    desc <- if (!is.null(def$description) && nzchar(def$description))
+        shiny::tags$small(style = "display:block;color:#666;font-weight:normal;", def$description)
+
+    shiny::tagList(shiny::strong(name), badges, desc)
+}
+
+# Build the actual widget for a scalar/simple type
+scalarWidget <- function(id, val, def)
+{
+    tca <- if (is.null(def$typeCheckArgs)) list() else def$typeCheckArgs
+    type <- def$type
+
+    switch(type,
+        flag = shiny::checkboxInput(id, NULL, value = isTRUE(val)),
+        choice = shiny::selectInput(id, NULL, choices = if (is.null(tca$choices)) character() else tca$choices,
+                                    selected = if (is.null(val)) NULL else val),
+        subset = shiny::selectInput(id, NULL, choices = if (is.null(tca$choices)) character() else tca$choices,
+                                    selected = if (is.null(val)) character() else val, multiple = TRUE),
+        count = shiny::numericInput(id, NULL, value = val, step = 1,
+                                    min = if (!is.null(tca$lower)) tca$lower else if (isTRUE(tca$positive)) 0 else NA),
+        number = {
+            step <- if (!is.null(val) && is.finite(val) && abs(val) >= 100) 1 else
+                if (!is.null(val) && is.finite(val) && abs(val) >= 1) 0.1 else 0.001
+            shiny::numericInput(id, NULL, value = val,
+                                min = if (!is.null(tca$lower)) tca$lower else NA,
+                                max = if (!is.null(tca$upper)) tca$upper else NA,
+                                step = step)
+        },
+        string = shiny::textInput(id, NULL, value = if (is.null(val)) "" else as.character(val)),
+        character = shiny::textInput(id, NULL, value = joinCommaInput(val)),
+        numeric = {
+            # len==2 numeric vectors render as two numeric inputs (range-like)
+            if (identical(tca$len, 2L) || identical(tca$len, 2))
+            {
+                lo <- if (!is.null(val) && length(val) >= 1) val[[1]] else NA
+                hi <- if (!is.null(val) && length(val) >= 2) val[[2]] else NA
+                shiny::tagList(
+                    shiny::div(style = "display:flex;gap:8px;",
+                               shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__lo"), "lower", lo,
+                                    min = if (!is.null(tca$lower)) tca$lower else NA)),
+                               shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__hi"), "upper", hi,
+                                    min = if (!is.null(tca$lower)) tca$lower else NA)))
+                )
+            }
+            else
+                shiny::textInput(id, NULL, value = if (is.null(val)) "" else paste(val, collapse = ", "))
+        },
+        range = {
+            lo <- if (!is.null(val) && length(val) >= 1) val[[1]] else NA
+            hi <- if (!is.null(val) && length(val) >= 2) val[[2]] else NA
+            shiny::tagList(
+                shiny::div(style = "display:flex;gap:8px;",
+                           shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__lo"), "lower", lo, min = 0)),
+                           shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__hi"), "upper", hi, min = 0)))
+            )
+        },
+        scoreRange = shiny::textAreaInput(id, NULL, value = toJSONSafe(val), rows = 4, width = "100%"),
+        sets = shiny::textInput(id, NULL, value = joinCommaInput(val)),
+        IMS = shiny::selectInput(id, NULL,
+                                 choices = list("TRUE" = "TRUE", "FALSE" = "FALSE", "maybe" = "maybe", "both" = "both"),
+                                 selected = if (isTRUE(val)) "TRUE" else if (isFALSE(val)) "FALSE" else as.character(val)),
+        applyIMS = shiny::selectInput(id, NULL,
+                                      choices = list("TRUE" = "TRUE", "FALSE" = "FALSE", "both" = "both"),
+                                      selected = if (isTRUE(val)) "TRUE" else if (isFALSE(val)) "FALSE" else as.character(val)),
+        concUnit = {
+            bases <- c("n", "u", "m", "")
+            units <- c(paste0(bases, "gL"), paste0(bases, "M"))
+            units <- c(units, paste("log", units), paste("log10", units), paste("log2", units))
+            shiny::selectInput(id, NULL, choices = units, selected = val)
+        },
+        normalizationMethod = {
+            ch <- c("max", "minmax")
+            if (is.null(tca$withNone) || isTRUE(tca$withNone))
+                ch <- c(ch, "none")
+            shiny::selectInput(id, NULL, choices = ch, selected = val)
+        },
+        "function" = shiny::textInput(id, NULL,
+                                      value = if (is.function(val)) paste(deparse(val), collapse = " ") else ""),
+        # list / data.frame / unknown: JSON text area
+        shiny::textAreaInput(id, NULL, value = toJSONSafe(val), rows = 4, width = "100%")
+    )
+}
+
+# Recursively render a single parameter node.
+# path: character vector of names from the root
+# val: current value (may be .default)
+# def: definition list
+renderParamNode <- function(path, val, def)
+{
+    id <- paramInputId(path)
+    name <- path[[length(path)]]
+    label <- paramLabel(name, def, val)
+
+    useDefault <- isDefault(val)
+    defVal <- getDefaultValue(def)
+
+    # For .default values, show a "use default" checkbox; when checked the
+    # actual input is disabled and the .default is preserved. The checkbox is
+    # shown whenever a default is known (or the value is currently .default)
+    # so it can also be re-enabled after a manual edit.
+    defaultCheckbox <- NULL
+    if (isDefault(defVal) || isDefault(val) || !is.null(def$default))
+    {
+        defaultCheckbox <- shiny::checkboxInput(paste0(id, "__usedef"), "use default", value = useDefault)
+    }
+
+    # Complex/nested types render as a collapsible <details> panel with
+    # recursive sub-inputs derived from the type template.
+    if (!useDefault && isComplexType(def))
+    {
+        subDefs <- complexTypeSubDefs(def$type, val, getDefaultValue(def))
+        subWidgets <- lapply(names(subDefs), function(subNm)
+        {
+            subVal <- if (!is.null(val) && is.list(val)) val[[subNm]] else NULL
+            renderParamNode(c(path, subNm), subVal, subDefs[[subNm]])
+        })
+        body <- shiny::div(
+            style = "margin-left:12px;border-left:2px solid #dee2e6;padding-left:12px;",
+            do.call(shiny::tagList, subWidgets)
+        )
+        widget <- shiny::tags$details(
+            shiny::tags$summary(label),
+            body
+        )
+    }
+    else
+    {
+        # Determine the value to display in the widget
+        dispVal <- if (useDefault)
+        {
+            # defVal is a .default only when the definition's default is unset
+            # (plain values are used directly; hasDefaultSet requires a .default)
+            if (isDefault(defVal))
+            {
+                if (hasDefaultSet(defVal)) defVal@def else NULL
+            }
+            else defVal
+        }
+        else val
+        widget <- shiny::tagList(label, scalarWidget(id, dispVal, def))
+    }
+
+    shiny::div(
+        style = "margin-bottom:15px;padding-bottom:10px;border-bottom:1px solid #eee;",
+        if (!is.null(defaultCheckbox)) shiny::div(style = "margin-bottom:4px;", defaultCheckbox),
+        widget
+    )
+}
+
+# ---------------------------------------------------------------------------
+# Recursive value collection
+# ---------------------------------------------------------------------------
+
+# Parse a scalar input value according to the definition type
+parseScalarValue <- function(id, def, input)
+{
+    tca <- if (is.null(def$typeCheckArgs)) list() else def$typeCheckArgs
+    type <- def$type
+    raw <- input[[id]]
+
+    switch(type,
+        flag = isTRUE(raw),
+        choice = raw,
+        subset = if (is.null(raw)) character() else raw,
+        count = if (is.null(raw) || is.na(raw)) NA_integer_ else as.integer(raw),
+        number = if (is.null(raw) || is.na(raw)) NA_real_ else as.numeric(raw),
+        string = if (is.null(raw)) "" else raw,
+        character = splitCommaInput(raw),
+        numeric = {
+            if (identical(tca$len, 2L) || identical(tca$len, 2))
+            {
+                lo <- input[[paste0(id, "__lo")]]
+                hi <- input[[paste0(id, "__hi")]]
+                if (is.null(lo) && is.null(hi))
+                    return(NULL)
+                c(if (is.null(lo) || is.na(lo)) NA_real_ else as.numeric(lo),
+                  if (is.null(hi) || is.na(hi)) NA_real_ else as.numeric(hi))
+            }
+            else
+            {
+                parts <- splitCommaInput(raw)
+                if (is.null(parts)) return(NULL)
+                as.numeric(parts)
+            }
+        },
+        range = {
+            lo <- input[[paste0(id, "__lo")]]
+            hi <- input[[paste0(id, "__hi")]]
+            if ((is.null(lo) || is.na(lo)) && (is.null(hi) || is.na(hi)))
+                return(NULL)
+            c(if (is.null(lo) || is.na(lo)) NA_real_ else as.numeric(lo),
+              if (is.null(hi) || is.na(hi)) NA_real_ else as.numeric(hi))
+        },
+        scoreRange = parseJSONSafe(raw),
+        sets = splitCommaInput(raw),
+        IMS = if (identical(raw, "TRUE")) TRUE else if (identical(raw, "FALSE")) FALSE else raw,
+        applyIMS = if (identical(raw, "TRUE")) TRUE else if (identical(raw, "FALSE")) FALSE else raw,
+        concUnit = raw,
+        normalizationMethod = raw,
+        "function" = {
+            if (is.null(raw) || !nzchar(trimws(raw))) return(NULL)
+            tryCatch(match.fun(trimws(raw)), error = function(e) NULL)
+        },
+        parseJSONSafe(raw) # list / data.frame / fallback
+    )
+}
+
+# Recursively collect the value for a parameter node from the inputs
+collectParamValue <- function(path, def, input, currentValue = NULL)
+{
+    id <- paramInputId(path)
+
+    # .default handling: if the "use default" checkbox exists and is checked,
+    # keep/restore the .default marker (wrapping the definition default), so
+    # that untouched parameters keep their .default semantics
+    useDefId <- paste0(id, "__usedef")
+    useDefChecked <- !is.null(input[[useDefId]]) && isTRUE(input[[useDefId]])
+    if (useDefChecked)
+    {
+        # keep an existing .default marker exactly as-is so untouched
+        # parameters are not needlessly rewritten on the first observer pass
+        if (!is.null(currentValue) && isDefault(currentValue))
+            return(currentValue)
+        defRaw <- def$default
+        return(if (isDefault(defRaw)) defRaw else .default(defRaw))
+    }
+
+    # If no input widget for this node exists (eg hidden advanced section or
+    # not yet rendered), keep the current value untouched
+    widgetMissing <- is.null(input[[id]]) && is.null(input[[paste0(id, "__lo")]]) &&
+        is.null(input[[paste0(id, "__hi")]])
+    if (widgetMissing && !isComplexType(def))
+        return(if (is.null(currentValue)) getDefaultValue(def) else currentValue)
+
+    # Complex nested type: collect sub-fields recursively. We treat it as a
+    # panel when "use default" is not checked (or absent) and the type is complex.
+    if (!useDefChecked && isComplexType(def))
+    {
+        subDefs <- complexTypeSubDefs(def$type, currentValue, getDefaultValue(def))
+        if (length(subDefs) > 0)
+        {
+            subVals <- lapply(names(subDefs), function(subNm)
+                collectParamValue(c(path, subNm), subDefs[[subNm]], input,
+                                  currentValue = if (!is.null(currentValue) && is.list(currentValue) &&
+                                                  subNm %in% names(currentValue)) currentValue[[subNm]] else NULL))
+            names(subVals) <- names(subDefs)
+            return(subVals)
+        }
+    }
+
+    return(parseScalarValue(id, def, input))
+}
+
+# ---------------------------------------------------------------------------
+# Main UI constructor
+# ---------------------------------------------------------------------------
+
 #' Shiny UI for configuring param objects
 #'
 #' This module provides a user interface for viewing and editing the \code{data}
 #' slot of \code{param} objects. It automatically generates appropriate input
-#' widgets based on the parameter definitions.
+#' widgets based on the parameter definitions, including recursive sub-panels for
+#' nested parameter lists, \code{.default()} handling, and advanced parameter
+#' toggling.
 #'
 #' @param obj A \code{param} object to edit. If \code{NULL}, a default
 #'   \code{FeaturesOpenMSParam} object will be created.
@@ -23,22 +499,23 @@ createParamUI <- function(obj = NULL)
 {
     if (is.null(obj))
         obj <- FeaturesOpenMSParam()
-    
-    # Store initial object for reset functionality
+
     initObj <- obj
-    
+
     ui <- shiny::fluidPage(
         shiny::titlePanel("Parameter Configuration"),
         shiny::sidebarLayout(
             shiny::sidebarPanel(
                 width = 3,
                 shiny::h4("Actions"),
-                shiny::fileInput("loadParam", "Load from R Data", accept = c(".rda", ".RData")),
-                shiny::downloadButton("saveParam", "Save to R Data"),
+                shiny::fileInput("loadParam", "Load config file",
+                                 accept = c(".json", ".yml", ".yaml", ".R")),
                 shiny::hr(),
-                shiny::selectInput("exportFormat", "Export Format", 
+                shiny::selectInput("exportFormat", "Export Format",
                                    choices = c("R" = "R", "JSON" = "json", "YAML" = "yaml")),
                 shiny::downloadButton("exportParam", "Export"),
+                shiny::hr(),
+                shiny::checkboxInput("showAdvanced", "Show advanced parameters", value = FALSE),
                 shiny::hr(),
                 shiny::actionButton("resetParam", "Reset to Defaults", class = "btn-warning"),
                 shiny::hr(),
@@ -49,7 +526,7 @@ createParamUI <- function(obj = NULL)
             shiny::mainPanel(
                 width = 9,
                 shiny::div(
-                    style = "overflow-y: auto; max-height: 85vh; padding-right: 15px;",
+                    style = "overflow-y:auto;max-height:85vh;padding-right:15px;",
                     shiny::h3("Parameter Values"),
                     shiny::uiOutput("paramInputs"),
                     shiny::hr(),
@@ -59,181 +536,173 @@ createParamUI <- function(obj = NULL)
             )
         )
     )
-    
+
     server <- function(input, output, session)
     {
-        # Reactive value to store the current param object
         paramRV <- shiny::reactiveVal(obj)
-        
-        # Store initial object for reset
         initParam <- initObj
-        
-        # Get definitions from current param object
-        getDefinitions <- shiny::reactive({
-            paramRV()@definitions
-        })
-        
-        # Get data from current param object
+
+        # Raw data (fill = FALSE preserves .default objects)
         getData <- shiny::reactive({
-            as.list(paramRV())
+            as.list(paramRV(), fill = FALSE)
         })
-        
-        # Generate dynamic UI for each parameter
+
+        getDefinitions <- shiny::reactive({
+            as.list(paramRV()@definitions)
+        })
+
+        # Reactive flag: set only after the parameter UI has been rendered
+        # successfully. Used to gate the collection observer (req(output$x)
+        # cannot be used for this: output objects are always "readable").
+        inputsRendered <- shiny::reactiveVal(FALSE)
+
+        # Render the full parameter tree, split into regular and advanced
         output$paramInputs <- shiny::renderUI({
-            definitions <- getDefinitions()
+            inputsRendered(FALSE)
+
+            defs <- getDefinitions()
             data <- getData()
-            paramNames <- names(definitions)
-            
-            if (length(paramNames) == 0)
+            showAdv <- isTRUE(input$showAdvanced)
+
+            if (length(defs) == 0)
                 return(shiny::helpText("No parameters to display."))
-            
-            # Create a list to hold all input widgets
-            widgets <- lapply(paramNames, function(nm) {
-                def <- definitions[[nm]]
-                val <- data[[nm]]
-                id <- paste0("param_", nm)
-                
-                # Create widget based on definition
-                widget <- createParamInput(id, nm, val, def)
-                
-                # Wrap in a div with some styling
-                shiny::div(
-                    style = "margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee;",
-                    widget
-                )
-            })
-            
-            do.call(shiny::tagList, widgets)
-        })
-        
-        # Observer to update param object when inputs change
-        shiny::observe({
-            definitions <- getDefinitions()
-            paramNames <- names(definitions)
-            
-            if (length(paramNames) == 0)
-                return()
-            
-            # Collect values from inputs
-            newData <- lapply(paramNames, function(nm) {
-                def <- definitions[[nm]]
-                id <- paste0("param_", nm)
-                
-                # Get value based on definition type
-                if (shiny::isTruthy(input[[id]]) || def$type == "flag") {
-                    return(getInputValue(id, def, input))
-                }
-                return(paramRV()@data[[nm]])
-            })
-            names(newData) <- paramNames
-            
-            # Update param object using $<- operator (triggers validation)
-            currParam <- paramRV()
-            for (nm in paramNames) {
-                # Use $<- for proper validation
-                currParam[[nm]] <- newData[[nm]]
+
+            regularNames <- names(defs)[!vapply(defs, \(d) isTRUE(d$advanced), logical(1))]
+            advancedNames <- setdiff(names(defs), regularNames)
+
+            renderNames <- function(nms)
+            {
+                widgets <- lapply(nms, function(nm)
+                    renderParamNode(nm, data[[nm]], defs[[nm]]))
+                do.call(shiny::tagList, widgets)
             }
-            paramRV(currParam)
+
+            advSection <- NULL
+            if (length(advancedNames) > 0 && showAdv)
+            {
+                advSection <- shiny::tagList(
+                    shiny::hr(),
+                    shiny::h4("Advanced Parameters"),
+                    renderNames(advancedNames)
+                )
+            }
+
+            inputsRendered(TRUE)
+            shiny::tagList(renderNames(regularNames), advSection)
         })
-        
-        # Display param summary
+
+        # Observer: collect all input values and update the param object.
+        shiny::observe({
+            # wait until the UI has been rendered at least once
+            shiny::req(inputsRendered())
+
+            defs <- getDefinitions()
+            if (length(defs) == 0)
+                return()
+
+            currParam <- paramRV()
+            for (nm in names(defs))
+            {
+                newVal <- tryCatch(
+                    collectParamValue(nm, defs[[nm]], input, currentValue = currParam@data[[nm]]),
+                    error = function(e) currParam@data[[nm]]
+                )
+                # Only assign if the value actually changed to avoid loops
+                if (!identical(newVal, currParam@data[[nm]]))
+                {
+                    tryCatch(
+                        currParam[[nm]] <- newVal,
+                        error = function(e) shiny::showNotification(
+                            sprintf("Invalid value for parameter '%s': %s", nm, e$message),
+                            type = "warning") # keep old value on validation failure
+                    )
+                }
+            }
+            if (!identical(currParam, paramRV()))
+                paramRV(currParam)
+        })
+
+        # Param summary
         output$paramSummary <- shiny::renderPrint({
             p <- paramRV()
             cat(sprintf("Class: %s\n", p@name))
             cat(sprintf("Base name: %s\n", p@baseName))
+            cat(sprintf("Sub-directory: %s\n", p@subDir))
             cat(sprintf("Description: %s\n", p@description))
             cat(sprintf("Version: %s\n", p@version))
             cat(sprintf("Date: %s\n", format(p@date)))
         })
-        
-        # Display raw data preview
+
+        # Raw data preview (filled defaults for readability)
         output$dataPreview <- shiny::renderPrint({
-            utils::str(as.list(paramRV()))
+            utils::str(as.list(paramRV(), fill = TRUE))
         })
-        
+
         # Validation status
         output$validationStatus <- shiny::renderUI({
             p <- paramRV()
-            valid <- tryCatch(
-                {
-                    validObject(p)
-                    TRUE
-                },
-                error = function(e) e$message
-            )
-            
-            if (isTRUE(valid)) {
-                shiny::div(
-                    style = "color: green; font-weight: bold;",
-                    shiny::icon("check-circle"),
-                    "Valid"
-                )
-            } else {
-                shiny::div(
-                    style = "color: red;",
-                    shiny::icon("exclamation-triangle"),
-                    "Invalid: ", valid
-                )
+            valid <- tryCatch({
+                validObject(p)
+                TRUE
+            }, error = function(e) e$message)
+
+            if (isTRUE(valid))
+            {
+                shiny::div(style = "color:green;font-weight:bold;",
+                           shiny::icon("check-circle"), "Valid")
+            }
+            else
+            {
+                shiny::div(style = "color:red;",
+                           shiny::icon("exclamation-triangle"), "Invalid: ", valid)
             }
         })
-        
-        # Load param from file
+
+        # Load config file (R / JSON / YAML) via importParam()
         shiny::observeEvent(input$loadParam, {
             shiny::req(input$loadParam)
-            
+            datapath <- input$loadParam$datapath
+            nm <- input$loadParam$name
+            ext <- tolower(tools::file_ext(nm))
+
+            type <- switch(ext,
+                "json" = "json",
+                "yml" = , "yaml" = "yaml",
+                "r" = "R",
+                NULL
+            )
+            if (is.null(type))
+            {
+                shiny::showNotification("Unsupported file type; use .R, .json, .yml or .yaml", type = "error")
+                return()
+            }
+
             tryCatch({
-                env <- new.env()
-                load(input$loadParam$datapath, envir = env)
-                
-                # Find the param object in the loaded environment
-                objNames <- ls(env)
-                paramObj <- NULL
-                for (nm in objNames) {
-                    obj <- get(nm, envir = env)
-                    if (is(obj, "param")) {
-                        paramObj <- obj
-                        break
-                    }
-                }
-                
-                if (!is.null(paramObj)) {
-                    paramRV(paramObj)
-                    shiny::showNotification("Parameters loaded successfully", type = "message")
-                } else {
-                    shiny::showNotification("No param object found in file", type = "error")
-                }
+                paramObj <- importParam(type, datapath)
+                paramRV(paramObj)
+                shiny::showNotification("Parameters loaded successfully", type = "message")
             }, error = function(e) {
                 shiny::showNotification(paste("Error loading file:", e$message), type = "error")
             })
         })
-        
-        # Save param to file
-        output$saveParam <- shiny::downloadHandler(
-            filename = function() {
-                paste0("param_", paramRV()@baseName, ".rda")
-            },
-            content = function(file) {
-                paramObj <- paramRV()
-                save(paramObj, file = file)
-            }
-        )
-        
-        # Export param in various formats
+
+        # Export param in various formats (uses the export() generic, which
+        # handles advanced separation and .default serialisation)
         output$exportParam <- shiny::downloadHandler(
             filename = function() {
                 ext <- switch(input$exportFormat,
-                              "R" = ".R",
-                              "json" = ".json",
-                              "yaml" = ".yaml",
-                              ".txt")
+                    "R" = ".R",
+                    "json" = ".json",
+                    "yaml" = ".yaml",
+                    ".txt")
                 paste0("param_", paramRV()@baseName, ext)
             },
             content = function(file) {
                 export(paramRV(), input$exportFormat, file)
             }
         )
-        
-        # Reset to defaults
+
+        # Reset to defaults (safe construction without config dir lookup)
         shiny::observeEvent(input$resetParam, {
             shiny::showModal(shiny::modalDialog(
                 title = "Confirm Reset",
@@ -244,135 +713,19 @@ createParamUI <- function(obj = NULL)
                 )
             ))
         })
-        
+
         shiny::observeEvent(input$confirmReset, {
             shiny::removeModal()
-            # Create new default object based on class
-            currClass <- class(initParam)
-            newObj <- do.call(currClass[[1]], list())
+            newObj <- tryCatch(
+                new(class(initParam)[[1]], configDir = NULL),
+                error = function(e) initParam
+            )
             paramRV(newObj)
             shiny::showNotification("Parameters reset to defaults", type = "message")
         })
     }
-    
+
     return(list(ui = ui, server = server))
-}
-
-#' Create appropriate input widget for a parameter based on its definition
-#'
-#' @param id Input ID
-#' @param name Parameter name (label)
-#' @param val Current value
-#' @param def Parameter definition list
-#' @return A Shiny input widget
-#' @noRd
-createParamInput <- function(id, name, val, def)
-{
-    # Create label with description
-    label <- shiny::tagList(
-        shiny::strong(name),
-        if (!is.null(def$description) && nchar(def$description) > 0) {
-            shiny::tags$small(
-                style = "display: block; color: #666; font-weight: normal;",
-                def$description
-            )
-        }
-    )
-    
-    # Handle based on definition type
-    if (def$type == "flag") {
-        return(shiny::checkboxInput(id, label, value = isTRUE(val)))
-    }
-    
-    if (def$type == "choice") {
-        return(shiny::selectInput(
-            id, label, 
-            choices = def$choices, 
-            selected = val
-        ))
-    }
-    
-    if (def$type == "count") {
-        return(shiny::numericInput(
-            id, label,
-            value = val,
-            min = if (isTRUE(def$positive)) 0 else NA,
-            step = 1
-        ))
-    }
-    
-    if (def$type == "number") {
-        # Determine bounds
-        min_val <- if (!is.null(def$lower)) def$lower else if (isTRUE(def$positive)) 0 else NA
-        max_val <- if (!is.null(def$upper)) def$upper else NA
-        
-        # Determine step based on value magnitude
-        step <- if (!is.null(val) && abs(val) >= 100) 1 else if (!is.null(val) && abs(val) >= 1) 0.1 else 0.001
-        
-        return(shiny::numericInput(
-            id, label,
-            value = val,
-            min = min_val,
-            max = max_val,
-            step = step
-        ))
-    }
-    
-    if (def$type == "list") {
-        # For list types, use text area for JSON editing
-        jsonVal <- tryCatch(
-            jsonlite::toJSON(val, auto_unbox = TRUE, pretty = TRUE),
-            error = function(e) if (is.null(val)) "null" else "{}"
-        )
-        return(shiny::tagList(
-            label,
-            shiny::textAreaInput(id, NULL, value = jsonVal, rows = 4, width = "100%")
-        ))
-    }
-    
-    # Fallback for unknown types: text input
-    shiny::textInput(id, label, value = as.character(val))
-}
-
-#' Get input value based on definition type
-#'
-#' @param id Input ID
-#' @param def Parameter definition list
-#' @param input Shiny input object
-#' @return The parsed value
-#' @noRd
-getInputValue <- function(id, def, input)
-{
-    rawVal <- input[[id]]
-    
-    if (def$type == "flag") {
-        return(isTRUE(rawVal))
-    }
-    
-    if (def$type == "choice") {
-        return(rawVal)
-    }
-    
-    if (def$type == "count") {
-        return(as.integer(rawVal))
-    }
-    
-    if (def$type == "number") {
-        return(as.numeric(rawVal))
-    }
-    
-    if (def$type == "list") {
-        if (is.null(rawVal) || rawVal == "" || rawVal == "null") {
-            return(NULL)
-        }
-        return(tryCatch(
-            jsonlite::fromJSON(rawVal),
-            error = function(e) NULL
-        ))
-    }
-    
-    # Fallback
-    return(rawVal)
 }
 
 #' Launch the parameter configuration UI

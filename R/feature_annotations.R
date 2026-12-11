@@ -85,6 +85,33 @@ featureAnnotations <- setClass("featureAnnotations",
     invisible(NULL)
 }
 
+# annSim (double) and fragInfo (list) are mandatory on non-empty annotation tables. In set/consensus
+# objects these columns are suffixed with the set/algo name (eg fragInfo-S1, annSim-genform), so accept
+# either the plain name or any <name>-<setOrAlgo> variant; merged names come from mergedConsensusNames
+# and/or the setObjects names, both available in fields.
+.serGroupAnnMandatoryColsValidator <- function(tab, fields, name)
+{
+    if (ncol(tab) == 0)
+        return(invisible(NULL)) # empty objects hold zero-column tables
+    mNames <- character()
+    if (!is.null(fields$mergedConsensusNames))
+        mNames <- c(mNames, fields$mergedConsensusNames)
+    if (!is.null(fields$setObjects))
+        mNames <- c(mNames, names(fields$setObjects))
+    for (col in c("annSim", "fragInfo"))
+    {
+        if (length(getMergedConsCols(col, names(tab), mNames)) == 0)
+            stop("Missing required column '", col, "' in ", name, call. = FALSE)
+    }
+    annSimCol <- getMergedConsCols("annSim", names(tab), mNames)[1L]
+    if (!typeof(tab[[annSimCol]]) %in% c("double", "integer"))
+        stop("Bad declared type for column '", annSimCol, "' in ", name, " (expected double)", call. = FALSE)
+    fragInfoCol <- getMergedConsCols("fragInfo", names(tab), mNames)[1L]
+    if (typeof(tab[[fragInfoCol]]) != "list")
+        stop("Bad declared type for column '", fragInfoCol, "' in ", name, " (expected list)", call. = FALSE)
+    invisible(NULL)
+}
+
 .featureAnnotationsSchema <- list(
     class = "featureAnnotations",
     version = 1L,
@@ -96,7 +123,11 @@ featureAnnotations <- setClass("featureAnnotations",
     tables = list(
         groupAnnotations = list(columns = list(UID = list(type = "character", optional = FALSE)),
                                 additional = TRUE, listValidate = .serGroupAnnNamesValidator,
-                                validate = .serGroupAnnUIDValidator)
+                                validate = function(tab, fields, name)
+                                {
+                                    .serGroupAnnUIDValidator(tab, fields, name)
+                                    .serGroupAnnMandatoryColsValidator(tab, fields, name)
+                                })
     )
 )
 

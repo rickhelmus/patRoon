@@ -72,7 +72,8 @@ formulas <- setClass("formulas", slots = c(featureFormulas = "list"),
     tables = list(
         # group annotation tables additionally require neutral_formula (UID is set to it by initialize)
         groupAnnotations = list(columns = list(neutral_formula = list(type = "character", optional = FALSE))),
-        featureFormulas = list(columns = list(neutral_formula = list(type = "character", optional = FALSE)),
+        featureFormulas = list(columns = list(neutral_formula = list(type = "character", optional = FALSE),
+                                              fragInfo = list(type = "list", optional = FALSE)),
                                additional = TRUE, listValidate = .serFeatFormulasValidator)
     )
 )

@@ -17,9 +17,12 @@ serConstrBypassInit <- function(gen, dummyArgs = list())
         obj <- do.call(gen, dummyArgs)
         for (nm in names(fields))
         {
-            # NULL cannot be assigned to a classed slot (eg MS2QuantMeta "list"): substitute the empty value
+            # NULL cannot be assigned to a classed slot (eg MS2QuantMeta "list"): keep the empty value
+            # the dummy construction produced (or skip the assignment entirely)
             if (is.null(fields[[nm]]) && !checkmate::testList(methods::slot(obj, nm)))
                 next
+            if (is.null(fields[[nm]]) && checkmate::testList(methods::slot(obj, nm)) && length(methods::slot(obj, nm)) == 0)
+                fields[[nm]] <- methods::slot(obj, nm) # substitute empty list to satisfy the classed slot
             methods::slot(obj, nm) <- fields[[nm]]
         }
         obj

@@ -845,9 +845,15 @@ test_that("components table validation enforces mandatory columns and name consi
 makePLTab <- function(...) data.table::data.table(ID = 1:2, mz = c(100, 101), intensity = c(10, 5),
                                                   precursor = c(TRUE, FALSE), ...)
 makePL <- function() list(a = list(G1 = list(MS = makePLTab(), MSMS = makePLTab())))
-makeAvgPL <- function() list(a = list(G1 = list(MS = makePLTab())))
-makeAnnTab <- function(...) data.table::data.table(UID = "C2H6O", neutral_formula = "C2H6O", score = 0.9, ...)
-makeCompAnnTab <- function(...) data.table::data.table(UID = "X", InChIKey1 = "X", score = 0.5, ...)
+# averaged peak lists are nested one level less than peakLists: list(group -> list(MS/MSMS -> table))
+makeAvgPL <- function() list(G1 = list(MS = makePLTab()))
+makeFragInfo <- function() list(data.table::data.table(PLID = 1L))
+makeAnnTab <- function(...) data.table::data.table(UID = "C2H6O", neutral_formula = "C2H6O", score = 0.9,
+                                                    annSim = 0.8, fragInfo = makeFragInfo(), ...)
+makeCompAnnTab <- function(...) data.table::data.table(UID = "X", InChIKey1 = "X", score = 0.5, annSim = 0.7,
+                                                        fragInfo = makeFragInfo(), identifier = "1",
+                                                        SMILES = "C", neutral_formula = "CH4",
+                                                        compoundName = "methane", ...)
 
 test_that("all concrete MSPeakLists/formulas/compounds classes are registered", {
     classes <- c("MSPeakLists", "MSPeakListsSet", "MSPeakListsUnset",
@@ -926,6 +932,19 @@ test_that("MSPeakLists validation checks nested keys and peak list columns", {
     names(doc$fields$peakLists$a$G1) <- c("MS", "MS3")
     expect_error(deserializeObj(rejson(doc)), "Unknown peak list type")
 
+    # averagedPeakLists is group-level: unknown group and unknown type are checked at that level
+    doc <- jsonlite::fromJSON(serializeObj(pl), simplifyVector = FALSE)
+    names(doc$fields$averagedPeakLists) <- "G9"
+    expect_error(deserializeObj(rejson(doc)), "Unknown feature group name")
+    doc <- jsonlite::fromJSON(serializeObj(pl), simplifyVector = FALSE)
+    names(doc$fields$averagedPeakLists$G1) <- "MS3"
+    expect_error(deserializeObj(rejson(doc)), "Unknown peak list type")
+
+    # averagedPeakLists with an extra analysis level is rejected by the field type check
+    doc <- jsonlite::fromJSON(serializeObj(pl), simplifyVector = FALSE)
+    doc$fields$averagedPeakLists <- list(a = doc$fields$averagedPeakLists)
+    expect_error(deserializeObj(rejson(doc)), "Invalid value for declared field 'averagedPeakLists'")
+
     # missing mz column in an innermost peak list table
     dropInnerCol <- function(doc, mode, col)
     {
@@ -948,9 +967,10 @@ test_that("MSPeakLists validation checks nested keys and peak list columns", {
 })
 
 test_that("formulas classes round-trip incl. featureFormulas and nested setObjects", {
-    ann <- list(G1 = makeAnnTab(fragInfo = list(data.table::data.table(PLID = 1L))))
+    rejson <- function(doc) jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")
+    ann <- list(G1 = makeAnnTab())
     f <- formulas(groupAnnotations = ann,
-                  featureFormulas = list(a = list(G1 = data.table::data.table(UID = "C2H6O", neutral_formula = "C2H6O"))),
+                  featureFormulas = list(a = list(G1 = makeAnnTab())),
                   scoreTypes = "score", scoreRanges = list(G1 = list(score = c(0, 1))), algorithm = "genform",
                   specSimParams = NULL, MSPeakLists = NULL)
     out <- deserializeObj(serializeObj(f))
@@ -1016,7 +1036,7 @@ test_that("formulas classes round-trip incl. featureFormulas and nested setObjec
 
     badUID <- f
     dupTab <- data.table::rbindlist(list(badUID@groupAnnotations$G1,
-                                         makeAnnTab(UID = "C2H6O", neutral_formula = "C2H6O")))
+                                         makeAnnTab(UID = "C2H6O", neutral_formula = "C2H6O")), fill = TRUE)
     badUID@groupAnnotations$G1 <- dupTab
     expect_error(serializeObj(badUID), "Duplicated UID")
 
@@ -1025,6 +1045,38 @@ test_that("formulas classes round-trip incl. featureFormulas and nested setObjec
     doc$fields$setThreshold <- NULL
     expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
                  "Missing required serialized field")
+
+    # annSim and fragInfo are mandatory on non-empty group annotation tables
+    dropCol <- function(doc, col)
+    {
+        idx <- match(col, doc$fields$groupAnnotations$G1$names)
+        doc$fields$groupAnnotations$G1$names <- doc$fields$groupAnnotations$G1$names[-idx]
+        doc$fields$groupAnnotations$G1$columns <- doc$fields$groupAnnotations$G1$columns[-idx]
+        doc$fields$groupAnnotations$G1$types <- doc$fields$groupAnnotations$G1$types[-idx]
+        doc
+    }
+    for (col in c("annSim", "fragInfo"))
+    {
+        doc <- dropCol(jsonlite::fromJSON(serializeObj(f), simplifyVector = FALSE), col)
+        expect_error(deserializeObj(rejson(doc)), paste0("Missing required column '", col, "'"), info = col)
+    }
+    # featureFormulas tables require fragInfo as well
+    doc <- jsonlite::fromJSON(serializeObj(f), simplifyVector = FALSE)
+    idx <- match("fragInfo", doc$fields$featureFormulas$a$G1$names)
+    doc$fields$featureFormulas$a$G1$names <- doc$fields$featureFormulas$a$G1$names[-idx]
+    doc$fields$featureFormulas$a$G1$columns <- doc$fields$featureFormulas$a$G1$columns[-idx]
+    doc$fields$featureFormulas$a$G1$types <- doc$fields$featureFormulas$a$G1$types[-idx]
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'fragInfo'")
+
+    # set/consensus-suffixed annSim/fragInfo columns satisfy the mandatory check (formulasSet with S1)
+    annSuf <- list(G1 = makeAnnTab(annSim = NULL, fragInfo = NULL, `annSim-S1` = 0.8,
+                                   `fragInfo-S1` = makeFragInfo()))
+    fsetSuf <- formulasSet(groupAnnotations = annSuf, featureFormulas = list(), scoreTypes = "score",
+                           scoreRanges = list(), setThreshold = 0.5, setThresholdAnn = 0.2,
+                           setAvgSpecificScores = TRUE, origFGNames = "G1", MS2QuantMeta = list(),
+                           setObjects = list(S1 = fu), algorithm = "genform-set", specSimParams = NULL,
+                           MSPeakLists = NULL)
+    expect_s4_class(deserializeObj(serializeObj(fsetSuf)), "formulasSet")
 })
 
 test_that("compounds classes round-trip incl. fixed algorithm, opaque MS2QuantMeta and opaque clusters", {
@@ -1038,19 +1090,28 @@ test_that("compounds classes round-trip incl. fixed algorithm, opaque MS2QuantMe
     expect_identical(out@groupAnnotations, c@groupAnnotations)
     # MS2QuantMeta is opaque: round-trips losslessly via the blob sentinel
     expect_identical(out@MS2QuantMeta, ms2q)
-    # opaqueBlobs=FALSE encodes it as NULL; the codec keeps the empty list slot instead
+    # opaqueBlobs=FALSE encodes it as NULL; the codec keeps the empty list slot from dummy construction
     out <- deserializeObj(serializeObj(c, opaqueBlobs = FALSE))
     expect_s4_class(out, "compounds")
     expect_identical(out@MS2QuantMeta, list())
 
-    # group annotation tables require InChIKey1
-    doc <- jsonlite::fromJSON(serializeObj(c), simplifyVector = FALSE)
-    idx <- match("InChIKey1", doc$fields$groupAnnotations$G1$names)
-    doc$fields$groupAnnotations$G1$names <- doc$fields$groupAnnotations$G1$names[-idx]
-    doc$fields$groupAnnotations$G1$columns <- doc$fields$groupAnnotations$G1$columns[-idx]
-    doc$fields$groupAnnotations$G1$types <- doc$fields$groupAnnotations$G1$types[-idx]
-    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
-                 "Missing required column 'InChIKey1'")
+    # group annotation tables require InChIKey1 and the generator-produced structure columns
+    doc0 <- jsonlite::fromJSON(serializeObj(c), simplifyVector = FALSE)
+    dropAnnCol <- function(doc, col)
+    {
+        idx <- match(col, doc$fields$groupAnnotations$G1$names)
+        doc$fields$groupAnnotations$G1$names <- doc$fields$groupAnnotations$G1$names[-idx]
+        doc$fields$groupAnnotations$G1$columns <- doc$fields$groupAnnotations$G1$columns[-idx]
+        doc$fields$groupAnnotations$G1$types <- doc$fields$groupAnnotations$G1$types[-idx]
+        doc
+    }
+    for (col in c("InChIKey1", "identifier", "SMILES", "neutral_formula", "compoundName", "annSim", "fragInfo"))
+    {
+        doc <- dropAnnCol(jsonlite::fromJSON(serializeObj(c), simplifyVector = FALSE), col)
+        expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                     paste0("Missing required column '", col, "'"), info = col)
+    }
+    expect_no_error(deserializeObj(serializeObj(c))) # sanity: full table passes
 
     mf <- compoundsMF(groupAnnotations = ann, scoreTypes = "score", scoreRanges = list(), settings = list(a = 1),
                       specSimParams = NULL, MSPeakLists = NULL)

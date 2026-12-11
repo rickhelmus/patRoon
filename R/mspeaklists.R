@@ -111,28 +111,47 @@ MSPeakLists <- setClass("MSPeakLists",
                         contains = "workflowStep")
 
 
-# peak list fields are nested as list(analysis -> list(group -> list(MS/MSMS -> data.table)))
-.serPLListValidator <- function(value, fields, name) # list(analysis -> list(group -> list(mode -> table)))
+# peakLists is nested as list(analysis -> list(group -> list(MS/MSMS -> data.table)));
+# averagedPeakLists as list(group -> list(MS/MSMS -> data.table)). The validator is shape-aware:
+# when an analysisInfo field is present (MSPeakListsSet), level-1 names are analyses, otherwise groups.
+.serPLListValidator <- function(value, fields, name, isAveraged = name == "averagedPeakLists")
 {
-    # MSPeakLists has no analysisInfo field; MSPeakListsSet adds it. When present, analyses must match it.
+    # shape depends only on the field: peakLists is analysis-level, averagedPeakLists group-level.
+    # The analysis-name cross-check additionally requires analysisInfo (only MSPeakListsSet has it).
     anaInfo <- fields$analysisInfo
-    if (!is.null(anaInfo) && nrow(anaInfo) > 0)
+    if (!isAveraged)
     {
-        badAna <- setdiff(names(value), anaInfo$analysis)
-        if (length(badAna))
-            stop("Unknown analysis name(s) in ", name, ": ", paste(badAna, collapse = ", "), call. = FALSE)
-    }
-    for (ana in names(value))
-    {
-        badGrp <- setdiff(names(value[[ana]]), fields$origFGNames)
-        if (length(value[[ana]]) > 0 && length(fields$origFGNames) > 0 && length(badGrp))
-            stop("Unknown feature group name(s) in ", name, " (analysis ", ana, "): ",
-                 paste(badGrp, collapse = ", "), call. = FALSE)
-        for (grp in names(value[[ana]]))
+        if (!is.null(anaInfo) && nrow(anaInfo) > 0)
         {
-            badLvl <- setdiff(names(value[[ana]][[grp]]), c("MS", "MSMS"))
+            badAna <- setdiff(names(value), anaInfo$analysis)
+            if (length(badAna))
+                stop("Unknown analysis name(s) in ", name, ": ", paste(badAna, collapse = ", "), call. = FALSE)
+        }
+        for (ana in names(value))
+        {
+            badGrp <- setdiff(names(value[[ana]]), fields$origFGNames)
+            if (length(value[[ana]]) > 0 && length(fields$origFGNames) > 0 && length(badGrp))
+                stop("Unknown feature group name(s) in ", name, " (analysis ", ana, "): ",
+                     paste(badGrp, collapse = ", "), call. = FALSE)
+            for (grp in names(value[[ana]]))
+            {
+                badLvl <- setdiff(names(value[[ana]][[grp]]), c("MS", "MSMS"))
+                if (length(badLvl))
+                    stop("Unknown peak list type(s) in ", name, " (analysis ", ana, ", group ", grp, "): ",
+                         paste(badLvl, collapse = ", "), " (expected MS or MSMS)", call. = FALSE)
+            }
+        }
+    }
+    else # group-level shape: level-1 = groups, level-2 = MS/MSMS
+    {
+        badGrp <- setdiff(names(value), fields$origFGNames)
+        if (length(value) > 0 && length(fields$origFGNames) > 0 && length(badGrp))
+            stop("Unknown feature group name(s) in ", name, ": ", paste(badGrp, collapse = ", "), call. = FALSE)
+        for (grp in names(value))
+        {
+            badLvl <- setdiff(names(value[[grp]]), c("MS", "MSMS"))
             if (length(badLvl))
-                stop("Unknown peak list type(s) in ", name, " (analysis ", ana, ", group ", grp, "): ",
+                stop("Unknown peak list type(s) in ", name, " (group ", grp, "): ",
                      paste(badLvl, collapse = ", "), " (expected MS or MSMS)", call. = FALSE)
         }
     }
@@ -144,7 +163,7 @@ MSPeakLists <- setClass("MSPeakLists",
     version = 1L,
     description = "MS(/MS) peak lists per analysis and feature group.",
     include = NULL,
-    fields = list(peakLists = "table-list-list-list", metadata = "list", averagedPeakLists = "table-list-list-list",
+    fields = list(peakLists = "table-list-list-list", metadata = "list", averagedPeakLists = "table-list-list",
                   avgPeakListArgs = "list", origFGNames = "character", algorithm = "string"),
     optional = c("metadata", "avgPeakListArgs"),
     tables = list(
@@ -154,6 +173,7 @@ MSPeakLists <- setClass("MSPeakLists",
                                         intensity = list(type = "double", optional = FALSE),
                                         precursor = list(type = "logical", optional = FALSE)),
                          additional = TRUE, listValidate = .serPLListValidator),
+        # averaged lists are nested one level less: list(group -> list(MS/MSMS -> table))
         averagedPeakLists = list(columns = list(ID = list(type = "integer", optional = FALSE),
                                                 mz = list(type = "double", optional = FALSE),
                                                 intensity = list(type = "double", optional = FALSE),

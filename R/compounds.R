@@ -73,8 +73,11 @@ compounds <- setClass("compounds",
     fields = list(MS2QuantMeta = "opaque"),
     optional = "MS2QuantMeta",
     tables = list(
-        # group annotation tables additionally require InChIKey1 (UID is set to it by initialize)
-        groupAnnotations = list(columns = list(InChIKey1 = list(type = "character", optional = FALSE)))
+        groupAnnotations = list(columns = list(InChIKey1 = list(type = "character", optional = FALSE),
+                                               identifier = list(type = "character", optional = FALSE),
+                                               SMILES = list(type = "character", optional = FALSE),
+                                               neutral_formula = list(type = "character", optional = FALSE),
+                                               compoundName = list(type = "character", optional = FALSE)))
     )
 )
 

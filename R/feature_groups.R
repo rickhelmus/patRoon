@@ -104,6 +104,69 @@ featureGroups <- setClass("featureGroups",
                                     toxicities = "data.table"),
                           contains = c("VIRTUAL", "workflowStep"))
 
+# Runtime validators for dynamic tables (see validateTableSchema() in serialization.R): they receive the whole
+# decoded field set, so columns named after feature groups/analyses/sets can be cross-checked with other fields.
+
+# groups/ftindex: columns are the (dynamic) feature group names, rows are the analyses
+.serFGGroupColsValidator <- function(tab, fields, name)
+{
+    gi <- fields$groupInfo
+    if (is.null(gi))
+        return(invisible(NULL))
+    if (nrow(gi) == 0)
+    {
+        if (ncol(tab) > 0)
+            stop("Unexpected columns in ", name, ": no feature groups present in groupInfo", call. = FALSE)
+        return(invisible(NULL))
+    }
+    if (ncol(tab) != nrow(gi) || !setequal(names(tab), gi$group))
+        stop("Columns of ", name, " do not match the feature groups in groupInfo", call. = FALSE)
+    if (!is.null(fields$features))
+    {
+        anas <- fields$features@analysisInfo$analysis
+        if (!is.null(anas) && nrow(tab) != length(anas))
+            stop("Row count of ", name, " (", nrow(tab), ") does not match the number of analyses (",
+                 length(anas), ")", call. = FALSE)
+    }
+    invisible(NULL)
+}
+
+# group-keyed tables (groupQualities, groupScores, annotations, ISTDs, screenInfo, ...): a 'group' column must be
+# present when the table is non-empty and may only contain known feature groups
+.serFGGroupKeyValidator <- function(tab, fields, name)
+{
+    if (ncol(tab) == 0)
+        return(invisible(NULL))
+    if (!"group" %in% names(tab))
+        stop("Missing required column 'group' in ", name, call. = FALSE)
+    gi <- fields$groupInfo
+    if (!is.null(gi) && nrow(gi) > 0 && nrow(tab) > 0)
+    {
+        bad <- setdiff(tab$group, gi$group)
+        if (length(bad))
+            stop("Unknown feature group(s) in column 'group' of ", name, ": ",
+                 paste(bad, collapse = ", "), call. = FALSE)
+    }
+    invisible(NULL)
+}
+
+# prediction tables (concentrations/toxicities): besides metadata columns, extra columns are analysis names
+.serFGPredColsValidator <- function(tab, fields, name)
+{
+    .serFGGroupKeyValidator(tab, fields, name)
+    if (ncol(tab) == 0 || is.null(fields$features))
+        return(invisible(NULL))
+    meta <- c("group", "type", "candidate", "candidate_name", "sets")
+    anas <- fields$features@analysisInfo$analysis
+    if (is.null(anas))
+        return(invisible(NULL))
+    bad <- setdiff(setdiff(names(tab), meta), anas)
+    if (length(bad))
+        stop("Unknown column(s) ", paste(bad, collapse = ", "), " in ", name,
+             ": not an analysis or metadata column", call. = FALSE)
+    invisible(NULL)
+}
+
 .featureGroupsJSONSchema <- list(
    class = "featureGroups",
    version = 1L,
@@ -116,17 +179,39 @@ featureGroups <- setClass("featureGroups",
    optional = c("groupQualities", "groupScores", "annotations", "ISTDs", "ISTDAssignments",
                 "concentrations", "toxicities"),
    tables = list(
-       groups = list(columns = list(), additional = TRUE), # columns are dynamic group names
+       # columns are dynamic group names, values are (numeric) intensities
+       groups = list(columns = list(), additional = TRUE, additionalType = c("integer", "double"),
+                     validate = .serFGGroupColsValidator),
        groupInfo = list(columns = list(group = list(type = "character", optional = TRUE),
                                        ret = list(type = "double", optional = TRUE),
-                                       mz = list(type = "double", optional = TRUE)), additional = TRUE),
-       ftindex = list(columns = list(), additional = TRUE), # columns are dynamic group names
-       groupQualities = list(columns = list(), additional = TRUE),
-       groupScores = list(columns = list(), additional = TRUE),
-       annotations = list(columns = list(), additional = TRUE),
-       ISTDs = list(columns = list(), additional = TRUE),
-       concentrations = list(columns = list(), additional = TRUE),
-       toxicities = list(columns = list(), additional = TRUE)
+                                       mz = list(type = "double", optional = TRUE)), additional = TRUE,
+                        validate = function(tab, fields, name)
+                        {
+                            if (nrow(tab) > 0)
+                            {
+                                if (!"group" %in% names(tab))
+                                    stop("Missing required column 'group' in ", name, call. = FALSE)
+                                if (anyDuplicated(tab$group))
+                                    stop("Duplicated feature group names in column 'group' of ", name,
+                                         call. = FALSE)
+                            }
+                            invisible(NULL)
+                        }),
+       # columns are dynamic group names, values are (integer) feature indices
+       ftindex = list(columns = list(), additional = TRUE, additionalType = c("integer", "double"),
+                      validate = .serFGGroupColsValidator),
+       groupQualities = list(columns = list(group = list(type = "character", optional = TRUE)),
+                             additional = TRUE, validate = .serFGGroupKeyValidator),
+       groupScores = list(columns = list(group = list(type = "character", optional = TRUE)),
+                          additional = TRUE, validate = .serFGGroupKeyValidator),
+       annotations = list(columns = list(group = list(type = "character", optional = TRUE)),
+                          additional = TRUE, validate = .serFGGroupKeyValidator),
+       ISTDs = list(columns = list(group = list(type = "character", optional = TRUE)),
+                    additional = TRUE, validate = .serFGGroupKeyValidator),
+       concentrations = list(columns = list(group = list(type = "character", optional = TRUE)),
+                             additional = TRUE, validate = .serFGPredColsValidator),
+       toxicities = list(columns = list(group = list(type = "character", optional = TRUE)),
+                         additional = TRUE, validate = .serFGPredColsValidator)
    )
 )
 .featureGroupsJSONMapping <- list(

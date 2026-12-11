@@ -52,7 +52,9 @@ setMethod("initialize", "featureGroupsScreening",
     include = "featureGroups",
     fields = list(screenInfo = "table", MS2QuantMeta = "list"),
     optional = c("screenInfo", "MS2QuantMeta"),
-    tables = list(screenInfo = list(columns = list(), additional = TRUE))
+    tables = list(screenInfo = list(columns = list(group = list(type = "character", optional = FALSE),
+                                                   name = list(type = "character", optional = TRUE)),
+                                    additional = TRUE, validate = .serFGGroupKeyValidator))
 )
 .featureGroupsScreeningMapping <- list(
     screenInfo = list(get = function(x) x@screenInfo, set = function(x, v) { x@screenInfo <- v; x }),

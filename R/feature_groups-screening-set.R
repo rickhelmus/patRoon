@@ -146,6 +146,23 @@ featureGroupsScreeningSet <- setClass("featureGroupsScreeningSet",
 setMethod("initialize", "featureGroupsScreeningSet",
           function(.Object, ...) callNextMethod(.Object, algorithm = "screening-set", ...))
 
+# screenInfo of set objects may contain merged consensus columns suffixed with "-<set>" (see getAllMergedConsCols());
+# the suffix must be a known set of the embedded features object
+.serFGScreenInfoSetsValidator <- function(tab, fields, name)
+{
+    .serFGGroupKeyValidator(tab, fields, name)
+    if (ncol(tab) == 0 || is.null(fields$features))
+        return(invisible(NULL))
+    ai <- fields$features@analysisInfo
+    setNames <- if (!is.null(ai) && !is.null(ai[["set"]])) unique(ai$set) else character()
+    for (cn in grep("-.+$", names(tab), value = TRUE))
+    {
+        if (!sub("^.+-", "", cn) %in% setNames)
+            stop("Unknown set suffix in column '", cn, "' of ", name, call. = FALSE)
+    }
+    invisible(NULL)
+}
+
 .featureGroupsScreeningSetSchema <- list(
     class = "featureGroupsScreeningSet",
     version = 1L,
@@ -153,7 +170,9 @@ setMethod("initialize", "featureGroupsScreeningSet",
     include = "featureGroupsSet",
     fields = list(screenInfo = "table", MS2QuantMeta = "list"),
     optional = c("screenInfo", "MS2QuantMeta"),
-    tables = list(screenInfo = list(columns = list(), additional = TRUE))
+    tables = list(screenInfo = list(columns = list(group = list(type = "character", optional = FALSE),
+                                                   name = list(type = "character", optional = TRUE)),
+                                    additional = TRUE, validate = .serFGScreenInfoSetsValidator))
 )
 .featureGroupsScreeningSetMapping <- list(
     screenInfo = list(get = function(x) x@screenInfo, set = function(x, v) { x@screenInfo <- v; x }),

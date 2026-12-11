@@ -22,7 +22,9 @@ setMethod("initialize", "featureGroupsSIRIUS",
     include = "featureGroups",
     fields = list(groupInfoSIR = "table"),
     optional = "groupInfoSIR",
-    tables = list(groupInfoSIR = list(columns = list(), additional = TRUE))
+    tables = list(groupInfoSIR = list(columns = list(group = list(type = "character", optional = TRUE),
+                                                     SIRAlignedFeatureID = list(type = "character", optional = TRUE)),
+                                      additional = TRUE, validate = .serFGGroupKeyValidator))
 )
 .featureGroupsSIRIUSMapping <- list(
     groupInfoSIR = list(get = function(x) x@groupInfoSIR, set = function(x, v) { x@groupInfoSIR <- v; x })

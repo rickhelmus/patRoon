@@ -345,7 +345,7 @@ test_that("featureGroups set-derived classes keep algorithm and set slots", {
 })
 
 test_that("screening featureGroups classes round-trip with their slots and algorithms", {
-    sInfo <- data.table::data.table(group = "G1", suspect = "A", score = 0.5)
+    sInfo <- data.table::data.table(group = "G1", name = "A", rt = 2, d_rt = 0.1, d_mz = 0.001, d_mz_rel = 0.5)
     obj <- makeMinimalFGroups(featureGroupsScreening, screenInfo = sInfo, MS2QuantMeta = list(a = 1L))
     out <- deserializeObj(serializeObj(obj))
     expect_s4_class(out, "featureGroupsScreening")
@@ -385,4 +385,84 @@ test_that("serialization checks versions and required feature columns", {
     doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
     doc$fields$features[[1]] <- jsonEncodeValue(data.table::data.table(mz = 1L, ret = 2, intensity = 3))
     expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Bad declared type for column 'mz'")
+})
+
+test_that("dynamic featureGroups table columns are verified against other fields", {
+    obj <- makeMinimalFGroups(featureGroupsOpenMS)
+    rejson <- function(doc) jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")
+
+    # groups columns must match groupInfo$group
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$groups$names <- "G2"
+    expect_error(deserializeObj(rejson(doc)), "do not match the feature groups")
+
+    # groups additional columns must be numeric
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$groups$columns$G1 <- jsonEncodeValue("x")
+    doc$fields$groups$types$G1 <- "character"
+    expect_error(deserializeObj(rejson(doc)), "Bad type for additional column")
+
+    # groups/ftindex row count must match the number of analyses in the embedded features object
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$groups$columns$G1$values <- list(3, 3)
+    expect_error(deserializeObj(rejson(doc)), "does not match the number of analyses")
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$ftindex$columns$G1$values <- list(1L, 1L, 1L, 1L, 1L)
+    expect_error(deserializeObj(rejson(doc)), "does not match the number of analyses")
+
+    # ftindex additional columns must be integer-like
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$ftindex$columns$G1 <- jsonEncodeValue("x")
+    doc$fields$ftindex$types$G1 <- "character"
+    expect_error(deserializeObj(rejson(doc)), "Bad type for additional column")
+
+    # group-keyed tables require a 'group' column with known groups
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$groupQualities <- jsonEncodeValue(data.table::data.table(score = 1))
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'group'")
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$groupQualities <- jsonEncodeValue(data.table::data.table(group = "G9", score = 1))
+    expect_error(deserializeObj(rejson(doc)), "Unknown feature group")
+
+    # concentrations: extra columns must be analysis names or metadata columns
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$concentrations <- jsonEncodeValue(data.table::data.table(group = "G1", bogus = 1))
+    expect_error(deserializeObj(rejson(doc)), "not an analysis or metadata column")
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$concentrations <- jsonEncodeValue(data.table::data.table(group = "G1", type = "suspect",
+                                                                         a = 0.5))
+    expect_s4_class(deserializeObj(rejson(doc)), "featureGroupsOpenMS")
+
+    # screenInfo requires a character 'group' column with known groups
+    sObj <- makeMinimalFGroups(featureGroupsScreening,
+                               screenInfo = data.table::data.table(group = "G1", name = "A", d_mz = 0.1))
+    doc <- jsonlite::fromJSON(serializeObj(sObj), simplifyVector = FALSE)
+    doc$fields$screenInfo <- jsonEncodeValue(data.table::data.table(name = "A"))
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'group'")
+    doc <- jsonlite::fromJSON(serializeObj(sObj), simplifyVector = FALSE)
+    doc$fields$screenInfo <- jsonEncodeValue(data.table::data.table(group = "G7", name = "A"))
+    expect_error(deserializeObj(rejson(doc)), "Unknown feature group")
+
+    # screening-set: "-<set>" suffixed screenInfo columns must refer to a known set
+    ai <- data.table::data.table(analysis = "a", set = "S1")
+    ft <- data.table::data.table(mz = 1, ret = 2, intensity = 3)
+    featSet <- featuresSet(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
+                           hasIMS = FALSE, fromIMS = FALSE, algorithm = "openms-set")
+    ssObj <- featureGroupsScreeningSet(
+        groups = data.table::data.table(G1 = 3), groupInfo = data.table::data.table(group = "G1", ret = 2, mz = 1),
+        features = featSet, ftindex = data.table::data.table(G1 = 1L), groupAlgo = "openms", groupArgs = list(),
+        groupVerbose = FALSE,
+        screenInfo = data.table::data.table(group = "G1", name = "A", formRank = 1, formRank_S1 = 2))
+    out <- deserializeObj(serializeObj(ssObj))
+    expect_identical(out@screenInfo$formRank_S1, 2)
+    doc <- jsonlite::fromJSON(serializeObj(ssObj), simplifyVector = FALSE)
+    doc$fields$screenInfo$columns$`formRank-S9` <- jsonEncodeValue(3)
+    doc$fields$screenInfo$names <- c(doc$fields$screenInfo$names, "formRank-S9")
+    doc$fields$screenInfo$types$`formRank-S9` <- "double"
+    expect_error(deserializeObj(rejson(doc)), "Unknown set suffix")
+
+    # tampering must also fail at encode time (in-memory object with mismatched groups names)
+    bad <- makeMinimalFGroups(featureGroupsOpenMS)
+    setnames(bad@groups, "G1", "G2")
+    expect_error(serializeObj(bad), "do not match the feature groups")
 })

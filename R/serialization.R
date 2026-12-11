@@ -390,14 +390,21 @@ validateSerializedFields <- function(fields, schema)
         if (schema$fields[[nm]] == "table-list")
         {
             for (tab in fields[[nm]])
-                validateTableSchema(tab, schema$tables[[nm]], nm)
+                validateTableSchema(tab, schema$tables[[nm]], nm, fields)
         }
         else
-            validateTableSchema(fields[[nm]], schema$tables[[nm]], nm)
+            validateTableSchema(fields[[nm]], schema$tables[[nm]], nm, fields)
     }
 }
 
-validateTableSchema <- function(tab, rule, name)
+# A table rule may declare:
+#   columns: named list of list(type = <typeof>, optional = <bool>) for fixed columns
+#   additional: if TRUE extra columns are allowed, otherwise they cause an error
+#   additionalType: optional typeof that all extra (additional) columns must have
+#   additionalPattern: optional regex that all extra (additional) column names must match
+#   validate: optional function(tab, fields, name) for runtime checks that need the whole decoded
+#             field set (eg dynamic columns named after feature groups or analyses)
+validateTableSchema <- function(tab, rule, name, fields = NULL)
 {
     for (nm in names(rule$columns))
     {
@@ -410,6 +417,22 @@ validateTableSchema <- function(tab, rule, name)
     extra <- setdiff(names(tab), names(rule$columns))
     if (length(extra) && !isTRUE(rule$additional))
         stop("Unknown columns in ", name, call. = FALSE)
+    if (length(extra) && !is.null(rule$additionalType))
+    {
+        bad <- extra[sapply(extra, \(nm) !typeof(tab[[nm]]) %in% rule$additionalType)]
+        if (length(bad))
+            stop("Bad type for additional column(s) ", paste(bad, collapse = ", "), " in ", name,
+                 " (expected ", paste(rule$additionalType, collapse = " or "), ")", call. = FALSE)
+    }
+    if (length(extra) && !is.null(rule$additionalPattern))
+    {
+        bad <- extra[!grepl(rule$additionalPattern, extra)]
+        if (length(bad))
+            stop("Additional column(s) ", paste(bad, collapse = ", "), " in ", name,
+                 " do not match pattern '", rule$additionalPattern, "'", call. = FALSE)
+    }
+    if (checkmate::testFunction(rule$validate))
+        rule$validate(tab, fields, name)
 }
 
 upgradeSerializedObject <- function(document, schema)
@@ -457,8 +480,10 @@ reconstructWorkflowDoc <- function(doc)
 #'
 #' Uses class schemas and mappings to encode registered workflow objects (currently all concrete
 #' \code{features} and \code{featureGroups} classes). Declared core columns are validated while additional
-#' algorithm-specific columns are retained. Typed missing values and
-#' NULL are encoded with explicit sentinels. Objects can be reconstructed when
+#' algorithm-specific columns are retained. Dynamic columns (\emph{e.g.} feature-group-named columns in
+#' \code{groups}/\code{ftindex}, analysis-named columns in \code{concentrations}, or \verb{-<set>}-suffixed
+#' merged columns in screening results) are verified at runtime against the other serialized fields. Typed
+#' missing values and NULL are encoded with explicit sentinels. Objects can be reconstructed when
 #' their registered class declares a constructor. Nested workflow objects (\emph{e.g.} the
 #' \code{features} object embedded in a \code{featureGroups} object) are encoded recursively as an embedded
 #' document and reconstructed as well.
@@ -479,9 +504,9 @@ serializeObj <- function(object, pretty = FALSE, opaqueBlobs = TRUE)
 
 #' Deserialize supported workflow objects from JSON
 #'
-#' Validates document version, schema fields, and declared columns before
-#' reconstruction. The registered class must declare a reconstruction constructor. Embedded workflow
-#' objects (see \code{\link{serializeObj}}) are reconstructed recursively.
+#' Validates document version, schema fields, declared columns and dynamic (feature-group/analysis/set-named)
+#' columns before reconstruction. The registered class must declare a reconstruction constructor. Embedded
+#' workflow objects (see \code{\link{serializeObj}}) are reconstructed recursively.
 #' @param json JSON text or path to a JSON file.
 #' @return A reconstructed object of the registered class.
 #' @export

@@ -1,6 +1,7 @@
 # DEVEL
 
 - Fixed: MS Library SPLASH calculation was performed incorrectly if only a subset of records did not have SPLASH values (issue #169)
+- Fixed: correct (de)hydrogenation labeling for default logic TPs ruleset (issue #170)
 
 # patRoon 3.2
 

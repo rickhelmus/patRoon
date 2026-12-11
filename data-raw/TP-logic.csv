@@ -2,8 +2,8 @@ transformation,add,sub,retDir
 hydroxylation,O,,-1
 demethylation,,CH2,-1
 deethylation,,C2H4,-1
-dehydrogenation,H2,,-1
-hydrogenation,,H2,-1
+dehydrogenation,,H2,-1
+hydrogenation,H2,,-1
 dehydration,,H2O,-1
 chlorine_reduction,H,Cl,-1
 acetylation,C2H2O,,-1

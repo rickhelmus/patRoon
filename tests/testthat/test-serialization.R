@@ -1,8 +1,12 @@
+# minimal but schema-complete feature table (all mandatory columns present)
+makeFeatTab <- function(...) data.table::data.table(ID = "1", ret = 2, retmin = 1, retmax = 3, mz = 100,
+                                                     mzmin = 99.9, mzmax = 100.1, intensity = 3, area = 7.5, ...)
+
 test_that("production serialize/deserialize preserves typed missing and NULL values", {
-    ai <- data.table::data.table(analysis = "a", replicate = NA_character_, optional = list(NULL))
-    ft <- data.table::data.table(mz = NA_real_, ret = NA_real_, intensity = NA_real_,
-                                 logicalNA = NA, integerNA = NA_integer_, doubleNA = NA_real_,
-                                 characterNA = NA_character_, extra = I(list(NULL, NA_integer_)))
+    ai <- data.table::data.table(analysis = "a", replicate = NA_character_, blank = "", optional = list(NULL))
+    ft <- makeFeatTab(mz = NA_real_, ret = NA_real_, intensity = NA_real_,
+                      logicalNA = NA, integerNA = NA_integer_, doubleNA = NA_real_,
+                      characterNA = NA_character_, extra = I(list(NULL, NA_integer_)))
     obj <- featuresOpenMS(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
                          hasIMS = FALSE, fromIMS = FALSE)
     decoded <- deserializeObj(serializeObj(obj))
@@ -65,12 +69,14 @@ test_that("deserialization uses each registered constructor", {
     expect_error(deserializeObj(jsonlite::toJSON(
         list(class = "features", version = 1L,
              fields = list(features = jsonEncodeValue(list()),
-                           analysisInfo = jsonEncodeValue(data.table::data.table(analysis = character())),
+                           analysisInfo = jsonEncodeValue(data.table::data.table(analysis = character(),
+                                                                                 replicate = character(),
+                                                                                 blank = character())),
                            algorithm = jsonEncodeValue("openms"))), auto_unbox = TRUE)),
         "Serialized class cannot be instantiated: features")
 
-    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),
-                          features = list(a = data.table::data.table(mz = 1, ret = 2, intensity = 3)),
+    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a", replicate = "r1", blank = ""),
+                          features = list(a = makeFeatTab()),
                           featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
     expect_identical(algorithm(deserializeObj(serializeObj(obj))), "openms")
 })
@@ -95,11 +101,11 @@ test_that("serialized table validation is driven by schema declarations", {
 test_that("feature documents enforce required and declared types", {
     base <- list(class = "featuresOpenMS", version = 1L, fields = list())
     expect_error(deserializeObj(jsonlite::toJSON(base, auto_unbox = TRUE)), "Missing required")
-    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),
-                          features = list(a = data.table::data.table(mz = 1, ret = 2, intensity = 3)),
+    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a", replicate = "r1", blank = ""),
+                          features = list(a = makeFeatTab()),
                           featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
     doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
-    doc$fields$analysisInfo <- jsonEncodeValue(data.table::data.table(analysis = 1L))
+    doc$fields$analysisInfo <- jsonEncodeValue(data.table::data.table(analysis = "a", replicate = 1L, blank = ""))
     expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Bad declared type")
     doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
     doc$fields$featureQualityNames <- NULL
@@ -107,8 +113,10 @@ test_that("feature documents enforce required and declared types", {
 })
 
 test_that("additional feature columns and empty typed tables survive", {
-    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),
-                          features = list(a = data.table::data.table(mz = double(), ret = double(), intensity = double(), extra = integer())),
+    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a", replicate = "r1", blank = ""),
+                          features = list(a = makeFeatTab(ret = double(), retmin = double(), retmax = double(),
+                                                          mz = double(), mzmin = double(), mzmax = double(),
+                                                          intensity = double(), area = double(), extra = integer())),
                           featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
     out <- deserializeObj(serializeObj(obj))
     expect_identical(out@features[[1]], obj@features[[1]])
@@ -132,8 +140,8 @@ test_that("empty typed vectors survive encoding", {
 
 makeMinimalFeatures <- function(gen, ...)
 {
-    ai <- data.table::data.table(analysis = "a")
-    ft <- data.table::data.table(mz = 1, ret = 2, intensity = 3)
+    ai <- data.table::data.table(analysis = "a", replicate = "r1", blank = "")
+    ft <- makeFeatTab()
     gen(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
         hasIMS = FALSE, fromIMS = FALSE, ...)
 }
@@ -165,8 +173,8 @@ test_that("fixed-algorithm features classes round-trip with their algorithm rest
 })
 
 test_that("set-derived features classes keep their algorithm string", {
-    ai <- data.table::data.table(analysis = "a", set = "S1")
-    ft <- data.table::data.table(mz = 1, ret = 2, intensity = 3)
+    ai <- data.table::data.table(analysis = "a", replicate = "r1", blank = "", set = "S1")
+    ft <- makeFeatTab()
     base <- list(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
                  hasIMS = FALSE, fromIMS = FALSE)
     for (gen in list(featuresSet, featuresUnset, featuresConsensus))
@@ -238,8 +246,8 @@ test_that("all concrete featureGroups classes are registered (except unused feat
 
 makeMinimalFGroups <- function(gen, featGen = featuresOpenMS, ...)
 {
-    ai <- data.table::data.table(analysis = "a")
-    ft <- data.table::data.table(mz = 1, ret = 2, intensity = 3)
+    ai <- data.table::data.table(analysis = "a", replicate = "r1", blank = "")
+    ft <- makeFeatTab()
     feat <- featGen(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
                     hasIMS = FALSE, fromIMS = FALSE)
     gen(groups = data.table::data.table(G1 = 3), groupInfo = data.table::data.table(group = "G1", ret = 2, mz = 1),
@@ -318,8 +326,8 @@ test_that("featureGroups set-derived classes keep algorithm and set slots", {
     base <- list(groups = data.table::data.table(G1 = 3),
                  groupInfo = data.table::data.table(group = "G1", ret = 2, mz = 1),
                  ftindex = data.table::data.table(G1 = 1L))
-    ai <- data.table::data.table(analysis = "a", set = "S1")
-    ft <- data.table::data.table(mz = 1, ret = 2, intensity = 3)
+    ai <- data.table::data.table(analysis = "a", replicate = "r1", blank = "", set = "S1")
+    ft <- makeFeatTab()
     feat <- featuresSet(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
                         hasIMS = FALSE, fromIMS = FALSE, algorithm = "openms-set")
 
@@ -373,17 +381,18 @@ test_that("screening featureGroups classes round-trip with their slots and algor
 
 test_that("serialization checks versions and required feature columns", {
     expect_error(deserializeObj('{"class":"featuresOpenMS","version":99,"fields":{}}'), "version")
-    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a"),
-                          features = list(a = data.table::data.table(mz = 1, ret = 2, intensity = 3)),
+    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a", replicate = "r1", blank = ""),
+                          features = list(a = makeFeatTab()),
                           featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
     doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
-    doc$fields$analysisInfo <- jsonEncodeValue(data.table::data.table(replicate = "r"))
+    doc$fields$analysisInfo <- jsonEncodeValue(data.table::data.table(analysis = "a", blank = ""))
     expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Missing required column")
     doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
-    doc$fields$features[[1]] <- jsonEncodeValue(data.table::data.table(ret = 2, intensity = 3))
+    doc$fields$features[[1]] <- jsonEncodeValue(makeFeatTab()[, setdiff(names(makeFeatTab()), "mz"), with = FALSE])
     expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Missing required column 'mz'")
     doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
-    doc$fields$features[[1]] <- jsonEncodeValue(data.table::data.table(mz = 1L, ret = 2, intensity = 3))
+    doc$fields$features[[1]]$columns$mz <- jsonEncodeValue(1L)
+    doc$fields$features[[1]]$types$mz <- "integer"
     expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")), "Bad declared type for column 'mz'")
 })
 
@@ -444,8 +453,8 @@ test_that("dynamic featureGroups table columns are verified against other fields
     expect_error(deserializeObj(rejson(doc)), "Unknown feature group")
 
     # screening-set: "-<set>" suffixed screenInfo columns must refer to a known set
-    ai <- data.table::data.table(analysis = "a", set = "S1")
-    ft <- data.table::data.table(mz = 1, ret = 2, intensity = 3)
+    ai <- data.table::data.table(analysis = "a", replicate = "r1", blank = "", set = "S1")
+    ft <- makeFeatTab()
     featSet <- featuresSet(analysisInfo = ai, features = list(a = ft), featureQualityNames = character(),
                            hasIMS = FALSE, fromIMS = FALSE, algorithm = "openms-set")
     ssObj <- featureGroupsScreeningSet(
@@ -465,4 +474,110 @@ test_that("dynamic featureGroups table columns are verified against other fields
     bad <- makeMinimalFGroups(featureGroupsOpenMS)
     setnames(bad@groups, "G1", "G2")
     expect_error(serializeObj(bad), "do not match the feature groups")
+})
+
+test_that("mandatory columns are enforced for non-empty tables but not for empty ones", {
+    rejson <- function(doc) jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")
+    dropCol <- function(doc, field, col) # remove a column from an encoded table field
+    {
+        idx <- match(col, doc$fields[[field]]$names)
+        doc$fields[[field]]$names <- doc$fields[[field]]$names[-idx]
+        doc$fields[[field]]$columns <- doc$fields[[field]]$columns[-idx]
+        doc$fields[[field]]$types <- doc$fields[[field]]$types[-idx]
+        doc
+    }
+
+    # features: analysisInfo requires analysis, replicate and blank in a non-empty table
+    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a", replicate = "r1", blank = ""),
+                          features = list(a = makeFeatTab()),
+                          featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
+    doc <- dropCol(jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE), "analysisInfo", "replicate")
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'replicate'")
+
+    # featureGroups: groupInfo requires group, ret and mz in a non-empty table
+    fg <- makeMinimalFGroups(featureGroupsOpenMS)
+    doc <- dropCol(jsonlite::fromJSON(serializeObj(fg), simplifyVector = FALSE), "groupInfo", "ret")
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'ret'")
+
+    # group-keyed tables require 'group' when non-empty
+    doc <- jsonlite::fromJSON(serializeObj(fg), simplifyVector = FALSE)
+    doc$fields$annotations <- jsonEncodeValue(data.table::data.table(adduct = "[M+H]+"))
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'group'")
+
+    # screenInfo requires group and name
+    sObj <- makeMinimalFGroups(featureGroupsScreening,
+                               screenInfo = data.table::data.table(group = "G1", name = "A", d_mz = 0.1))
+    doc <- dropCol(jsonlite::fromJSON(serializeObj(sObj), simplifyVector = FALSE), "screenInfo", "name")
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'name'")
+
+    # groupInfoSIR requires 'group' when non-empty
+    sirObj <- makeMinimalFGroups(featureGroupsSIRIUS,
+                                 groupInfoSIR = data.table::data.table(group = "G1", SIRAlignedFeatureID = "s1"))
+    doc <- dropCol(jsonlite::fromJSON(serializeObj(sirObj), simplifyVector = FALSE), "groupInfoSIR", "group")
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'group'")
+
+    # zero-column tables stay valid (empty objects hold empty data.tables)
+    emptyFeat <- featuresOpenMS(analysisInfo = data.table::data.table(), features = list(),
+                                featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
+    # empty per-analysis tables (zero rows but with the mandatory columns) are fine too
+    emptyFeat2 <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a", replicate = "r1", blank = ""),
+                                 features = list(a = makeFeatTab()[0]),
+                                 featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
+    expect_s4_class(deserializeObj(serializeObj(emptyFeat2)), "featuresOpenMS")
+    emptyFG <- featureGroupsOpenMS(groups = data.table::data.table(), groupInfo = data.table::data.table(),
+                                   features = emptyFeat, ftindex = data.table::data.table())
+    expect_s4_class(deserializeObj(serializeObj(emptyFG)), "featureGroupsOpenMS")
+
+    # encode-time enforcement: in-memory object with a non-empty groupInfo lacking 'ret' fails at serializeObj
+    bad <- makeMinimalFGroups(featureGroupsOpenMS)
+    bad@groupInfo <- bad@groupInfo[, .(group, mz)]
+    expect_error(serializeObj(bad), "Missing required column 'ret'")
+})
+
+test_that("features slot requires the full core feature table columns", {
+    rejson <- function(doc) jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")
+    dropTabCol <- function(doc, col) # remove a column from the first encoded feature table
+    {
+        idx <- match(col, doc$fields$features[[1]]$names)
+        doc$fields$features[[1]]$names <- doc$fields$features[[1]]$names[-idx]
+        doc$fields$features[[1]]$columns <- doc$fields$features[[1]]$columns[-idx]
+        doc$fields$features[[1]]$types <- doc$fields$features[[1]]$types[-idx]
+        doc
+    }
+    obj <- makeMinimalFeatures(featuresOpenMS)
+
+    # each core column is mandatory in a non-empty feature table
+    for (col in c("ID", "ret", "retmin", "retmax", "mz", "mzmin", "mzmax", "intensity", "area"))
+    {
+        doc <- dropTabCol(jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE), col)
+        expect_error(deserializeObj(rejson(doc)), paste0("Missing required column '", col, "'"), info = col)
+    }
+
+    # ID must be character: an integer ID is rejected
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$features[[1]]$columns$ID <- jsonEncodeValue(1L)
+    doc$fields$features[[1]]$types$ID <- "integer"
+    expect_error(deserializeObj(rejson(doc)), "Bad declared type for column 'ID'")
+
+    # but a wrong type for a double column fails
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$features[[1]]$columns$area <- jsonEncodeValue("x")
+    doc$fields$features[[1]]$types$area <- "character"
+    expect_error(deserializeObj(rejson(doc)), "Bad declared type for column 'area'")
+
+    # feature table names must match the analyses in analysisInfo
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    names(doc$fields$features) <- "b"
+    expect_error(deserializeObj(rejson(doc)), "do not match the analyses")
+
+    # encode-time: in-memory object with mismatched feature list names fails at serializeObj
+    bad <- makeMinimalFeatures(featuresOpenMS)
+    names(bad@features) <- "b"
+    expect_error(serializeObj(bad), "do not match the analyses")
+
+    # an empty feature table (zero rows, mandatory columns present) is valid
+    emptyTab <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a", replicate = "r1", blank = ""),
+                               features = list(a = makeFeatTab()[0]),
+                               featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
+    expect_s4_class(deserializeObj(serializeObj(emptyTab)), "featuresOpenMS")
 })

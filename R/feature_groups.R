@@ -182,9 +182,9 @@ featureGroups <- setClass("featureGroups",
        # columns are dynamic group names, values are (numeric) intensities
        groups = list(columns = list(), additional = TRUE, additionalType = c("integer", "double"),
                      validate = .serFGGroupColsValidator),
-       groupInfo = list(columns = list(group = list(type = "character", optional = TRUE),
-                                       ret = list(type = "double", optional = TRUE),
-                                       mz = list(type = "double", optional = TRUE)), additional = TRUE,
+       groupInfo = list(columns = list(group = list(type = "character", optional = FALSE),
+                                       ret = list(type = "double", optional = FALSE),
+                                       mz = list(type = "double", optional = FALSE)), additional = TRUE,
                         validate = function(tab, fields, name)
                         {
                             if (nrow(tab) > 0)
@@ -200,17 +200,17 @@ featureGroups <- setClass("featureGroups",
        # columns are dynamic group names, values are (integer) feature indices
        ftindex = list(columns = list(), additional = TRUE, additionalType = c("integer", "double"),
                       validate = .serFGGroupColsValidator),
-       groupQualities = list(columns = list(group = list(type = "character", optional = TRUE)),
+       groupQualities = list(columns = list(group = list(type = "character", optional = FALSE)),
                              additional = TRUE, validate = .serFGGroupKeyValidator),
-       groupScores = list(columns = list(group = list(type = "character", optional = TRUE)),
+       groupScores = list(columns = list(group = list(type = "character", optional = FALSE)),
                           additional = TRUE, validate = .serFGGroupKeyValidator),
-       annotations = list(columns = list(group = list(type = "character", optional = TRUE)),
+       annotations = list(columns = list(group = list(type = "character", optional = FALSE)),
                           additional = TRUE, validate = .serFGGroupKeyValidator),
-       ISTDs = list(columns = list(group = list(type = "character", optional = TRUE)),
+       ISTDs = list(columns = list(group = list(type = "character", optional = FALSE)),
                     additional = TRUE, validate = .serFGGroupKeyValidator),
-       concentrations = list(columns = list(group = list(type = "character", optional = TRUE)),
+       concentrations = list(columns = list(group = list(type = "character", optional = FALSE)),
                              additional = TRUE, validate = .serFGPredColsValidator),
-       toxicities = list(columns = list(group = list(type = "character", optional = TRUE)),
+       toxicities = list(columns = list(group = list(type = "character", optional = FALSE)),
                          additional = TRUE, validate = .serFGPredColsValidator)
    )
 )

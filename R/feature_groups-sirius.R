@@ -22,7 +22,7 @@ setMethod("initialize", "featureGroupsSIRIUS",
     include = "featureGroups",
     fields = list(groupInfoSIR = "table"),
     optional = "groupInfoSIR",
-    tables = list(groupInfoSIR = list(columns = list(group = list(type = "character", optional = TRUE),
+    tables = list(groupInfoSIR = list(columns = list(group = list(type = "character", optional = FALSE),
                                                      SIRAlignedFeatureID = list(type = "character", optional = TRUE)),
                                       additional = TRUE, validate = .serFGGroupKeyValidator))
 )

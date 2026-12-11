@@ -398,21 +398,25 @@ validateSerializedFields <- function(fields, schema)
 }
 
 # A table rule may declare:
-#   columns: named list of list(type = <typeof>, optional = <bool>) for fixed columns
+#   columns: named list of list(type = <typeof or vector of typeofs>, optional = <bool>) for fixed columns
 #   additional: if TRUE extra columns are allowed, otherwise they cause an error
-#   additionalType: optional typeof that all extra (additional) columns must have
+#   additionalType: optional typeof (or vector) that all extra (additional) columns must have
 #   additionalPattern: optional regex that all extra (additional) column names must match
 #   validate: optional function(tab, fields, name) for runtime checks that need the whole decoded
 #             field set (eg dynamic columns named after feature groups or analyses)
 validateTableSchema <- function(tab, rule, name, fields = NULL)
 {
+    # empty objects legitimately hold zero-column tables: skip required-column presence checks then
+    # (type checks below still apply to any present column)
+    nonEmpty <- ncol(tab) > 0
     for (nm in names(rule$columns))
     {
         col <- rule$columns[[nm]]
-        if (!nm %in% names(tab) && !isTRUE(col$optional))
+        if (nonEmpty && !nm %in% names(tab) && !isTRUE(col$optional))
             stop("Missing required column '", nm, "' in ", name, call. = FALSE)
-        if (nm %in% names(tab) && !identical(typeof(tab[[nm]]), col$type))
-            stop("Bad declared type for column '", nm, "' in ", name, call. = FALSE)
+        if (nm %in% names(tab) && !typeof(tab[[nm]]) %in% col$type)
+            stop("Bad declared type for column '", nm, "' in ", name,
+                 " (expected ", paste(col$type, collapse = " or "), ")", call. = FALSE)
     }
     extra <- setdiff(names(tab), names(rule$columns))
     if (length(extra) && !isTRUE(rule$additional))

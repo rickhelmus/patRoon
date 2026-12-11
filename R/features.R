@@ -80,10 +80,31 @@ features <- setClass("features",
                   hasIMS = "logical", fromIMS = "logical", algorithm = "string"),
     optional = c("featureQualityNames", "hasIMS", "fromIMS"),
     tables = list(
-        features = list(columns = list(mz = list(type = "double", optional = FALSE),
+        features = list(columns = list(ID = list(type = "character", optional = FALSE),
                                        ret = list(type = "double", optional = FALSE),
-                                       intensity = list(type = "double", optional = FALSE)), additional = TRUE),
-        analysisInfo = list(columns = list(analysis = list(type = "character", optional = FALSE)), additional = TRUE)
+                                       retmin = list(type = "double", optional = FALSE),
+                                       retmax = list(type = "double", optional = FALSE),
+                                       mz = list(type = "double", optional = FALSE),
+                                       mzmin = list(type = "double", optional = FALSE),
+                                       mzmax = list(type = "double", optional = FALSE),
+                                       intensity = list(type = "double", optional = FALSE),
+                                       area = list(type = "double", optional = FALSE)),
+                        additional = TRUE, validate = function(tab, fields, name)
+                        {
+                            ai <- fields$analysisInfo
+                            if (!is.null(ai) && nrow(ai) > 0 && !is.null(fields$features))
+                            {
+                                anas <- ai$analysis
+                                if (!setequal(names(fields$features), anas))
+                                    stop("Names of ", name, " (", paste(names(fields$features), collapse = ", "),
+                                         ") do not match the analyses in analysisInfo (", paste(anas, collapse = ", "), ")",
+                                         call. = FALSE)
+                            }
+                            invisible(NULL)
+                        }),
+        analysisInfo = list(columns = list(analysis = list(type = "character", optional = FALSE),
+                                           replicate = list(type = "character", optional = FALSE),
+                                           blank = list(type = "character", optional = FALSE)), additional = TRUE)
     )
 )
 .featuresJSONMapping <- list(

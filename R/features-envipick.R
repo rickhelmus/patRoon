@@ -21,7 +21,6 @@ setMethod("initialize", "featuresEnviPick",
     optional = character(),
     tables = list()
 )
-.featuresEnviPickMapping <- list()
 
 
 #' Find features using enviPick

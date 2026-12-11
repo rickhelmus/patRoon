@@ -21,9 +21,6 @@ setMethod("initialize", "featuresXCMS",
     optional = "xs",
     tables = list()
 )
-.featuresXCMSMapping <- list(
-    xs = list(get = function(x) x@xs, set = function(x, v) { x@xs <- v; x })
-)
 
 setMethod("reorderAnalyses", "featuresXCMS", function(obj, anas)
 {

@@ -23,9 +23,6 @@ setMethod("initialize", "featureGroupsXCMS3",
     optional = "xdata",
     tables = list()
 )
-.featureGroupsXCMS3Mapping <- list(
-    xdata = list(get = function(x) x@xdata, set = function(x, v) { x@xdata <- v; x })
-)
 
 
 #' Group features using XCMS (new interface)

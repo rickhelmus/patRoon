@@ -37,7 +37,6 @@ setMethod("initialize", "featuresBrukerTASQ",
     optional = character(),
     tables = list()
 )
-.featuresBrukerTASQMapping <- list()
 
 
 # internally used by TASQ feature groups

@@ -214,20 +214,6 @@ featureGroups <- setClass("featureGroups",
                          additional = TRUE, validate = .serFGPredColsValidator)
    )
 )
-.featureGroupsJSONMapping <- list(
-   groups = list(get = function(x) x@groups, set = function(x, v) { x@groups <- v; x }),
-   groupInfo = list(get = function(x) x@groupInfo, set = function(x, v) { x@groupInfo <- v; x }),
-   features = list(get = function(x) x@features, set = function(x, v) { x@features <- v; x }),
-   ftindex = list(get = function(x) x@ftindex, set = function(x, v) { x@ftindex <- v; x }),
-   groupQualities = list(get = function(x) x@groupQualities, set = function(x, v) { x@groupQualities <- v; x }),
-   groupScores = list(get = function(x) x@groupScores, set = function(x, v) { x@groupScores <- v; x }),
-   annotations = list(get = function(x) x@annotations, set = function(x, v) { x@annotations <- v; x }),
-   ISTDs = list(get = function(x) x@ISTDs, set = function(x, v) { x@ISTDs <- v; x }),
-   ISTDAssignments = list(get = function(x) x@ISTDAssignments, set = function(x, v) { x@ISTDAssignments <- v; x }),
-   concentrations = list(get = function(x) x@concentrations, set = function(x, v) { x@concentrations <- v; x }),
-   toxicities = list(get = function(x) x@toxicities, set = function(x, v) { x@toxicities <- v; x }),
-   algorithm = list(get = function(x) x@algorithm, set = function(x, v) { x@algorithm <- v; x })
-)
 
 setMethod("initialize", "featureGroups", function(.Object, ...)
 {

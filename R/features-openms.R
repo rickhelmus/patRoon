@@ -19,7 +19,6 @@ featuresOpenMS <- setClass("featuresOpenMS", contains = "features")
     optional = character(),
     tables = list()
 )
-.featuresOpenMSMapping <- list()
 
 setMethod("initialize", "featuresOpenMS",
           function(.Object, ...) callNextMethod(.Object, algorithm = "openms", ...))

@@ -63,12 +63,6 @@ featureGroupsSet <- setClass("featureGroupsSet",
     optional = c("groupAlgo", "groupArgs", "groupVerbose", "annotationsChanged"),
     tables = list()
 )
-.featureGroupsSetMapping <- list(
-    groupAlgo = list(get = function(x) x@groupAlgo, set = function(x, v) { x@groupAlgo <- v; x }),
-    groupArgs = list(get = function(x) x@groupArgs, set = function(x, v) { x@groupArgs <- v; x }),
-    groupVerbose = list(get = function(x) x@groupVerbose, set = function(x, v) { x@groupVerbose <- v; x }),
-    annotationsChanged = list(get = function(x) x@annotationsChanged, set = function(x, v) { x@annotationsChanged <- v; x })
-)
 
 #' @rdname featureGroups-class
 #' @export
@@ -508,7 +502,6 @@ featureGroupsUnset <- setClass("featureGroupsUnset", contains = "featureGroups")
     optional = character(),
     tables = list()
 )
-.featureGroupsUnsetMapping <- list()
 
 #' @rdname featureGroups-class
 #' @export

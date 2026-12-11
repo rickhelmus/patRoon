@@ -26,7 +26,6 @@ setMethod("initialize", "featuresBruker",
     optional = character(),
     tables = list()
 )
-.featuresBrukerMapping <- list()
 
 #' Find features using Bruker DataAnalysis
 #'

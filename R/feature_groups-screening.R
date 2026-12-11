@@ -56,10 +56,6 @@ setMethod("initialize", "featureGroupsScreening",
                                                    name = list(type = "character", optional = FALSE)),
                                     additional = TRUE, validate = .serFGGroupKeyValidator))
 )
-.featureGroupsScreeningMapping <- list(
-    screenInfo = list(get = function(x) x@screenInfo, set = function(x, v) { x@screenInfo <- v; x }),
-    MS2QuantMeta = list(get = function(x) x@MS2QuantMeta, set = function(x, v) { x@MS2QuantMeta <- v; x })
-)
 
 setMethod("clearMobilities", "featureGroupsScreening", doFGroupScreeningClearMobilities)
 

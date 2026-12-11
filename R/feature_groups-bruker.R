@@ -21,7 +21,6 @@ setMethod("initialize", "featureGroupsBruker",
     optional = character(),
     tables = list()
 )
-.featureGroupsBrukerMapping <- list()
 
 
 #' Imports feature groups from Bruker ProfileAnalysis

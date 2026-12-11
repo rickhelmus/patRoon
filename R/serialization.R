@@ -38,171 +38,139 @@ serConstr <- function(gen)
 }
 
 # The registry is intentionally closed: each registered class must declare a
-# schema and mapping beside its class, and have a reconstruction codec here.
+# schema beside its class, and have a reconstruction codec here. Serialized
+# fields map 1:1 onto S4 slot names, so no separate mapping is needed.
 .serializationRegistry <- list(
     features = list(
         schema = .featuresJSONSchema,
-        mapping = .featuresJSONMapping,
         construct = NULL
     ),
     featuresOpenMS = list(
         schema = .featuresOpenMSSchema,
-        mapping = .featuresOpenMSMapping,
         construct = serConstrFixedAlgo(featuresOpenMS)
     ),
     featuresXCMS3 = list(
         schema = .featuresXCMS3Schema,
-        mapping = .featuresXCMS3Mapping,
         construct = serConstrFixedAlgo(featuresXCMS3)
     ),
     featuresXCMS = list(
         schema = .featuresXCMSSchema,
-        mapping = .featuresXCMSMapping,
         construct = serConstrFixedAlgo(featuresXCMS)
     ),
     featuresBruker = list(
         schema = .featuresBrukerSchema,
-        mapping = .featuresBrukerMapping,
         construct = serConstrFixedAlgo(featuresBruker)
     ),
     featuresBrukerTASQ = list(
         schema = .featuresBrukerTASQSchema,
-        mapping = .featuresBrukerTASQMapping,
         construct = serConstrFixedAlgo(featuresBrukerTASQ)
     ),
     featuresEnviPick = list(
         schema = .featuresEnviPickSchema,
-        mapping = .featuresEnviPickMapping,
         construct = serConstrFixedAlgo(featuresEnviPick)
     ),
     featuresKPIC2 = list(
         schema = .featuresKPIC2Schema,
-        mapping = .featuresKPIC2Mapping,
         construct = serConstrFixedAlgo(featuresKPIC2)
     ),
     featuresPiek = list(
         schema = .featuresPiekSchema,
-        mapping = .featuresPiekMapping,
         construct = serConstrFixedAlgo(featuresPiek)
     ),
     featuresSAFD = list(
         schema = .featuresSAFDSchema,
-        mapping = .featuresSAFDMapping,
         construct = serConstrFixedAlgo(featuresSAFD)
     ),
     featuresSIRIUS = list(
         schema = .featuresSIRIUSSchema,
-        mapping = .featuresSIRIUSMapping,
         construct = serConstrFixedAlgo(featuresSIRIUS)
     ),
     featuresTable = list(
         schema = .featuresTableSchema,
-        mapping = .featuresTableMapping,
         construct = serConstrFixedAlgo(featuresTable)
     ),
     featuresFromFeatGroups = list(
         schema = .featuresFromFeatGroupsSchema,
-        mapping = .featuresFromFeatGroupsMapping,
         construct = serConstrFixedAlgo(featuresFromFeatGroups)
     ),
     featuresConsensus = list(
         schema = .featuresConsensusSchema,
-        mapping = .featuresConsensusMapping,
         construct = serConstr(featuresConsensus)
     ),
     featuresSet = list(
         schema = .featuresSetSchema,
-        mapping = .featuresSetMapping,
         construct = serConstr(featuresSet)
     ),
     featuresUnset = list(
         schema = .featuresUnsetSchema,
-        mapping = .featuresUnsetMapping,
         construct = serConstr(featuresUnset)
     ),
     featureGroups = list(
         schema = .featureGroupsJSONSchema,
-        mapping = .featureGroupsJSONMapping,
         construct = NULL
     ),
     featureGroupsBruker = list(
         schema = .featureGroupsBrukerSchema,
-        mapping = .featureGroupsBrukerMapping,
         construct = serConstrFixedAlgo(featureGroupsBruker)
     ),
     featureGroupsEnviMass = list(
         schema = .featureGroupsEnviMassSchema,
-        mapping = .featureGroupsEnviMassMapping,
         construct = serConstrFixedAlgo(featureGroupsEnviMass)
     ),
     featureGroupsGreedy = list(
         schema = .featureGroupsGreedySchema,
-        mapping = .featureGroupsGreedyMapping,
         construct = serConstrFixedAlgo(featureGroupsGreedy)
     ),
     featureGroupsKPIC2 = list(
         schema = .featureGroupsKPIC2Schema,
-        mapping = .featureGroupsKPIC2Mapping,
         construct = serConstrFixedAlgo(featureGroupsKPIC2)
     ),
     featureGroupsOpenMS = list(
         schema = .featureGroupsOpenMSSchema,
-        mapping = .featureGroupsOpenMSMapping,
         construct = serConstrFixedAlgo(featureGroupsOpenMS)
     ),
     featureGroupsSIRIUS = list(
         schema = .featureGroupsSIRIUSSchema,
-        mapping = .featureGroupsSIRIUSMapping,
         construct = serConstrFixedAlgo(featureGroupsSIRIUS)
     ),
     featureGroupsTable = list(
         schema = .featureGroupsTableSchema,
-        mapping = .featureGroupsTableMapping,
         construct = serConstrFixedAlgo(featureGroupsTable)
     ),
     featureGroupsBrukerTASQ = list(
         schema = .featureGroupsBrukerTASQSchema,
-        mapping = .featureGroupsBrukerTASQMapping,
         construct = serConstrFixedAlgo(featureGroupsBrukerTASQ)
     ),
     featureGroupsXCMS = list(
         schema = .featureGroupsXCMSSchema,
-        mapping = .featureGroupsXCMSMapping,
         construct = serConstrFixedAlgo(featureGroupsXCMS)
     ),
     featureGroupsXCMS3 = list(
         schema = .featureGroupsXCMS3Schema,
-        mapping = .featureGroupsXCMS3Mapping,
         construct = serConstrFixedAlgo(featureGroupsXCMS3)
     ),
     featureGroupsSet = list(
         schema = .featureGroupsSetSchema,
-        mapping = .featureGroupsSetMapping,
         construct = serConstr(featureGroupsSet)
     ),
     featureGroupsUnset = list(
         schema = .featureGroupsUnsetSchema,
-        mapping = .featureGroupsUnsetMapping,
         construct = serConstr(featureGroupsUnset)
     ),
     featureGroupsConsensus = list(
         schema = .featureGroupsConsensusSchema,
-        mapping = .featureGroupsConsensusMapping,
         construct = serConstr(featureGroupsConsensus)
     ),
     featureGroupsScreening = list(
         schema = .featureGroupsScreeningSchema,
-        mapping = .featureGroupsScreeningMapping,
         construct = serConstrFixedAlgo(featureGroupsScreening)
     ),
     featureGroupsScreeningSet = list(
         schema = .featureGroupsScreeningSetSchema,
-        mapping = .featureGroupsScreeningSetMapping,
         construct = serConstrFixedAlgo(featureGroupsScreeningSet)
     ),
     featureGroupsSetScreeningUnset = list(
         schema = .featureGroupsSetScreeningUnsetSchema,
-        mapping = .featureGroupsSetScreeningUnsetMapping,
         construct = serConstrFixedAlgoRestore(featureGroupsSetScreeningUnset)
     )
 )
@@ -222,18 +190,6 @@ serializationSchema <- function(class)
         schema$description <- paste(parent$description, schema$description)
     }
     schema
-}
-
-serializationMapping <- function(class)
-{
-    reg <- .serializationRegistry[[class]]
-    if (is.null(reg))
-        stop("Unsupported serialized class: ", class, call. = FALSE)
-    mapping <- reg$mapping
-    parent <- reg$schema$include
-    if (!is.null(parent))
-        mapping <- c(serializationMapping(parent), mapping)
-    mapping
 }
 
 jsonEncodeValue <- function(x, opaqueBlobs = TRUE)
@@ -459,8 +415,9 @@ encodeWorkflowDoc <- function(object, opaqueBlobs = TRUE)
 {
     cls <- class(object)[1]
     schema <- serializationSchema(cls)
-    mapping <- serializationMapping(cls)
-    fields <- lapply(mapping, \(m) jsonEncodeValue(m$get(object), opaqueBlobs = opaqueBlobs))
+    # schema field names map 1:1 onto S4 slot names (including inherited ones via schema$include)
+    fields <- lapply(names(schema$fields), \(nm) jsonEncodeValue(methods::slot(object, nm), opaqueBlobs = opaqueBlobs))
+    names(fields) <- names(schema$fields)
     validateSerializedFields(lapply(fields, jsonDecodeValue), schema)
     list(class = cls, version = schema$version, description = schema$description, fields = fields)
 }
@@ -482,7 +439,7 @@ reconstructWorkflowDoc <- function(doc)
 
 #' Serialize supported workflow objects to JSON
 #'
-#' Uses class schemas and mappings to encode registered workflow objects (currently all concrete
+#' Uses class schemas to encode registered workflow objects (currently all concrete
 #' \code{features} and \code{featureGroups} classes). Declared core columns are validated while additional
 #' algorithm-specific columns are retained. Dynamic columns (\emph{e.g.} feature-group-named columns in
 #' \code{groups}/\code{ftindex}, analysis-named columns in \code{concentrations}, or \verb{-<set>}-suffixed

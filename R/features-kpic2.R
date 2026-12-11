@@ -67,9 +67,6 @@ setMethod("initialize", "featuresKPIC2",
     optional = "picsList",
     tables = list()
 )
-.featuresKPIC2Mapping <- list(
-    picsList = list(get = function(x) x@picsList, set = function(x, v) { x@picsList <- v; x })
-)
 
 setMethod("reorderAnalyses", "featuresKPIC2", function(obj, anas)
 {

@@ -107,14 +107,6 @@ features <- setClass("features",
                                            blank = list(type = "character", optional = FALSE)), additional = TRUE)
     )
 )
-.featuresJSONMapping <- list(
-    features = list(get = function(x) x@features, set = function(x, v) { x@features <- v; x }),
-    analysisInfo = list(get = function(x) x@analysisInfo, set = function(x, v) { x@analysisInfo <- v; x }),
-    featureQualityNames = list(get = function(x) x@featureQualityNames, set = function(x, v) { x@featureQualityNames <- v; x }),
-    hasIMS = list(get = function(x) x@hasIMS, set = function(x, v) { x@hasIMS <- v; x }),
-    fromIMS = list(get = function(x) x@fromIMS, set = function(x, v) { x@fromIMS <- v; x }),
-    algorithm = list(get = function(x) x@algorithm, set = function(x, v) { x@algorithm <- v; x })
-)
 
 setMethod("initialize", "features", function(.Object, ...)
 {

@@ -22,7 +22,6 @@ setMethod("initialize", "featuresSIRIUS",
     optional = character(),
     tables = list()
 )
-.featuresSIRIUSMapping <- list()
 
 #' Find features using SIRIUS
 #'

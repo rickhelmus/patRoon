@@ -23,7 +23,6 @@ setMethod("initialize", "featureGroupsOpenMS",
     optional = character(),
     tables = list()
 )
-.featureGroupsOpenMSMapping <- list()
 
 
 #' Group features using OpenMS

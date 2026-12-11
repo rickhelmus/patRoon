@@ -30,9 +30,7 @@ test_that("JSON codecs distinguish NULL and NA", {
 
 test_that("serialization schema resolves parent declarations and limits support", {
     sch <- serializationSchema("featuresOpenMS")
-    mapping <- serializationMapping("featuresOpenMS")
     expect_true(all(c("algorithm", "features", "analysisInfo") %in% names(sch$fields)))
-    expect_true(all(c("algorithm", "features", "analysisInfo") %in% names(mapping)))
     expect_true(all(c("mz", "ret", "intensity") %in% names(sch$tables$features$columns)))
     expect_true(sch$tables$features$additional)
     expect_error(serializationSchema("compounds"), "Unsupported serialized class")
@@ -45,7 +43,6 @@ test_that("all concrete features classes are registered", {
     for (cls in classes)
     {
         expect_true(is.list(serializationSchema(cls)), info = cls)
-        expect_true(is.list(serializationMapping(cls)), info = cls)
         expect_true(checkmate::testFunction(.serializationRegistry[[cls]]$construct), info = cls)
     }
     expect_null(.serializationRegistry$features$construct) # base class stays non-instantiable
@@ -234,7 +231,6 @@ test_that("all concrete featureGroups classes are registered (except unused feat
     for (cls in classes)
     {
         expect_true(is.list(serializationSchema(cls)), info = cls)
-        expect_true(is.list(serializationMapping(cls)), info = cls)
         expect_true(checkmate::testFunction(.serializationRegistry[[cls]]$construct), info = cls)
         sch <- serializationSchema(cls)
         expect_true(all(c("groups", "groupInfo", "features", "ftindex", "algorithm") %in% names(sch$fields)),

@@ -20,7 +20,6 @@ setMethod("initialize", "featuresTable", function(.Object, ...) callNextMethod(.
     optional = character(),
     tables = list()
 )
-.featuresTableMapping <- list()
 
 #' Import features from a table
 #'

@@ -23,9 +23,6 @@ setMethod("initialize", "featureGroupsKPIC2",
     optional = "picsSetGrouped",
     tables = list()
 )
-.featureGroupsKPIC2Mapping <- list(
-    picsSetGrouped = list(get = function(x) x@picsSetGrouped, set = function(x, v) { x@picsSetGrouped <- v; x })
-)
 
 #' Group features using KPIC2
 #'

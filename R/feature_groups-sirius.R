@@ -26,9 +26,6 @@ setMethod("initialize", "featureGroupsSIRIUS",
                                                      SIRAlignedFeatureID = list(type = "character", optional = TRUE)),
                                       additional = TRUE, validate = .serFGGroupKeyValidator))
 )
-.featureGroupsSIRIUSMapping <- list(
-    groupInfoSIR = list(get = function(x) x@groupInfoSIR, set = function(x, v) { x@groupInfoSIR <- v; x })
-)
 
 
 #' Group features using SIRIUS

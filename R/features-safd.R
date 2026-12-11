@@ -58,7 +58,6 @@ setMethod("initialize", "featuresSAFD",
     optional = character(),
     tables = list()
 )
-.featuresSAFDMapping <- list()
 
 makeSAFDCommand <- function(inPath, fileName, cent, mzRange, maxNumbIter, maxTPeakW, resolution,
                             minMSW, RThreshold, minInt, sigIncThreshold, S2N, minPeakWS, centroidMethod, centroidDM)

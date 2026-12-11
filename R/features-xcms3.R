@@ -22,9 +22,6 @@ setMethod("initialize", "featuresXCMS3",
     optional = "xdata",
     tables = list()
 )
-.featuresXCMS3Mapping <- list(
-    xdata = list(get = function(x) x@xdata, set = function(x, v) { x@xdata <- v; x })
-)
 
 #' @rdname features-class
 #' @export

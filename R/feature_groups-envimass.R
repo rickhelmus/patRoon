@@ -26,7 +26,6 @@ setMethod("initialize", "featureGroupsEnviMass",
     optional = character(),
     tables = list()
 )
-.featureGroupsEnviMassMapping <- list()
 
 
 #' Imports feature groups from enviMass

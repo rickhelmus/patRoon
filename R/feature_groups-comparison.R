@@ -111,7 +111,6 @@ setMethod("initialize", "featuresFromFeatGroups",
     optional = character(),
     tables = list()
 )
-.featuresFromFeatGroupsMapping <- list()
 
 #' @rdname featureGroups-compare
 #' @export
@@ -126,7 +125,6 @@ featuresConsensus <- setClass("featuresConsensus", contains = "features")
     optional = character(),
     tables = list()
 )
-.featuresConsensusMapping <- list()
 
 #' @rdname featureGroups-compare
 #' @export
@@ -141,7 +139,6 @@ featureGroupsConsensus <- setClass("featureGroupsConsensus", contains = "feature
     optional = character(),
     tables = list()
 )
-.featureGroupsConsensusMapping <- list()
 
 
 # pseudo features: feature groups are converted to features by averaging their

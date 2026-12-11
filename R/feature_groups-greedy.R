@@ -22,7 +22,6 @@ setMethod("initialize", "featureGroupsGreedy",
     optional = character(),
     tables = list()
 )
-.featureGroupsGreedyMapping <- list()
 
 #' Group features using greedy algorithm
 #'

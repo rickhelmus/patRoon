@@ -81,10 +81,6 @@ setMethod("initialize", "featuresPiek",
     optional = c("mzProfiles", "EIMs"),
     tables = list()
 )
-.featuresPiekMapping <- list(
-    mzProfiles = list(get = function(x) x@mzProfiles, set = function(x, v) { x@mzProfiles <- v; x }),
-    EIMs = list(get = function(x) x@EIMs, set = function(x, v) { x@EIMs <- v; x })
-)
 
 #' @rdname features-class
 #' @export

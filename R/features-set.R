@@ -96,7 +96,6 @@ featuresSet <- setClass("featuresSet", contains = "features")
     optional = character(),
     tables = list()
 )
-.featuresSetMapping <- list()
 
 #' @rdname features-class
 #' @export
@@ -208,7 +207,6 @@ featuresUnset <- setClass("featuresUnset", contains = "features")
     optional = character(),
     tables = list()
 )
-.featuresUnsetMapping <- list()
 
 #' @rdname features-class
 #' @export

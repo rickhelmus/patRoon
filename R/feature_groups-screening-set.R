@@ -174,10 +174,6 @@ setMethod("initialize", "featureGroupsScreeningSet",
                                                    name = list(type = "character", optional = FALSE)),
                                     additional = TRUE, validate = .serFGScreenInfoSetsValidator))
 )
-.featureGroupsScreeningSetMapping <- list(
-    screenInfo = list(get = function(x) x@screenInfo, set = function(x, v) { x@screenInfo <- v; x }),
-    MS2QuantMeta = list(get = function(x) x@MS2QuantMeta, set = function(x, v) { x@MS2QuantMeta <- v; x })
-)
 
 setMethod("clearMobilities", "featureGroupsScreeningSet", doFGroupScreeningClearMobilities)
 
@@ -568,7 +564,6 @@ featureGroupsSetScreeningUnset <- setClass("featureGroupsSetScreeningUnset",
     optional = character(),
     tables = list()
 )
-.featureGroupsSetScreeningUnsetMapping <- list()
 
 #' @rdname featureGroupsScreening-class
 #' @export

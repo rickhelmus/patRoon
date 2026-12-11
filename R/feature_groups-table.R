@@ -20,7 +20,6 @@ setMethod("initialize", "featureGroupsTable",
     optional = character(),
     tables = list()
 )
-.featureGroupsTableMapping <- list()
 
 #' Import feature groups from a table
 #'

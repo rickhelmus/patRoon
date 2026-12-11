@@ -20,7 +20,6 @@ setMethod("initialize", "featureGroupsBrukerTASQ",
     optional = character(),
     tables = list()
 )
-.featureGroupsBrukerTASQMapping <- list()
 
 #' Imports feature groups from Bruker TASQ
 #'

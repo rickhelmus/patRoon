@@ -626,7 +626,7 @@ checkDAFMFCompounds <- function(DA, featTable, analysisInd, verify)
     {
         for (fti in seq_len(nrow(featTable)))
         {
-            ci <- featTable$ID[fti]
+            ci <- as.integer(featTable$ID[fti]) # ID is stored as character, but used as COM index
             if (!grepl(paste0("^Cmpd ", ci, ", MolFeature"), cmpds[[ci]][["Name"]]))
             {
                 ret <- sprintf("Could not find back the DataAnalysis compound for feature %d in analysis %s!",

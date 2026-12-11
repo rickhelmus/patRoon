@@ -13,7 +13,7 @@ loadTASQFile <- function(path, analysisInfo)
 {
     # NOTE: first line is empty
     
-    tExport <- fread(path, select = TASQImportCols())
+    tExport <- fread(path, select = TASQImportCols(), colClasses = list(character = "V1"))
     setnames(tExport, c("ID", "analysis", "group", "ret", "mz", "intensity", "area", "FWHM"))
     
     tExport <- tExport[!is.na(ret) & analysis %in% analysisInfo$analysis] # skip empty/other results

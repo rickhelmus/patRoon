@@ -131,7 +131,7 @@ getDAFeatures <- function(DA, analysis, path, doFMF, startRange, endRange, close
             prog <- openProgBar(0, ccount)
         }
 
-        dt <- data.table(ID=numeric(ccount), ret=numeric(ccount), mz=numeric(ccount), intensity=numeric(ccount), peak_score=numeric(ccount),
+        dt <- data.table(ID=character(ccount), ret=numeric(ccount), mz=numeric(ccount), intensity=numeric(ccount), peak_score=numeric(ccount),
                          retmin=numeric(ccount), retmax=numeric(ccount), mzmin=numeric(ccount), mzmax=numeric(ccount))
         dtCount <- 0
 
@@ -149,7 +149,7 @@ getDAFeatures <- function(DA, analysis, path, doFMF, startRange, endRange, close
 
                 dtCount <- dtCount + 1
                 dt[dtCount, c("ID", "ret", "mz", "intensity", "area", "peak_score", "retmin", "retmax", "mzmin", "mzmax") :=
-                       .(i, cmpd[["RetentionTime"]], maxintmz$mz, cmpd[[1]][["MaximumIntensity"]], cmpd[["Area"]],
+                       .(as.character(i), cmpd[["RetentionTime"]], maxintmz$mz, cmpd[[1]][["MaximumIntensity"]], cmpd[["Area"]],
                          cmpd[["Area"]] / cmpd[["Intensity"]], cmpd[["RetentionTimeStart"]], cmpd[["RetentionTimeEnd"]],
                          mzmn, mzmx)]
             }

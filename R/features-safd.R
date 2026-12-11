@@ -17,6 +17,7 @@ SAFDMPFinishHandler <- function(cmd)
                "FeatPurity", "MediRes"),
              c("ID", "ret", "mz", "retmin", "retmax", "mzmin", "mzmax", "area", "intensity",
                "purity", "mediRes"))
+    results[, ID := as.character(ID)]
     results[, c("ret", "retmin", "retmax") := .(ret * 60, retmin * 60, retmax * 60)] # min --> sec
     results[, c("MinInPeak", "ScanNum", "ScanInPeak") := NULL]
     

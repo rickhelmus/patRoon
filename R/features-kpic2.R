@@ -26,7 +26,7 @@ updatePICSet <- function(old, new, analyses)
 {
     new@picsList[analyses] <- Map(new@picsList[analyses], featureTable(old)[analyses], featureTable(new)[analyses], f = function(pics, oft, nft)
     {
-        removed <- as.integer(oft[!ID %in% nft$ID]$ID)
+        removed <- match(oft[!ID %in% nft$ID]$ID, oft$ID) # oft$ID is character; pics indices are integer positions
         if (length(removed) > 0)
         {
             pics$pics <- pics$pics[-removed]
@@ -43,8 +43,8 @@ updatePICSet <- function(old, new, analyses)
     # ensure IDs are along rows in case features were removed
     new@features[analyses] <- lapply(new@features[analyses], function(ft)
     {
-        if (nrow(ft) > 0 && nrow(ft) < last(ft$ID))
-            set(ft, j = "ID", value = seq_len(nrow(ft)))
+        if (nrow(ft) > 0 && nrow(ft) < as.numeric(last(ft$ID)))
+            set(ft, j = "ID", value = as.character(seq_len(nrow(ft))))
         return(ft)
     })
     

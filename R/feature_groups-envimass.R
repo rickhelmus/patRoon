@@ -101,7 +101,7 @@ importFeatureGroupsEnviMass <- function(input, feat, positive)
         set(groups, sids, grpi, p$intensity)
 
         for (si in sids)
-            set(ftind, si, grpi, match(p[sampleIDs == as.numeric(anaInfo$analysis[si]), peakIDs],
+            set(ftind, si, grpi, match(as.character(p[sampleIDs == as.numeric(anaInfo$analysis[si]), peakIDs]),
                                        fTable[[anaInfo$analysis[si]]]$ID))
 
         setTxtProgressBar(prog, grpi)

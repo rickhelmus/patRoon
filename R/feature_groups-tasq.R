@@ -105,7 +105,7 @@ importFeatureGroupsBrukerTASQ <- function(input, analysisInfo, clusterRTWindow =
 
         set(groups, anai, grp, as.numeric(g$intensity))
 
-        finds <- sapply(seq_len(nrow(g)), function(i) fTable[[g$analysis[i]]][ID == g$ID[i], which = TRUE])
+        finds <- sapply(seq_len(nrow(g)), function(i) fTable[[g$analysis[i]]][ID == as.character(g$ID[i]), which = TRUE])
         set(ftindex, anai, grp, finds)
     }
 

@@ -148,7 +148,7 @@ setMethod("generateFormulasDA", "featureGroups", function(fGroups, MSPeakLists,
 
             if (is.null(flist))
             {
-                cmpd <- cmpds[[fts[[ana]]$ID[fti]]]
+                cmpd <- cmpds[[as.integer(fts[[ana]]$ID[fti])]] # ID is stored as character, but used as COM index
 
                 ftable <- vector("list", gCount)
                 ftableCount <- 0

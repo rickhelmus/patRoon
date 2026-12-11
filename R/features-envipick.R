@@ -177,6 +177,7 @@ importEnviPickPeakList <- function(peaklist)
 
     setnames(ft, c("m/z", "max_int", "sum_int", "RT", "minRT", "maxRT", "peak_ID"),
              c("mz", "intensity", "area", "ret", "retmin", "retmax", "ID"))
+    ft[, ID := as.character(ID)]
 
     # Estimate mzrange from variance
     s <- sqrt(ft$`var_m/z`)

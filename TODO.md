@@ -4,6 +4,7 @@
 
 - cleanup and improve tests
 - check if S4 export should always be optional (when opaqueBlobs=T)
+- make sure that all workflow objects still work if serialized with opaqueBlobs=F
 
 
 # General

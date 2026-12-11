@@ -439,6 +439,24 @@ componentsNet <- setClass("componentsNet", slots = c(featureComponents = "list",
                                                      annotationObjects = "list"),
                           contains = "components")
 
+.componentsNetSchema <- list(
+    class = "componentsNet",
+    version = 1L,
+    description = "Network-based components.",
+    include = "components",
+    fields = list(featureComponents = "table-list-list", featureGraphs = "list", annotationObjects = "list"),
+    optional = c("featureGraphs", "annotationObjects"),
+    tables = list(
+        # per analysis: a list of feature component tables (see makeCompNetFeatures)
+        featureComponents = list(columns = list(group = list(type = "character", optional = FALSE),
+                                                degree = list(type = "double", optional = FALSE),
+                                                corMin = list(type = "double", optional = FALSE),
+                                                corMax = list(type = "double", optional = FALSE),
+                                                corMean = list(type = "double", optional = FALSE)),
+                                 additional = TRUE)
+    )
+)
+
 #' @rdname components-class
 #' @export
 setMethod("expandForIMS", "componentsNet", function(obj, ...) cannotExpandComponIMS(obj))

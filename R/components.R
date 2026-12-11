@@ -69,6 +69,50 @@ setMethod("initialize", "components", function(.Object, ...)
     return(.Object)
 })
 
+# Runtime validators for the components serialization schema (see validateTableSchema() in serialization.R)
+
+# component tables are keyed by 'group' (feature group names): a character 'group' column must be present
+# when the table is non-empty
+.serCompGroupKeyValidator <- function(tab, fields, name)
+{
+    if (ncol(tab) == 0)
+        return(invisible(NULL))
+    if (!"group" %in% names(tab))
+        stop("Missing required column 'group' in ", name, call. = FALSE)
+    invisible(NULL)
+}
+
+# the names of the components list must match the component names in componentInfo when both are non-empty
+.serCompListNamesValidator <- function(tab, fields, name)
+{
+    .serCompGroupKeyValidator(tab, fields, name)
+    comps <- fields$components
+    ci <- fields$componentInfo
+    if (!is.null(comps) && !is.null(ci) && length(comps) > 0 && ncol(ci) > 0 && nrow(ci) > 0 &&
+        "name" %in% names(ci) && !setequal(names(comps), ci$name))
+        stop("Names of ", name, " (", paste(names(comps), collapse = ", "),
+             ") do not match the component names in componentInfo (", paste(ci$name, collapse = ", "), ")",
+             call. = FALSE)
+    invisible(NULL)
+}
+
+.componentsJSONSchema <- list(
+   class = "components",
+   version = 1L,
+   description = "Components (groups of related feature groups) with per-component tables.",
+   include = NULL,
+   fields = list(components = "table-list", componentInfo = "table", algorithm = "string"),
+   optional = character(),
+   tables = list(
+       # each component is a data.table keyed by feature group names in the 'group' column
+       components = list(columns = list(group = list(type = "character", optional = FALSE)),
+                         additional = TRUE, validate = .serCompListNamesValidator),
+       componentInfo = list(columns = list(name = list(type = "character", optional = FALSE),
+                                           size = list(type = c("integer", "double"), optional = FALSE)),
+                            additional = TRUE)
+   )
+)
+
 setMethod("collapseComponents", "components", function(obj) obj)
 
 setMethod("groupNamesResults", "components", function(obj) groupNames(obj))

@@ -31,6 +31,16 @@ componentsIntClust <- setClass("componentsIntClust",
                                slots = c(clusterm = "matrix"),
                                contains = "componentsClust")
 
+.componentsIntClustSchema <- list(
+    class = "componentsIntClust",
+    version = 1L,
+    description = "Components based on clustered intensity profiles.",
+    include = "componentsClust",
+    fields = list(clusterm = "any"),
+    optional = "clusterm",
+    tables = list()
+)
+
 #' @describeIn componentsIntClust draws a heatmap using the
 #'   \code{\link{heatmap.2}} or \code{\link{heatmaply}} function.
 #' @param interactive If \code{TRUE} an interactive heatmap will be drawn (with

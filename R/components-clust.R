@@ -77,6 +77,20 @@ componentsClust <- setClass("componentsClust",
                                       altered = "logical"),
                             contains = c("components", "VIRTUAL"))
 
+.componentsClustSchema <- list(
+    class = "componentsClust",
+    version = 1L,
+    description = "Hierarchical cluster based components.",
+    include = "components",
+    fields = list(distm = "any", clust = "any", cutClusters = "numeric", gInfo = "table",
+                  properties = "list", altered = "logical"),
+    optional = c("distm", "clust", "cutClusters", "gInfo", "properties", "altered"),
+    tables = list(gInfo = list(columns = list(group = list(type = "character", optional = FALSE),
+                                              ret = list(type = "double", optional = FALSE),
+                                              mz = list(type = "double", optional = FALSE)),
+                               additional = TRUE))
+)
+
 setMethod("initialize", "componentsClust", function(.Object, distm, method, gInfo, properties,
                                                     maxTreeHeight, deepSplit, minModuleSize, ...)
 {

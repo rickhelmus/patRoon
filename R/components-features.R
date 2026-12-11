@@ -11,6 +11,16 @@ NULL
 componentsFeatures <- setClass("componentsFeatures", slots = c(featureComponents = "list"),
                                contains = "components")
 
+.componentsFeaturesSchema <- list(
+    class = "componentsFeatures",
+    version = 1L,
+    description = "Feature-based components.",
+    include = "components",
+    fields = list(featureComponents = "list"),
+    optional = "featureComponents",
+    tables = list()
+)
+
 setMethod("initialize", "componentsFeatures", function(.Object, fGroups, minSize, absMzDev, relMinAdductAbundance,
                                                        adductConflictsUsePref, NMConflicts, prefAdducts,
                                                        featureComponents = list(), ...)

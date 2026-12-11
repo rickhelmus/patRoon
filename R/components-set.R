@@ -34,6 +34,16 @@ syncComponentsSetObjects <- function(componentsSet)
 #' @export
 componentsSet <- setClass("componentsSet", contains = c("components", "workflowStepSet"))
 
+.componentsSetSchema <- list(
+    class = "componentsSet",
+    version = 1L,
+    description = "Components combined into sets, with per-set components objects.",
+    include = "components",
+    fields = list(setObjects = "workflow-list"),
+    optional = "setObjects",
+    tables = list()
+)
+
 
 #' @rdname components-class
 #' @export
@@ -189,6 +199,16 @@ generateComponentsSet <- function(fGroupsSet, ionization, generator, setIonizati
 #' @rdname components-class
 #' @export
 componentsUnset <- setClass("componentsUnset", contains = "components")
+
+.componentsUnsetSchema <- list(
+    class = "componentsUnset",
+    version = 1L,
+    description = "Components from a single set (unset).",
+    include = "components",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
 
 #' @rdname components-class
 #' @export

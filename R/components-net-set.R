@@ -28,6 +28,16 @@ NULL
 #' @export
 componentsNetSet <- setClass("componentsNetSet", contains = "componentsSet")
 
+.componentsNetSetSchema <- list(
+    class = "componentsNetSet",
+    version = 1L,
+    description = "Network-based components combined into sets.",
+    include = "componentsSet",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+
 #' @rdname componentsNet-class
 #' @param \dots \setsWF Further arguments passed to the non-sets workflow method.
 #' @export
@@ -40,6 +50,16 @@ setMethod("expandForIMS", "componentsNetSet", function(obj, ...) cannotExpandCom
 #' @rdname componentsNet-class
 #' @export
 componentsNetUnset <- setClass("componentsNetUnset", contains = "componentsNet")
+
+.componentsNetUnsetSchema <- list(
+    class = "componentsNetUnset",
+    version = 1L,
+    description = "Network-based components from a single set (unset).",
+    include = "componentsNet",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
 
 #' @rdname componentsNet-class
 #' @export

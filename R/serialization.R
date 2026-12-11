@@ -2,44 +2,42 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
-# Classes whose initialize() forces a fixed algorithm must not receive algorithm again (it would be a duplicated
-# argument)
-serConstrFixedAlgo <- function(gen)
+# Uniform reconstruction codec for every registered concrete workflow class: constructs the object with dummy
+# args (enough to satisfy initialize() and validObject(), eg triggering an "empty object" early return for
+# classes with complex initialize(), or supplying valid data.table slots / a placeholder algorithm), then
+# overwrites ALL slots from the serialized fields. Since the serialized state is already post-processed by
+# initialize(), skipping initialize()'s post processing is correct for round-tripping, and the serialized
+# algorithm string is restored exactly via the slot override.
+serConstrBypassInit <- function(gen, dummyArgs = list())
 {
     force(gen)
+    force(dummyArgs)
     function(fields)
     {
-        fields$algorithm <- NULL
-        do.call(gen, fields)
-    }
-}
-
-# Same as serConstrFixedAlgo, but restores the serialized algorithm afterwards: some classes (eg
-# featureGroupsSetScreeningUnset) force a base algorithm in initialize() while their actual algorithm carries a
-# derived suffix (eg "..._unset")
-serConstrFixedAlgoRestore <- function(gen)
-{
-    force(gen)
-    function(fields)
-    {
-        algo <- fields$algorithm
-        fields$algorithm <- NULL
-        obj <- do.call(gen, fields)
-        if (!is.null(algo))
-            obj@algorithm <- algo
+        obj <- do.call(gen, dummyArgs)
+        for (nm in names(fields))
+            methods::slot(obj, nm) <- fields[[nm]]
         obj
     }
-}
-
-serConstr <- function(gen)
-{
-    force(gen)
-    function(fields) do.call(gen, fields)
 }
 
 # The registry is intentionally closed: each registered class must declare a
 # schema beside its class, and have a reconstruction codec here. Serialized
 # fields map 1:1 onto S4 slot names, so no separate mapping is needed.
+# All concrete classes use the uniform serConstrBypassInit codec; dummyArgs only need to satisfy initialize()
+# (eg an empty-object early return for classes with complex initialize(), or a placeholder algorithm for
+# workflowStep-derived classes without a custom initialize()).
+# UNDONE: all these dummy things are a bit hacky; consider adjusting current constructors to avoid this need
+.serDummyFeaturesArgs <- list(analysisInfo = data.table()) # minimal features init payload (algorithm forced by subclass init or supplied)
+.serDummyComponentsArgs <- list(componentInfo = data.table()) # minimal components init payload (algorithm forced by subclass init or supplied)
+.serDummyRCArgs <- list(componentInfo = data.table(), RC = structure(list(), class = "hclust")) # + valid empty hclust slot
+.serDummyFGroups <- list(features = featuresUnset(algorithm = "ser", analysisInfo = data.table(),
+                                                  features = list())) # minimal featureGroups init payload
+.serDummyComponentsFeatArgs <- list(fGroups = list(), minSize = 1L, absMzDev = 0, relMinAdductAbundance = 0,
+                                    adductConflictsUsePref = FALSE, NMConflicts = character(),
+                                    prefAdducts = character())
+.serDummyComponentsClustArgs <- list(distm = NULL, method = "complete", gInfo = data.table(), properties = list(),
+                                     maxTreeHeight = 0, deepSplit = 0, minModuleSize = 1L, algorithm = "ser")
 .serializationRegistry <- list(
     features = list(
         schema = .featuresJSONSchema,
@@ -47,63 +45,63 @@ serConstr <- function(gen)
     ),
     featuresOpenMS = list(
         schema = .featuresOpenMSSchema,
-        construct = serConstrFixedAlgo(featuresOpenMS)
+        construct = serConstrBypassInit(featuresOpenMS, .serDummyFeaturesArgs)
     ),
     featuresXCMS3 = list(
         schema = .featuresXCMS3Schema,
-        construct = serConstrFixedAlgo(featuresXCMS3)
+        construct = serConstrBypassInit(featuresXCMS3, .serDummyFeaturesArgs)
     ),
     featuresXCMS = list(
         schema = .featuresXCMSSchema,
-        construct = serConstrFixedAlgo(featuresXCMS)
+        construct = serConstrBypassInit(featuresXCMS, .serDummyFeaturesArgs)
     ),
     featuresBruker = list(
         schema = .featuresBrukerSchema,
-        construct = serConstrFixedAlgo(featuresBruker)
+        construct = serConstrBypassInit(featuresBruker, .serDummyFeaturesArgs)
     ),
     featuresBrukerTASQ = list(
         schema = .featuresBrukerTASQSchema,
-        construct = serConstrFixedAlgo(featuresBrukerTASQ)
+        construct = serConstrBypassInit(featuresBrukerTASQ, .serDummyFeaturesArgs)
     ),
     featuresEnviPick = list(
         schema = .featuresEnviPickSchema,
-        construct = serConstrFixedAlgo(featuresEnviPick)
+        construct = serConstrBypassInit(featuresEnviPick, .serDummyFeaturesArgs)
     ),
     featuresKPIC2 = list(
         schema = .featuresKPIC2Schema,
-        construct = serConstrFixedAlgo(featuresKPIC2)
+        construct = serConstrBypassInit(featuresKPIC2, .serDummyFeaturesArgs)
     ),
     featuresPiek = list(
         schema = .featuresPiekSchema,
-        construct = serConstrFixedAlgo(featuresPiek)
+        construct = serConstrBypassInit(featuresPiek, .serDummyFeaturesArgs)
     ),
     featuresSAFD = list(
         schema = .featuresSAFDSchema,
-        construct = serConstrFixedAlgo(featuresSAFD)
+        construct = serConstrBypassInit(featuresSAFD, .serDummyFeaturesArgs)
     ),
     featuresSIRIUS = list(
         schema = .featuresSIRIUSSchema,
-        construct = serConstrFixedAlgo(featuresSIRIUS)
+        construct = serConstrBypassInit(featuresSIRIUS, .serDummyFeaturesArgs)
     ),
     featuresTable = list(
         schema = .featuresTableSchema,
-        construct = serConstrFixedAlgo(featuresTable)
+        construct = serConstrBypassInit(featuresTable, .serDummyFeaturesArgs)
     ),
     featuresFromFeatGroups = list(
         schema = .featuresFromFeatGroupsSchema,
-        construct = serConstrFixedAlgo(featuresFromFeatGroups)
+        construct = serConstrBypassInit(featuresFromFeatGroups, .serDummyFeaturesArgs)
     ),
     featuresConsensus = list(
         schema = .featuresConsensusSchema,
-        construct = serConstr(featuresConsensus)
+        construct = serConstrBypassInit(featuresConsensus, c(.serDummyFeaturesArgs, list(algorithm = "ser")))
     ),
     featuresSet = list(
         schema = .featuresSetSchema,
-        construct = serConstr(featuresSet)
+        construct = serConstrBypassInit(featuresSet, c(.serDummyFeaturesArgs, list(algorithm = "ser")))
     ),
     featuresUnset = list(
         schema = .featuresUnsetSchema,
-        construct = serConstr(featuresUnset)
+        construct = serConstrBypassInit(featuresUnset, c(.serDummyFeaturesArgs, list(algorithm = "ser")))
     ),
     featureGroups = list(
         schema = .featureGroupsJSONSchema,
@@ -111,67 +109,127 @@ serConstr <- function(gen)
     ),
     featureGroupsBruker = list(
         schema = .featureGroupsBrukerSchema,
-        construct = serConstrFixedAlgo(featureGroupsBruker)
+        construct = serConstrBypassInit(featureGroupsBruker, .serDummyFGroups)
     ),
     featureGroupsEnviMass = list(
         schema = .featureGroupsEnviMassSchema,
-        construct = serConstrFixedAlgo(featureGroupsEnviMass)
+        construct = serConstrBypassInit(featureGroupsEnviMass, .serDummyFGroups)
     ),
     featureGroupsGreedy = list(
         schema = .featureGroupsGreedySchema,
-        construct = serConstrFixedAlgo(featureGroupsGreedy)
+        construct = serConstrBypassInit(featureGroupsGreedy, .serDummyFGroups)
     ),
     featureGroupsKPIC2 = list(
         schema = .featureGroupsKPIC2Schema,
-        construct = serConstrFixedAlgo(featureGroupsKPIC2)
+        construct = serConstrBypassInit(featureGroupsKPIC2, .serDummyFGroups)
     ),
     featureGroupsOpenMS = list(
         schema = .featureGroupsOpenMSSchema,
-        construct = serConstrFixedAlgo(featureGroupsOpenMS)
+        construct = serConstrBypassInit(featureGroupsOpenMS, .serDummyFGroups)
     ),
     featureGroupsSIRIUS = list(
         schema = .featureGroupsSIRIUSSchema,
-        construct = serConstrFixedAlgo(featureGroupsSIRIUS)
+        construct = serConstrBypassInit(featureGroupsSIRIUS, c(.serDummyFGroups, list(groupInfoSIR = data.table())))
     ),
     featureGroupsTable = list(
         schema = .featureGroupsTableSchema,
-        construct = serConstrFixedAlgo(featureGroupsTable)
+        construct = serConstrBypassInit(featureGroupsTable, .serDummyFGroups)
     ),
     featureGroupsBrukerTASQ = list(
         schema = .featureGroupsBrukerTASQSchema,
-        construct = serConstrFixedAlgo(featureGroupsBrukerTASQ)
+        construct = serConstrBypassInit(featureGroupsBrukerTASQ, .serDummyFGroups)
     ),
     featureGroupsXCMS = list(
         schema = .featureGroupsXCMSSchema,
-        construct = serConstrFixedAlgo(featureGroupsXCMS)
+        construct = serConstrBypassInit(featureGroupsXCMS, .serDummyFGroups)
     ),
     featureGroupsXCMS3 = list(
         schema = .featureGroupsXCMS3Schema,
-        construct = serConstrFixedAlgo(featureGroupsXCMS3)
+        construct = serConstrBypassInit(featureGroupsXCMS3, .serDummyFGroups)
     ),
     featureGroupsSet = list(
         schema = .featureGroupsSetSchema,
-        construct = serConstr(featureGroupsSet)
+        construct = serConstrBypassInit(featureGroupsSet, c(.serDummyFGroups, list(algorithm = "ser")))
     ),
     featureGroupsUnset = list(
         schema = .featureGroupsUnsetSchema,
-        construct = serConstr(featureGroupsUnset)
+        construct = serConstrBypassInit(featureGroupsUnset, c(.serDummyFGroups, list(algorithm = "ser")))
     ),
     featureGroupsConsensus = list(
         schema = .featureGroupsConsensusSchema,
-        construct = serConstr(featureGroupsConsensus)
+        construct = serConstrBypassInit(featureGroupsConsensus, c(.serDummyFGroups, list(algorithm = "ser")))
     ),
     featureGroupsScreening = list(
         schema = .featureGroupsScreeningSchema,
-        construct = serConstrFixedAlgo(featureGroupsScreening)
+        construct = serConstrBypassInit(featureGroupsScreening, c(.serDummyFGroups, list(screenInfo = data.table())))
     ),
     featureGroupsScreeningSet = list(
         schema = .featureGroupsScreeningSetSchema,
-        construct = serConstrFixedAlgo(featureGroupsScreeningSet)
+        construct = serConstrBypassInit(featureGroupsScreeningSet, c(.serDummyFGroups, list(screenInfo = data.table())))
     ),
     featureGroupsSetScreeningUnset = list(
         schema = .featureGroupsSetScreeningUnsetSchema,
-        construct = serConstrFixedAlgoRestore(featureGroupsSetScreeningUnset)
+        construct = serConstrBypassInit(featureGroupsSetScreeningUnset, c(.serDummyFGroups, list(screenInfo = data.table())))
+    ),
+    components = list(
+        schema = .componentsJSONSchema,
+        construct = NULL
+    ),
+    componentsRC = list(
+        schema = .componentsRCSchema,
+        construct = serConstrBypassInit(componentsRC, .serDummyRCArgs)
+    ),
+    componentsCamera = list(
+        schema = .componentsCameraSchema,
+        construct = serConstrBypassInit(componentsCamera, .serDummyComponentsArgs)
+    ),
+    componentsFeatures = list(
+        schema = .componentsFeaturesSchema,
+        construct = NULL
+    ),
+    componentsOpenMS = list(
+        schema = .componentsOpenMSSchema,
+        construct = serConstrBypassInit(componentsOpenMS, .serDummyComponentsFeatArgs)
+    ),
+    componentsCliqueMS = list(
+        schema = .componentsCliqueMSSchema,
+        construct = serConstrBypassInit(componentsCliqueMS, .serDummyComponentsFeatArgs)
+    ),
+    componentsClust = list(
+        schema = .componentsClustSchema,
+        construct = NULL
+    ),
+    componentsIntClust = list(
+        schema = .componentsIntClustSchema,
+        construct = serConstrBypassInit(componentsIntClust, .serDummyComponentsClustArgs)
+    ),
+    componentsSpecClust = list(
+        schema = .componentsSpecClustSchema,
+        construct = serConstrBypassInit(componentsSpecClust, .serDummyComponentsClustArgs)
+    ),
+    componentsTPs = list(
+        schema = .componentsTPsSchema,
+        construct = serConstrBypassInit(componentsTPs, .serDummyComponentsArgs)
+    ),
+    componentsNet = list(
+        schema = .componentsNetSchema,
+        construct = serConstrBypassInit(componentsNet, c(.serDummyComponentsArgs, list(algorithm = "ser")))
+    ),
+    componentsSet = list(
+        schema = .componentsSetSchema,
+        construct = serConstrBypassInit(componentsSet, c(.serDummyComponentsArgs, list(algorithm = "ser")))
+    ),
+    componentsUnset = list(
+        schema = .componentsUnsetSchema,
+        construct = serConstrBypassInit(componentsUnset, c(.serDummyComponentsArgs, list(algorithm = "ser")))
+    ),
+    componentsNetSet = list(
+        schema = .componentsNetSetSchema,
+        construct = serConstrBypassInit(componentsNetSet, c(.serDummyComponentsArgs, list(algorithm = "ser")))
+    ),
+    componentsNetUnset = list(
+        schema = .componentsNetUnsetSchema,
+        construct = serConstrBypassInit(componentsNetUnset, c(.serDummyComponentsArgs, list(algorithm = "ser")))
     )
 )
 
@@ -215,9 +273,10 @@ jsonEncodeValue <- function(x, opaqueBlobs = TRUE)
         return(list(`$Rtype` = "table", columns = lapply(x, jsonEncodeValue, opaqueBlobs = opaqueBlobs),
                     names = names(x), types = lapply(x, typeof), nrow = n))
     }
-    if (isS4(x))
+    if (isS4(x) || is.matrix(x) || inherits(x, c("hclust", "dist")))
     {
-        # opaque binary payload (eg xcms objects in ANY slots); can be skipped with opaqueBlobs=FALSE
+        # opaque binary payload (eg xcms objects in ANY slots, hclust/dist objects, matrices such as
+        # componentsIntClust's clusterm); can be skipped with opaqueBlobs=FALSE
         if (!opaqueBlobs)
             return(list(`$Rtype` = "null"))
         return(list(`$Rtype` = "s4", class = class(x)[1],
@@ -315,11 +374,16 @@ validateSerializedValue <- function(value, type, name)
 {
     ok <- switch(type,
         `table-list` = checkmate::testList(value, types = "data.frame"),
+        `table-list-list` = checkmate::testList(value, types = "list") &&
+            all(vapply(value, function(inner) checkmate::testList(inner, types = "data.frame"), logical(1L))),
         table = checkmate::testDataFrame(value),
         character = checkmate::testCharacter(value),
         string = checkmate::testString(value, na.ok = FALSE),
         logical = checkmate::testFlag(value),
         logChar = checkmate::testCharacter(value, len = 1L, any.missing = FALSE) || checkmate::testFlag(value),
+        numeric = checkmate::testNumeric(value, any.missing = FALSE),
+        integer = checkmate::testInteger(value, any.missing = FALSE),
+        `workflow-list` = checkmate::testList(value, types = "workflowStep"),
         list = checkmate::testList(value),
         workflow = checkmate::testClass(value, "workflowStep"),
         any = TRUE,
@@ -347,6 +411,12 @@ validateSerializedFields <- function(fields, schema)
         {
             for (tab in fields[[nm]])
                 validateTableSchema(tab, schema$tables[[nm]], nm, fields)
+        }
+        else if (schema$fields[[nm]] == "table-list-list")
+        {
+            for (inner in fields[[nm]])
+                for (tab in inner)
+                    validateTableSchema(tab, schema$tables[[nm]], nm, fields)
         }
         else
             validateTableSchema(fields[[nm]], schema$tables[[nm]], nm, fields)
@@ -440,19 +510,22 @@ reconstructWorkflowDoc <- function(doc)
 #' Serialize supported workflow objects to JSON
 #'
 #' Uses class schemas to encode registered workflow objects (currently all concrete
-#' \code{features} and \code{featureGroups} classes). Declared core columns are validated while additional
-#' algorithm-specific columns are retained. Dynamic columns (\emph{e.g.} feature-group-named columns in
-#' \code{groups}/\code{ftindex}, analysis-named columns in \code{concentrations}, or \verb{-<set>}-suffixed
-#' merged columns in screening results) are verified at runtime against the other serialized fields. Typed
+#' \code{features}, \code{featureGroups} and \code{components} classes). Declared core columns are validated
+#' while additional algorithm-specific columns are retained. Dynamic columns (\emph{e.g.} feature-group-named
+#' columns in \code{groups}/\code{ftindex}, analysis-named columns in \code{concentrations},
+#' \verb{-<set>}-suffixed merged columns in screening results, or component-named list entries in
+#' \code{components}) are verified at runtime against the other serialized fields. Typed
 #' missing values and NULL are encoded with explicit sentinels. Objects can be reconstructed when
 #' their registered class declares a constructor. Nested workflow objects (\emph{e.g.} the
-#' \code{features} object embedded in a \code{featureGroups} object) are encoded recursively as an embedded
-#' document and reconstructed as well.
+#' \code{features} object embedded in a \code{featureGroups} object, or the per-set objects in a
+#' \code{componentsSet} object's \code{setObjects} list) are encoded recursively as embedded
+#' documents and reconstructed as well.
 #' @param object A registered workflow object.
 #' @param pretty Format JSON for readability.
 #' @param opaqueBlobs If \code{TRUE} (default), S4 objects (\emph{e.g.} vendor objects stored in
-#'   \code{ANY} slots such as \code{featuresXCMS3}'s \code{xdata}) are encoded as an opaque base64
-#'   blob so they round-trip losslessly. If \code{FALSE}, they are encoded as \code{NULL}.
+#'   \code{ANY} slots such as \code{featuresXCMS3}'s \code{xdata}), \code{hclust}/\code{dist} objects
+#'   and matrices are encoded as an opaque base64 blob so they round-trip losslessly. If \code{FALSE},
+#'   they are encoded as \code{NULL}.
 #' @return A character scalar containing JSON.
 #' @export
 serializeObj <- function(object, pretty = FALSE, opaqueBlobs = TRUE)
@@ -465,9 +538,9 @@ serializeObj <- function(object, pretty = FALSE, opaqueBlobs = TRUE)
 
 #' Deserialize supported workflow objects from JSON
 #'
-#' Validates document version, schema fields, declared columns and dynamic (feature-group/analysis/set-named)
-#' columns before reconstruction. The registered class must declare a reconstruction constructor. Embedded
-#' workflow objects (see \code{\link{serializeObj}}) are reconstructed recursively.
+#' Validates document version, schema fields, declared columns and dynamic (feature-group/analysis/set-named,
+#' component-named) columns before reconstruction. The registered class must declare a reconstruction
+#' constructor. Embedded workflow objects (see \code{\link{serializeObj}}) are reconstructed recursively.
 #' @param json JSON text or path to a JSON file.
 #' @return A reconstructed object of the registered class.
 #' @export

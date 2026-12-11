@@ -23,6 +23,16 @@ NULL
 #' @export
 componentsSpecClust <- setClass("componentsSpecClust", contains = "componentsClust")
 
+.componentsSpecClustSchema <- list(
+    class = "componentsSpecClust",
+    version = 1L,
+    description = "Components based on MS/MS similarity clustering.",
+    include = "componentsClust",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
+
 #' Generate components based on MS/MS similarity
 #'
 #' Generates components based on MS/MS similarity between feature groups.

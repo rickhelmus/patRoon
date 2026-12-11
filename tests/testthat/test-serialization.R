@@ -577,3 +577,265 @@ test_that("features slot requires the full core feature table columns", {
                                featureQualityNames = character(), hasIMS = FALSE, fromIMS = FALSE)
     expect_s4_class(deserializeObj(serializeObj(emptyTab)), "featuresOpenMS")
 })
+
+# minimal but schema-complete components fixtures
+makeCompTab <- function(...) data.table::data.table(group = "G1", ret = 2, mz = 100, intensity = 5, ...)
+makeCompInfo <- function(...) data.table::data.table(name = "CMP1", size = 1L, ...)
+
+makeBaseComponents <- function(components = list(CMP1 = makeCompTab()), componentInfo = makeCompInfo(),
+                               algorithm = "none")
+{
+    list(components = components, componentInfo = componentInfo, algorithm = algorithm)
+}
+
+# componentsFeatures/componentsClust subclasses require non-slot init args, so construct via their empty path
+# and set the data slots afterwards (same pattern as the serConstrBypassInit codec)
+makeFeatBasedComp <- function(gen, base = makeBaseComponents(), extra = list())
+{
+    obj <- do.call(gen, c(list(fGroups = list(), minSize = 1L, absMzDev = 0, relMinAdductAbundance = 0,
+                               adductConflictsUsePref = FALSE, NMConflicts = character(),
+                               prefAdducts = character()), extra))
+    obj@components <- base$components
+    obj@componentInfo <- base$componentInfo
+    obj@featureComponents <- list()
+    obj
+}
+
+makeClustComp <- function(gen, algo, base = makeBaseComponents(), extra = list())
+{
+    obj <- do.call(gen, c(list(distm = NULL, method = "complete", gInfo = data.table::data.table(),
+                               properties = list(), maxTreeHeight = 0, deepSplit = 0, minModuleSize = 1L,
+                               algorithm = algo), extra))
+    obj@components <- base$components
+    obj@componentInfo <- base$componentInfo
+    obj@altered <- FALSE
+    obj
+}
+
+test_that("all concrete components classes are registered (base/intermediate stay non-instantiable)", {
+    classes <- c("componentsRC", "componentsCamera", "componentsOpenMS", "componentsCliqueMS",
+                 "componentsIntClust", "componentsSpecClust", "componentsTPs", "componentsNet",
+                 "componentsSet", "componentsUnset", "componentsNetSet", "componentsNetUnset")
+    for (cls in classes)
+    {
+        expect_true(is.list(serializationSchema(cls)), info = cls)
+        expect_true(checkmate::testFunction(.serializationRegistry[[cls]]$construct), info = cls)
+        sch <- serializationSchema(cls)
+        expect_true(all(c("components", "componentInfo", "algorithm") %in% names(sch$fields)), info = cls)
+    }
+    expect_null(.serializationRegistry$components$construct)
+    expect_null(.serializationRegistry$componentsFeatures$construct)
+    expect_null(.serializationRegistry$componentsClust$construct)
+    expect_error(serializationSchema("featureAnnotations"), "Unsupported serialized class")
+})
+
+test_that("fixed-algorithm components classes round-trip with algorithm restored", {
+    hc <- stats::hclust(stats::dist(matrix(1:4, 2, 2)))
+    rc <- componentsRC(components = makeBaseComponents()$components, componentInfo = makeCompInfo(), RC = hc)
+    out <- deserializeObj(serializeObj(rc))
+    expect_s4_class(out, "componentsRC")
+    expect_identical(algorithm(out), "ramclustr")
+    expect_identical(out@components, rc@components)
+    expect_identical(out@componentInfo, rc@componentInfo)
+    expect_s3_class(out@RC, "hclust")
+    expect_identical(out@RC$order, hc$order)
+
+    s4 <- methods::setClass("dummyCompBlob", slots = c(v = "numeric"))()
+    s4@v <- 11
+    cam <- componentsCamera(components = makeBaseComponents()$components, componentInfo = makeCompInfo(), xsa = s4)
+    out <- deserializeObj(serializeObj(cam))
+    expect_s4_class(out, "componentsCamera")
+    expect_identical(algorithm(out), "camera")
+    expect_s4_class(out@xsa, "dummyCompBlob")
+    expect_identical(out@xsa@v, 11)
+
+    # opaque blob omitted from JSON -> NULL slot; opaqueBlobs=FALSE -> NULL slot
+    doc <- jsonlite::fromJSON(serializeObj(cam), simplifyVector = FALSE)
+    doc$fields$xsa <- NULL
+    out <- deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null"))
+    expect_null(out@xsa)
+    expect_identical(algorithm(out), "camera")
+    out <- deserializeObj(serializeObj(cam, opaqueBlobs = FALSE))
+    expect_null(out@xsa)
+
+    tps <- componentsTPs(components = makeBaseComponents()$components, componentInfo = makeCompInfo(),
+                         fromTPs = TRUE, parentsFromScreening = FALSE, TPsFromScreening = TRUE)
+    out <- deserializeObj(serializeObj(tps))
+    expect_s4_class(out, "componentsTPs")
+    expect_identical(algorithm(out), "tp")
+    expect_true(out@fromTPs)
+    expect_false(out@parentsFromScreening)
+    expect_true(out@TPsFromScreening)
+
+    # the TPs-specific logical fields are mandatory: removing one from the JSON must fail
+    doc <- jsonlite::fromJSON(serializeObj(tps), simplifyVector = FALSE)
+    doc$fields$fromTPs <- NULL
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Missing required serialized field")
+    doc <- jsonlite::fromJSON(serializeObj(tps), simplifyVector = FALSE)
+    doc$fields$TPsFromScreening <- jsonEncodeValue("yes")
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Invalid value for declared field 'TPsFromScreening'")
+})
+
+test_that("feature-based components classes round-trip through the bypass-init construct", {
+    om <- makeFeatBasedComp(componentsOpenMS)
+    out <- deserializeObj(serializeObj(om))
+    expect_s4_class(out, "componentsOpenMS")
+    expect_identical(algorithm(out), "openms")
+    expect_identical(out@components, om@components)
+    expect_identical(out@componentInfo, om@componentInfo)
+    expect_identical(out@featureComponents, om@featureComponents)
+
+    cl <- makeFeatBasedComp(componentsCliqueMS, extra = list(cliques = list(a = 1L)))
+    out <- deserializeObj(serializeObj(cl))
+    expect_s4_class(out, "componentsCliqueMS")
+    expect_identical(algorithm(out), "cliquems")
+    expect_identical(out@cliques, list(a = 1L))
+})
+
+test_that("cluster-based components classes round-trip with opaque slots and tables", {
+    dm <- stats::dist(matrix(1:4, 2, 2))
+    hc <- stats::hclust(dm)
+    base <- makeBaseComponents()
+    ic <- makeClustComp(componentsIntClust, "intclust", extra = list(clusterm = matrix(1:4, 2, 2)))
+    ic@distm <- dm
+    ic@clust <- hc
+    ic@cutClusters <- c(1, 2)
+    ic@gInfo <- data.table::data.table(group = "G1", ret = 2, mz = 100)
+    ic@properties <- list(metric = "euclidean")
+    out <- deserializeObj(serializeObj(ic))
+    expect_s4_class(out, "componentsIntClust")
+    expect_identical(algorithm(out), "intclust")
+    expect_identical(out@clusterm, ic@clusterm) # matrix via opaque blob
+    expect_s3_class(out@distm, "dist")
+    expect_s3_class(out@clust, "hclust")
+    expect_identical(out@cutClusters, c(1, 2))
+    expect_identical(out@gInfo, ic@gInfo)
+    expect_identical(out@properties, ic@properties)
+    expect_false(out@altered)
+    expect_identical(out@components, base$components)
+
+    sp <- makeClustComp(componentsSpecClust, "specclust")
+    out <- deserializeObj(serializeObj(sp))
+    expect_s4_class(out, "componentsSpecClust")
+    expect_identical(algorithm(out), "specclust")
+})
+
+# minimal but schema-complete feature component fixture for componentsNet (per analysis: list of component tables)
+makeNetFeatComp <- function(...) list(list(data.table::data.table(group = "G1", degree = 0, corMin = NA_real_,
+                                                                 corMax = NA_real_, corMean = NA_real_, ...)))
+
+test_that("componentsNet and set/unset components classes round-trip incl. nested setObjects", {
+    base <- makeBaseComponents()
+    net <- do.call(componentsNet, list(components = base$components, componentInfo = base$componentInfo,
+                                       algorithm = "net", featureComponents = list(a = makeNetFeatComp()[[1]]),
+                                       featureGraphs = list(), annotationObjects = list()))
+    out <- deserializeObj(serializeObj(net))
+    expect_s4_class(out, "componentsNet")
+    expect_identical(algorithm(out), "net")
+    expect_identical(out@featureComponents, net@featureComponents)
+
+    # featureComponents is mandatory: removing it from the JSON must fail
+    doc <- jsonlite::fromJSON(serializeObj(net), simplifyVector = FALSE)
+    doc$fields$featureComponents <- NULL
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Missing required serialized field")
+    # a feature component table without the mandatory columns must fail
+    doc <- jsonlite::fromJSON(serializeObj(net), simplifyVector = FALSE)
+    doc$fields$featureComponents$a[[1]]$columns$degree <- jsonEncodeValue(1)
+    doc$fields$featureComponents$a[[1]]$names <- setdiff(doc$fields$featureComponents$a[[1]]$names, "degree")
+    doc$fields$featureComponents$a[[1]]$columns <- doc$fields$featureComponents$a[[1]]$columns[names(doc$fields$featureComponents$a[[1]]$columns) != "degree"]
+    doc$fields$featureComponents$a[[1]]$types <- doc$fields$featureComponents$a[[1]]$types[names(doc$fields$featureComponents$a[[1]]$types) != "degree"]
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Missing required column 'degree'")
+
+    cu <- do.call(componentsUnset, list(components = base$components, componentInfo = base$componentInfo,
+                                        algorithm = "openms_unset"))
+    out <- deserializeObj(serializeObj(cu))
+    expect_s4_class(out, "componentsUnset")
+    expect_identical(algorithm(out), "openms_unset")
+
+    cs <- do.call(componentsSet, list(components = base$components, componentInfo = base$componentInfo,
+                                      algorithm = "openms-set", setObjects = list(S1 = cu)))
+    out <- deserializeObj(serializeObj(cs))
+    expect_s4_class(out, "componentsSet")
+    expect_identical(algorithm(out), "openms-set")
+    expect_named(out@setObjects, "S1")
+    expect_s4_class(out@setObjects$S1, "componentsUnset")
+    expect_identical(algorithm(out@setObjects$S1), "openms_unset")
+    expect_identical(out@setObjects$S1@components, cu@components)
+
+    nu <- do.call(componentsNetUnset, list(components = base$components, componentInfo = base$componentInfo,
+                                           algorithm = "net_unset", featureComponents = list(a = makeNetFeatComp()[[1]]),
+                                           featureGraphs = list(), annotationObjects = list()))
+    out <- deserializeObj(serializeObj(nu))
+    expect_s4_class(out, "componentsNetUnset")
+    expect_identical(algorithm(out), "net_unset")
+
+    ns <- do.call(componentsNetSet, list(components = base$components, componentInfo = base$componentInfo,
+                                         algorithm = "net-set", setObjects = list(S1 = nu)))
+    out <- deserializeObj(serializeObj(ns))
+    expect_s4_class(out, "componentsNetSet")
+    expect_identical(algorithm(out), "net-set")
+    expect_s4_class(out@setObjects$S1, "componentsNetUnset")
+    expect_identical(algorithm(out@setObjects$S1), "net_unset")
+
+    # tampering a nested setObjects class must fail through the registry
+    doc <- jsonlite::fromJSON(serializeObj(cs), simplifyVector = FALSE)
+    doc$fields$setObjects$S1$class <- "compounds"
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Unsupported serialized class")
+})
+
+test_that("components table validation enforces mandatory columns and name consistency", {
+    rejson <- function(doc) jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")
+    dropCol <- function(doc, field, col)
+    {
+        idx <- match(col, doc$fields[[field]]$names)
+        doc$fields[[field]]$names <- doc$fields[[field]]$names[-idx]
+        doc$fields[[field]]$columns <- doc$fields[[field]]$columns[-idx]
+        doc$fields[[field]]$types <- doc$fields[[field]]$types[-idx]
+        doc
+    }
+    dropTabCol <- function(doc, col) # remove a column from the first encoded component table
+    {
+        idx <- match(col, doc$fields$components[[1]]$names)
+        doc$fields$components[[1]]$names <- doc$fields$components[[1]]$names[-idx]
+        doc$fields$components[[1]]$columns <- doc$fields$components[[1]]$columns[-idx]
+        doc$fields$components[[1]]$types <- doc$fields$components[[1]]$types[-idx]
+        doc
+    }
+
+    obj <- componentsTPs(components = makeBaseComponents()$components, componentInfo = makeCompInfo(),
+                         fromTPs = FALSE, parentsFromScreening = FALSE, TPsFromScreening = FALSE)
+
+    # componentInfo requires name and size in a non-empty table
+    doc <- dropCol(jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE), "componentInfo", "name")
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'name' in componentInfo")
+    doc <- dropCol(jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE), "componentInfo", "size")
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'size'")
+    # wrong type for size
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$componentInfo$columns$size <- jsonEncodeValue("x")
+    doc$fields$componentInfo$types$size <- "character"
+    expect_error(deserializeObj(rejson(doc)), "Bad declared type for column 'size'")
+
+    # component tables require a 'group' column when non-empty
+    doc <- dropTabCol(jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE), "group")
+    expect_error(deserializeObj(rejson(doc)), "Missing required column 'group'")
+
+    # component list names must match componentInfo$name
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    names(doc$fields$components) <- "CMP2"
+    expect_error(deserializeObj(rejson(doc)), "do not match the component names")
+
+    # encode-time: in-memory object with mismatched component names fails at serializeObj
+    bad <- componentsTPs(components = list(CMP2 = makeCompTab()), componentInfo = makeCompInfo(),
+                         fromTPs = FALSE, parentsFromScreening = FALSE, TPsFromScreening = FALSE)
+    expect_error(serializeObj(bad), "do not match the component names")
+
+    # empty components object (zero-column tables) stays valid
+    empty <- componentsUnset(algorithm = "none_unset", components = list(), componentInfo = data.table::data.table())
+    expect_s4_class(deserializeObj(serializeObj(empty)), "componentsUnset")
+})

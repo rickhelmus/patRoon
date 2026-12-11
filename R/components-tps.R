@@ -417,6 +417,16 @@ componentsTPs <- setClass("componentsTPs", contains = "components", slots = c(fr
 setMethod("initialize", "componentsTPs",
           function(.Object, ...) callNextMethod(.Object, ..., algorithm = "tp"))
 
+.componentsTPsSchema <- list(
+    class = "componentsTPs",
+    version = 1L,
+    description = "Transformation product components.",
+    include = "components",
+    fields = list(fromTPs = "logical", parentsFromScreening = "logical", TPsFromScreening = "logical"),
+    optional = character(),
+    tables = list()
+)
+
 setMethod("groupNamesResults", "componentsTPs", function(obj)
 {
     if (length(obj) == 0)

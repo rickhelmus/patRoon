@@ -65,6 +65,19 @@ compounds <- setClass("compounds",
                       slots = c(MS2QuantMeta = "list"),
                       contains = "featureAnnotations")
 
+.compoundsSchema <- list(
+    class = "compounds",
+    version = 1L,
+    description = "Compound annotation candidates per feature group.",
+    include = "featureAnnotations",
+    fields = list(MS2QuantMeta = "opaque"),
+    optional = "MS2QuantMeta",
+    tables = list(
+        # group annotation tables additionally require InChIKey1 (UID is set to it by initialize)
+        groupAnnotations = list(columns = list(InChIKey1 = list(type = "character", optional = FALSE)))
+    )
+)
+
 setMethod("initialize", "compounds", function(.Object, ...)
 {
     .Object <- callNextMethod(.Object, ...)
@@ -77,6 +90,16 @@ setMethod("initialize", "compounds", function(.Object, ...)
 compoundsConsensus <- setClass("compoundsConsensus",
                                slots = c(mergedConsensusNames = "character"),
                                contains = "compounds")
+
+.compoundsConsensusSchema <- list(
+    class = "compoundsConsensus",
+    version = 1L,
+    description = "Compound annotations combined into a consensus.",
+    include = "compounds",
+    fields = list(mergedConsensusNames = "character"),
+    optional = character(),
+    tables = list()
+)
 setMethod("mergedConsensusNames", "compoundsConsensus", function(obj) obj@mergedConsensusNames)
 
 #' @describeIn compounds Returns default scorings that are excluded from normalization.

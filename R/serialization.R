@@ -16,7 +16,12 @@ serConstrBypassInit <- function(gen, dummyArgs = list())
     {
         obj <- do.call(gen, dummyArgs)
         for (nm in names(fields))
+        {
+            # NULL cannot be assigned to a classed slot (eg MS2QuantMeta "list"): substitute the empty value
+            if (is.null(fields[[nm]]) && !checkmate::testList(methods::slot(obj, nm)))
+                next
             methods::slot(obj, nm) <- fields[[nm]]
+        }
         obj
     }
 }
@@ -38,6 +43,15 @@ serConstrBypassInit <- function(gen, dummyArgs = list())
                                     prefAdducts = character())
 .serDummyComponentsClustArgs <- list(distm = NULL, method = "complete", gInfo = data.table(), properties = list(),
                                      maxTreeHeight = 0, deepSplit = 0, minModuleSize = 1L, algorithm = "ser")
+.serDummyMSPeakListsArgs <- list(algorithm = "ser", doAverage = FALSE) # skip averaging in MSPeakLists init
+.serDummyMSPeakListsSetArgs <- c(.serDummyMSPeakListsArgs, list(setObjects = list(), analysisInfo = data.table()))
+.serDummyFormulasArgs <- list(algorithm = "ser", specSimParams = NULL, MSPeakLists = NULL) # formulas init references these
+.serDummyFormulasSetArgs <- c(.serDummyFormulasArgs, list(setObjects = list(), setThreshold = 0, setThresholdAnn = 0,
+                                                          setAvgSpecificScores = FALSE, origFGNames = character(),
+                                                          MS2QuantMeta = list()))
+.serDummyCompoundsArgs <- list(algorithm = "ser", specSimParams = NULL, MSPeakLists = NULL) # featureAnnotations init references these
+.serDummyCompoundsSetArgs <- c(.serDummyCompoundsArgs, list(setObjects = list(), setThreshold = 0, setThresholdAnn = 0,
+                                                            setAvgSpecificScores = FALSE, origFGNames = character()))
 .serializationRegistry <- list(
     features = list(
         schema = .featuresJSONSchema,
@@ -230,6 +244,82 @@ serConstrBypassInit <- function(gen, dummyArgs = list())
     componentsNetUnset = list(
         schema = .componentsNetUnsetSchema,
         construct = serConstrBypassInit(componentsNetUnset, c(.serDummyComponentsArgs, list(algorithm = "ser")))
+    ),
+    MSPeakLists = list(
+        schema = .MSPeakListsSchema,
+        construct = serConstrBypassInit(MSPeakLists, .serDummyMSPeakListsArgs)
+    ),
+    MSPeakListsSet = list(
+        schema = .MSPeakListsSetSchema,
+        construct = serConstrBypassInit(MSPeakListsSet, .serDummyMSPeakListsSetArgs)
+    ),
+    MSPeakListsUnset = list(
+        schema = .MSPeakListsUnsetSchema,
+        construct = serConstrBypassInit(MSPeakListsUnset, .serDummyMSPeakListsArgs)
+    ),
+    featureAnnotations = list(
+        schema = .featureAnnotationsSchema,
+        construct = NULL
+    ),
+    formulas = list(
+        schema = .formulasSchema,
+        construct = serConstrBypassInit(formulas, .serDummyFormulasArgs)
+    ),
+    formulasConsensus = list(
+        schema = .formulasConsensusSchema,
+        construct = serConstrBypassInit(formulasConsensus, c(.serDummyFormulasArgs, list(mergedConsensusNames = character())))
+    ),
+    formulasSIRIUS = list(
+        schema = .formulasSIRIUSSchema,
+        construct = serConstrBypassInit(formulasSIRIUS, c(.serDummyFormulasArgs, list(fingerprints = list(),
+                                                                                       MS2QuantMeta = list())))
+    ),
+    formulasSet = list(
+        schema = .formulasSetSchema,
+        construct = serConstrBypassInit(formulasSet, .serDummyFormulasSetArgs)
+    ),
+    formulasConsensusSet = list(
+        schema = .formulasConsensusSetSchema,
+        construct = serConstrBypassInit(formulasConsensusSet, c(.serDummyFormulasSetArgs,
+                                                                list(mergedConsensusNames = character())))
+    ),
+    formulasUnset = list(
+        schema = .formulasUnsetSchema,
+        construct = serConstrBypassInit(formulasUnset, .serDummyFormulasArgs)
+    ),
+    compounds = list(
+        schema = .compoundsSchema,
+        construct = serConstrBypassInit(compounds, .serDummyCompoundsArgs)
+    ),
+    compoundsConsensus = list(
+        schema = .compoundsConsensusSchema,
+        construct = serConstrBypassInit(compoundsConsensus, c(.serDummyCompoundsArgs,
+                                                              list(mergedConsensusNames = character())))
+    ),
+    compoundsMF = list(
+        schema = .compoundsMFSchema,
+        construct = serConstrBypassInit(compoundsMF, list(settings = list())) # init forces algorithm="metfrag"
+    ),
+    compoundsSIRIUS = list(
+        schema = .compoundsSIRIUSSchema,
+        construct = serConstrBypassInit(compoundsSIRIUS, c(.serDummyCompoundsArgs, list(fingerprints = list())))
+    ),
+    compoundsSet = list(
+        schema = .compoundsSetSchema,
+        construct = serConstrBypassInit(compoundsSet, .serDummyCompoundsSetArgs)
+    ),
+    compoundsConsensusSet = list(
+        schema = .compoundsConsensusSetSchema,
+        construct = serConstrBypassInit(compoundsConsensusSet, c(.serDummyCompoundsSetArgs,
+                                                                 list(mergedConsensusNames = character())))
+    ),
+    compoundsUnset = list(
+        schema = .compoundsUnsetSchema,
+        construct = serConstrBypassInit(compoundsUnset, .serDummyCompoundsArgs)
+    ),
+    compoundsCluster = list(
+        schema = .compoundsClusterSchema,
+        construct = serConstrBypassInit(compoundsCluster, list()) # not a workflowStep
     )
 )
 
@@ -376,6 +466,10 @@ validateSerializedValue <- function(value, type, name)
         `table-list` = checkmate::testList(value, types = "data.frame"),
         `table-list-list` = checkmate::testList(value, types = "list") &&
             all(vapply(value, function(inner) checkmate::testList(inner, types = "data.frame"), logical(1L))),
+        `table-list-list-list` = checkmate::testList(value, types = "list") &&
+            all(vapply(value, function(l1) checkmate::testList(l1, types = "list") &&
+                all(vapply(l1, function(l2) checkmate::testList(l2, types = "list") &&
+                    all(vapply(l2, checkmate::testDataFrame, logical(1L))), logical(1L))), logical(1L))),
         table = checkmate::testDataFrame(value),
         character = checkmate::testCharacter(value),
         string = checkmate::testString(value, na.ok = FALSE),
@@ -386,6 +480,7 @@ validateSerializedValue <- function(value, type, name)
         `workflow-list` = checkmate::testList(value, types = "workflowStep"),
         list = checkmate::testList(value),
         workflow = checkmate::testClass(value, "workflowStep"),
+        opaque = TRUE, # any R object; encoded/decoded via the s4 blob sentinel (or null when opaqueBlobs=FALSE)
         any = TRUE,
         TRUE) # UNDONE: or FALSE?
     if (!ok)
@@ -407,19 +502,29 @@ validateSerializedFields <- function(fields, schema)
     {
         if (is.null(fields[[nm]]))
             next
+        rule <- schema$tables[[nm]]
+        if (checkmate::testFunction(rule$listValidate))
+            rule$listValidate(fields[[nm]], fields, nm)
         if (schema$fields[[nm]] == "table-list")
         {
             for (tab in fields[[nm]])
-                validateTableSchema(tab, schema$tables[[nm]], nm, fields)
+                validateTableSchema(tab, rule, nm, fields)
         }
         else if (schema$fields[[nm]] == "table-list-list")
         {
             for (inner in fields[[nm]])
                 for (tab in inner)
-                    validateTableSchema(tab, schema$tables[[nm]], nm, fields)
+                    validateTableSchema(tab, rule, nm, fields)
+        }
+        else if (schema$fields[[nm]] == "table-list-list-list")
+        {
+            for (l1 in fields[[nm]])
+                for (l2 in l1)
+                    for (tab in l2)
+                        validateTableSchema(tab, rule, nm, fields)
         }
         else
-            validateTableSchema(fields[[nm]], schema$tables[[nm]], nm, fields)
+            validateTableSchema(fields[[nm]], rule, nm, fields)
     }
 }
 
@@ -430,6 +535,8 @@ validateSerializedFields <- function(fields, schema)
 #   additionalPattern: optional regex that all extra (additional) column names must match
 #   validate: optional function(tab, fields, name) for runtime checks that need the whole decoded
 #             field set (eg dynamic columns named after feature groups or analyses)
+#   listValidate: optional function(value, fields, name) for nested list fields (table-list-list(-list)),
+#             receives the whole decoded field value to check list keys/nesting
 validateTableSchema <- function(tab, rule, name, fields = NULL)
 {
     # empty objects legitimately hold zero-column tables: skip required-column presence checks then
@@ -486,7 +593,19 @@ encodeWorkflowDoc <- function(object, opaqueBlobs = TRUE)
     cls <- class(object)[1]
     schema <- serializationSchema(cls)
     # schema field names map 1:1 onto S4 slot names (including inherited ones via schema$include)
-    fields <- lapply(names(schema$fields), \(nm) jsonEncodeValue(methods::slot(object, nm), opaqueBlobs = opaqueBlobs))
+    fields <- lapply(names(schema$fields), \(nm)
+    {
+        val <- methods::slot(object, nm)
+        # fields declared "opaque" (eg MS2QuantMeta) always use the blob sentinel, whatever their type
+        if (identical(schema$fields[[nm]], "opaque"))
+        {
+            if (is.null(val) || !opaqueBlobs)
+                return(list(`$Rtype` = "null"))
+            return(list(`$Rtype` = "s4", class = class(val)[1],
+                        data = jsonlite::base64_enc(serialize(val, connection = NULL, ascii = FALSE))))
+        }
+        jsonEncodeValue(val, opaqueBlobs = opaqueBlobs)
+    })
     names(fields) <- names(schema$fields)
     validateSerializedFields(lapply(fields, jsonDecodeValue), schema)
     list(class = cls, version = schema$version, description = schema$description, fields = fields)
@@ -510,11 +629,13 @@ reconstructWorkflowDoc <- function(doc)
 #' Serialize supported workflow objects to JSON
 #'
 #' Uses class schemas to encode registered workflow objects (currently all concrete
-#' \code{features}, \code{featureGroups} and \code{components} classes). Declared core columns are validated
+#' \code{features}, \code{featureGroups}, \code{components}, \code{MSPeakLists}, \code{formulas} and
+#' \code{compounds} classes, plus \code{compoundsCluster}). Declared core columns are validated
 #' while additional algorithm-specific columns are retained. Dynamic columns (\emph{e.g.} feature-group-named
 #' columns in \code{groups}/\code{ftindex}, analysis-named columns in \code{concentrations},
 #' \verb{-<set>}-suffixed merged columns in screening results, or component-named list entries in
-#' \code{components}) are verified at runtime against the other serialized fields. Typed
+#' \code{components}, \code{peakLists}, \code{featureFormulas}, \code{groupAnnotations}) are verified at
+#' runtime against the other serialized fields. Typed
 #' missing values and NULL are encoded with explicit sentinels. Objects can be reconstructed when
 #' their registered class declares a constructor. Nested workflow objects (\emph{e.g.} the
 #' \code{features} object embedded in a \code{featureGroups} object, or the per-set objects in a
@@ -530,7 +651,8 @@ reconstructWorkflowDoc <- function(doc)
 #' @export
 serializeObj <- function(object, pretty = FALSE, opaqueBlobs = TRUE)
 {
-    checkmate::assertClass(object, "workflowStep")
+    if (is.null(.serializationRegistry[[class(object)[1]]]))
+        stop("Unsupported serialized class: ", class(object)[1], call. = FALSE)
     checkmate::assertFlag(opaqueBlobs)
     doc <- encodeWorkflowDoc(object, opaqueBlobs = opaqueBlobs)
     return(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null", pretty = pretty))

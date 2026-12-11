@@ -68,6 +68,16 @@ MSPeakListsSet <- setClass("MSPeakListsSet",
                            slots = c(analysisInfo = "data.table"),
                            contains = c("MSPeakLists", "workflowStepSet"))
 
+.MSPeakListsSetSchema <- list(
+    class = "MSPeakListsSet",
+    version = 1L,
+    description = "MS peak lists combined into sets, with per-set MSPeakLists objects.",
+    include = "MSPeakLists",
+    fields = list(analysisInfo = "table", setObjects = "workflow-list"),
+    optional = character(),
+    tables = list(analysisInfo = .serAnalysisInfoTableRule)
+)
+
 setMethod("averageMSPeakLists", "MSPeakListsSet", function(obj)
 {
     # create 'averaged' peak lists by simply merging the averaged lists from the setObjects
@@ -457,6 +467,16 @@ generateMSPeakListsSet <- function(fGroupsSet, generator, ...)
 #' @rdname MSPeakLists-class
 #' @export
 MSPeakListsUnset <- setClass("MSPeakListsUnset", contains = "MSPeakLists")
+
+.MSPeakListsUnsetSchema <- list(
+    class = "MSPeakListsUnset",
+    version = 1L,
+    description = "MS peak lists for a single set (unset from a MSPeakListsSet).",
+    include = "MSPeakLists",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
 
 #' @rdname MSPeakLists-class
 #' @export

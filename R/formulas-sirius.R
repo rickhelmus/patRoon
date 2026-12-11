@@ -32,6 +32,16 @@ NULL
 formulasSIRIUS <- setClass("formulasSIRIUS", slots = c(fingerprints = "list", MS2QuantMeta = "list"),
                            contains = "formulas")
 
+.formulasSIRIUSSchema <- list(
+    class = "formulasSIRIUS",
+    version = 1L,
+    description = "SIRIUS formula annotations with optional CSI:FingerID fingerprints.",
+    include = "formulas",
+    fields = list(fingerprints = "list", MS2QuantMeta = "opaque"),
+    optional = c("fingerprints", "MS2QuantMeta"),
+    tables = list()
+)
+
 #' @rdname formulas-class
 #' @export
 setMethod("delete", "formulasSIRIUS", function(obj, i = NULL, j = NULL, ...)

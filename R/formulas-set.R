@@ -30,10 +30,31 @@ formulasSet <- setClass("formulasSet", slots = c(setThreshold = "numeric",
                                                  MS2QuantMeta = "list"),
                         contains = c("formulas", "workflowStepSet"))
 
+.formulasSetSchema <- list(
+    class = "formulasSet",
+    version = 1L,
+    description = "Formula annotations combined into sets, with per-set formulas objects.",
+    include = "formulas",
+    fields = list(setThreshold = "numeric", setThresholdAnn = "numeric", setAvgSpecificScores = "logical",
+                  origFGNames = "character", MS2QuantMeta = "opaque", setObjects = "workflow-list"),
+    optional = "MS2QuantMeta",
+    tables = list()
+)
+
 #' @rdname formulas-class
 #' @export
 formulasConsensusSet <- setClass("formulasConsensusSet", slots = c(mergedConsensusNames = "character"),
                                  contains = "formulasSet")
+
+.formulasConsensusSetSchema <- list(
+    class = "formulasConsensusSet",
+    version = 1L,
+    description = "Formula set annotations combined into a consensus.",
+    include = "formulasSet",
+    fields = list(mergedConsensusNames = "character"),
+    optional = character(),
+    tables = list()
+)
 
 
 setMethod("updateSetConsensus", "formulasSet", function(obj)
@@ -320,6 +341,16 @@ generateFormulasSet <- function(fGroupsSet, MSPeakListsSet, specSimParams,  addu
 #' @rdname formulas-class
 #' @export
 formulasUnset <- setClass("formulasUnset", contains = "formulas")
+
+.formulasUnsetSchema <- list(
+    class = "formulasUnset",
+    version = 1L,
+    description = "Formula annotations for a single set (unset from a formulasSet).",
+    include = "formulas",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
 
 #' @rdname formulas-class
 #' @export

@@ -33,7 +33,7 @@ test_that("serialization schema resolves parent declarations and limits support"
     expect_true(all(c("algorithm", "features", "analysisInfo") %in% names(sch$fields)))
     expect_true(all(c("mz", "ret", "intensity") %in% names(sch$tables$features$columns)))
     expect_true(sch$tables$features$additional)
-    expect_error(serializationSchema("compounds"), "Unsupported serialized class")
+    expect_error(serializationSchema("param"), "Unsupported serialized class")
 })
 
 test_that("all concrete features classes are registered", {
@@ -279,7 +279,7 @@ test_that("featureGroups workflow sentinel embeds and reconstructs the nested do
     expect_identical(doc$fields$features$`$Rtype`, "workflow")
     expect_identical(doc$fields$features$class, "featuresOpenMS")
     # tampering the nested class must fail through the registry
-    doc$fields$features$class <- "compounds"
+    doc$fields$features$class <- "param"
     expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
                  "Unsupported serialized class")
 })
@@ -626,7 +626,7 @@ test_that("all concrete components classes are registered (base/intermediate sta
     expect_null(.serializationRegistry$components$construct)
     expect_null(.serializationRegistry$componentsFeatures$construct)
     expect_null(.serializationRegistry$componentsClust$construct)
-    expect_error(serializationSchema("featureAnnotations"), "Unsupported serialized class")
+    expect_error(serializationSchema("workflowStep"), "Unsupported serialized class")
 })
 
 test_that("fixed-algorithm components classes round-trip with algorithm restored", {
@@ -783,7 +783,7 @@ test_that("componentsNet and set/unset components classes round-trip incl. neste
 
     # tampering a nested setObjects class must fail through the registry
     doc <- jsonlite::fromJSON(serializeObj(cs), simplifyVector = FALSE)
-    doc$fields$setObjects$S1$class <- "compounds"
+    doc$fields$setObjects$S1$class <- "param"
     expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
                  "Unsupported serialized class")
 })
@@ -838,4 +838,298 @@ test_that("components table validation enforces mandatory columns and name consi
     # empty components object (zero-column tables) stays valid
     empty <- componentsUnset(algorithm = "none_unset", components = list(), componentInfo = data.table::data.table())
     expect_s4_class(deserializeObj(serializeObj(empty)), "componentsUnset")
+})
+
+# ---- MSPeakLists / formulas / compounds (annotation) classes ----
+
+makePLTab <- function(...) data.table::data.table(ID = 1:2, mz = c(100, 101), intensity = c(10, 5),
+                                                  precursor = c(TRUE, FALSE), ...)
+makePL <- function() list(a = list(G1 = list(MS = makePLTab(), MSMS = makePLTab())))
+makeAvgPL <- function() list(a = list(G1 = list(MS = makePLTab())))
+makeAnnTab <- function(...) data.table::data.table(UID = "C2H6O", neutral_formula = "C2H6O", score = 0.9, ...)
+makeCompAnnTab <- function(...) data.table::data.table(UID = "X", InChIKey1 = "X", score = 0.5, ...)
+
+test_that("all concrete MSPeakLists/formulas/compounds classes are registered", {
+    classes <- c("MSPeakLists", "MSPeakListsSet", "MSPeakListsUnset",
+                 "formulas", "formulasConsensus", "formulasSIRIUS", "formulasSet", "formulasConsensusSet",
+                 "formulasUnset", "compounds", "compoundsConsensus", "compoundsMF", "compoundsSIRIUS",
+                 "compoundsSet", "compoundsConsensusSet", "compoundsUnset", "compoundsCluster")
+    for (cls in classes)
+    {
+        expect_true(is.list(serializationSchema(cls)), info = cls)
+        expect_true(checkmate::testFunction(.serializationRegistry[[cls]]$construct), info = cls)
+    }
+    expect_null(.serializationRegistry$featureAnnotations$construct) # virtual base stays non-instantiable
+    expect_error(serializationSchema("featureGroupsIMS"), "Unsupported serialized class") # unrelated class still rejected
+})
+
+test_that("MSPeakLists classes round-trip incl. nested peak list tables and algorithm", {
+    pl <- MSPeakLists(peakLists = makePL(), metadata = list(), averagedPeakLists = makeAvgPL(),
+                      avgPeakListArgs = list(clusterMzWindow = 0.01), origFGNames = "G1", algorithm = "patroon",
+                      doAverage = FALSE)
+    out <- deserializeObj(serializeObj(pl))
+    expect_s4_class(out, "MSPeakLists")
+    expect_identical(algorithm(out), "patroon")
+    expect_identical(out@peakLists, pl@peakLists)
+    expect_identical(out@averagedPeakLists, pl@averagedPeakLists)
+    expect_identical(out@origFGNames, "G1")
+
+    ai <- data.table::data.table(analysis = "a", replicate = "r1", blank = "")
+    mspl <- MSPeakLists(peakLists = makePL(), metadata = list(), averagedPeakLists = makeAvgPL(),
+                        avgPeakListArgs = list(), origFGNames = "G1", algorithm = "mzr_unset", doAverage = FALSE)
+    pls <- MSPeakListsSet(setObjects = list(S1 = mspl), analysisInfo = ai, peakLists = makePL(),
+                          metadata = list(), averagedPeakLists = makeAvgPL(), avgPeakListArgs = list(),
+                          origFGNames = "G1", algorithm = "mzr-set", doAverage = FALSE)
+    # setObjects is mandatory now: removing it must fail
+    doc <- jsonlite::fromJSON(serializeObj(pls), simplifyVector = FALSE)
+    doc$fields$setObjects <- NULL
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Missing required serialized field")
+    out <- deserializeObj(serializeObj(pls))
+    expect_s4_class(out, "MSPeakListsSet")
+    expect_identical(algorithm(out), "mzr-set")
+    expect_identical(out@analysisInfo, ai)
+    expect_named(out@setObjects, "S1")
+    expect_s4_class(out@setObjects$S1, "MSPeakLists")
+    expect_identical(algorithm(out@setObjects$S1), "mzr_unset")
+    expect_identical(out@setObjects$S1@peakLists, mspl@peakLists)
+
+    plu <- MSPeakListsUnset(peakLists = makePL(), metadata = list(), averagedPeakLists = makeAvgPL(),
+                            avgPeakListArgs = list(), origFGNames = "G1", algorithm = "patroon_unset",
+                            doAverage = FALSE)
+    out <- deserializeObj(serializeObj(plu))
+    expect_s4_class(out, "MSPeakListsUnset")
+    expect_identical(algorithm(out), "patroon_unset")
+})
+
+test_that("MSPeakLists validation checks nested keys and peak list columns", {
+    rejson <- function(doc) jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")
+    pl <- MSPeakLists(peakLists = makePL(), metadata = list(), averagedPeakLists = makeAvgPL(),
+                      avgPeakListArgs = list(), origFGNames = "G1", algorithm = "patroon", doAverage = FALSE)
+
+    # unknown analysis name (checked against analysisInfo in MSPeakListsSet)
+    ai <- data.table::data.table(analysis = "a", replicate = "r1", blank = "")
+    pls <- MSPeakListsSet(setObjects = list(), analysisInfo = ai, peakLists = makePL(), metadata = list(),
+                          averagedPeakLists = makeAvgPL(), avgPeakListArgs = list(), origFGNames = "G1",
+                          algorithm = "patroon-set", doAverage = FALSE)
+    doc <- jsonlite::fromJSON(serializeObj(pls), simplifyVector = FALSE)
+    names(doc$fields$peakLists) <- "b"
+    expect_error(deserializeObj(rejson(doc)), "Unknown analysis name")
+
+    # unknown feature group name
+    doc <- jsonlite::fromJSON(serializeObj(pl), simplifyVector = FALSE)
+    names(doc$fields$peakLists$a) <- "G9"
+    expect_error(deserializeObj(rejson(doc)), "Unknown feature group name")
+
+    # unknown peak list type
+    doc <- jsonlite::fromJSON(serializeObj(pl), simplifyVector = FALSE)
+    names(doc$fields$peakLists$a$G1) <- c("MS", "MS3")
+    expect_error(deserializeObj(rejson(doc)), "Unknown peak list type")
+
+    # missing mz column in an innermost peak list table
+    dropInnerCol <- function(doc, mode, col)
+    {
+        idx <- match(col, doc$fields$peakLists$a$G1[[mode]]$names)
+        doc$fields$peakLists$a$G1[[mode]]$names <- doc$fields$peakLists$a$G1[[mode]]$names[-idx]
+        doc$fields$peakLists$a$G1[[mode]]$columns <- doc$fields$peakLists$a$G1[[mode]]$columns[-idx]
+        doc$fields$peakLists$a$G1[[mode]]$types <- doc$fields$peakLists$a$G1[[mode]]$types[-idx]
+        doc
+    }
+    for (col in c("mz", "precursor", "ID", "intensity"))
+    {
+        doc <- dropInnerCol(jsonlite::fromJSON(serializeObj(pl), simplifyVector = FALSE), "MS", col)
+        expect_error(deserializeObj(rejson(doc)), paste0("Missing required column '", col, "'"), info = col)
+    }
+
+    # empty MSPeakLists object stays valid
+    empty <- MSPeakLists(peakLists = list(), metadata = list(), averagedPeakLists = list(), avgPeakListArgs = list(),
+                         origFGNames = character(), algorithm = "patroon", doAverage = FALSE)
+    expect_s4_class(deserializeObj(serializeObj(empty)), "MSPeakLists")
+})
+
+test_that("formulas classes round-trip incl. featureFormulas and nested setObjects", {
+    ann <- list(G1 = makeAnnTab(fragInfo = list(data.table::data.table(PLID = 1L))))
+    f <- formulas(groupAnnotations = ann,
+                  featureFormulas = list(a = list(G1 = data.table::data.table(UID = "C2H6O", neutral_formula = "C2H6O"))),
+                  scoreTypes = "score", scoreRanges = list(G1 = list(score = c(0, 1))), algorithm = "genform",
+                  specSimParams = NULL, MSPeakLists = NULL)
+    out <- deserializeObj(serializeObj(f))
+    expect_s4_class(out, "formulas")
+    expect_identical(algorithm(out), "genform")
+    expect_identical(out@groupAnnotations, f@groupAnnotations)
+    expect_identical(out@featureFormulas, f@featureFormulas)
+    expect_identical(out@scoreRanges, f@scoreRanges)
+
+    fc <- formulasConsensus(groupAnnotations = ann, featureFormulas = list(), scoreTypes = "score",
+                            scoreRanges = list(G1 = list(score = c(0, 1))), mergedConsensusNames = "G1",
+                            algorithm = "genform-consensus", specSimParams = NULL, MSPeakLists = NULL)
+    out <- deserializeObj(serializeObj(fc))
+    expect_s4_class(out, "formulasConsensus")
+    expect_identical(out@mergedConsensusNames, "G1")
+
+    fs <- formulasSIRIUS(groupAnnotations = ann, featureFormulas = list(), scoreTypes = "score",
+                         scoreRanges = list(), fingerprints = list(G1 = data.table::data.table(fp = 1)),
+                         MS2QuantMeta = list(), algorithm = "sirius", specSimParams = NULL, MSPeakLists = NULL)
+    out <- deserializeObj(serializeObj(fs))
+    expect_s4_class(out, "formulasSIRIUS")
+    expect_identical(algorithm(out), "sirius")
+    expect_identical(out@fingerprints, fs@fingerprints)
+
+    fu <- formulasUnset(groupAnnotations = ann, featureFormulas = list(), scoreTypes = "score",
+                        scoreRanges = list(), algorithm = "genform_unset", specSimParams = NULL, MSPeakLists = NULL)
+    fset <- formulasSet(groupAnnotations = ann, featureFormulas = list(), scoreTypes = "score",
+                        scoreRanges = list(), setThreshold = 0.5, setThresholdAnn = 0.2,
+                        setAvgSpecificScores = TRUE, origFGNames = "G1", MS2QuantMeta = list(),
+                        setObjects = list(S1 = fu), algorithm = "genform-set", specSimParams = NULL,
+                        MSPeakLists = NULL)
+    out <- deserializeObj(serializeObj(fset))
+    expect_s4_class(out, "formulasSet")
+    expect_identical(algorithm(out), "genform-set")
+    expect_identical(out@setThreshold, 0.5)
+    expect_s4_class(out@setObjects$S1, "formulasUnset")
+    expect_identical(algorithm(out@setObjects$S1), "genform_unset")
+
+    fcs <- formulasConsensusSet(groupAnnotations = ann, featureFormulas = list(), scoreTypes = "score",
+                                scoreRanges = list(), setThreshold = 0.5, setThresholdAnn = 0.2,
+                                setAvgSpecificScores = FALSE, origFGNames = "G1", MS2QuantMeta = list(),
+                                mergedConsensusNames = "G1", algorithm = "genform-set-consensus",
+                                specSimParams = NULL, MSPeakLists = NULL)
+    out <- deserializeObj(serializeObj(fcs))
+    expect_s4_class(out, "formulasConsensusSet")
+    expect_identical(algorithm(out), "genform-set-consensus")
+    expect_identical(out@mergedConsensusNames, "G1")
+
+    # featureFormulas group names must exist in groupAnnotations
+    doc <- jsonlite::fromJSON(serializeObj(f), simplifyVector = FALSE)
+    names(doc$fields$featureFormulas$a) <- "G9"
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "not present in groupAnnotations")
+
+    # group annotation tables require UID and neutral_formula; UID must be unique
+    doc <- jsonlite::fromJSON(serializeObj(f), simplifyVector = FALSE)
+    idx <- match("neutral_formula", doc$fields$groupAnnotations$G1$names)
+    doc$fields$groupAnnotations$G1$names <- doc$fields$groupAnnotations$G1$names[-idx]
+    doc$fields$groupAnnotations$G1$columns <- doc$fields$groupAnnotations$G1$columns[-idx]
+    doc$fields$groupAnnotations$G1$types <- doc$fields$groupAnnotations$G1$types[-idx]
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Missing required column 'neutral_formula'")
+
+    badUID <- f
+    dupTab <- data.table::rbindlist(list(badUID@groupAnnotations$G1,
+                                         makeAnnTab(UID = "C2H6O", neutral_formula = "C2H6O")))
+    badUID@groupAnnotations$G1 <- dupTab
+    expect_error(serializeObj(badUID), "Duplicated UID")
+
+    # missing required set field must fail
+    doc <- jsonlite::fromJSON(serializeObj(fset), simplifyVector = FALSE)
+    doc$fields$setThreshold <- NULL
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Missing required serialized field")
+})
+
+test_that("compounds classes round-trip incl. fixed algorithm, opaque MS2QuantMeta and opaque clusters", {
+    ann <- list(G1 = makeCompAnnTab())
+    ms2q <- list(meta = data.table::data.table(a = 1), when = as.POSIXct("2026-01-01", tz = "UTC"))
+    c <- compounds(groupAnnotations = ann, scoreTypes = "score", scoreRanges = list(G1 = list(score = c(0, 1))),
+                   algorithm = "library", specSimParams = NULL, MSPeakLists = NULL, MS2QuantMeta = ms2q)
+    out <- deserializeObj(serializeObj(c))
+    expect_s4_class(out, "compounds")
+    expect_identical(algorithm(out), "library")
+    expect_identical(out@groupAnnotations, c@groupAnnotations)
+    # MS2QuantMeta is opaque: round-trips losslessly via the blob sentinel
+    expect_identical(out@MS2QuantMeta, ms2q)
+    # opaqueBlobs=FALSE encodes it as NULL; the codec keeps the empty list slot instead
+    out <- deserializeObj(serializeObj(c, opaqueBlobs = FALSE))
+    expect_s4_class(out, "compounds")
+    expect_identical(out@MS2QuantMeta, list())
+
+    # group annotation tables require InChIKey1
+    doc <- jsonlite::fromJSON(serializeObj(c), simplifyVector = FALSE)
+    idx <- match("InChIKey1", doc$fields$groupAnnotations$G1$names)
+    doc$fields$groupAnnotations$G1$names <- doc$fields$groupAnnotations$G1$names[-idx]
+    doc$fields$groupAnnotations$G1$columns <- doc$fields$groupAnnotations$G1$columns[-idx]
+    doc$fields$groupAnnotations$G1$types <- doc$fields$groupAnnotations$G1$types[-idx]
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Missing required column 'InChIKey1'")
+
+    mf <- compoundsMF(groupAnnotations = ann, scoreTypes = "score", scoreRanges = list(), settings = list(a = 1),
+                      specSimParams = NULL, MSPeakLists = NULL)
+    out <- deserializeObj(serializeObj(mf))
+    expect_s4_class(out, "compoundsMF")
+    expect_identical(algorithm(out), "metfrag") # forced by initialize, restored from serialized fields
+    expect_identical(out@settings, list(a = 1))
+
+    cs <- compoundsSIRIUS(groupAnnotations = ann, scoreTypes = "score", scoreRanges = list(),
+                          fingerprints = list(G1 = data.table::data.table(fp = 2)), algorithm = "sirius",
+                          specSimParams = NULL, MSPeakLists = NULL)
+    out <- deserializeObj(serializeObj(cs))
+    expect_s4_class(out, "compoundsSIRIUS")
+    expect_identical(algorithm(out), "sirius")
+    expect_identical(out@fingerprints, cs@fingerprints)
+
+    cu <- compoundsUnset(groupAnnotations = ann, scoreTypes = "score", scoreRanges = list(),
+                         algorithm = "library_unset", specSimParams = NULL, MSPeakLists = NULL)
+    cset <- compoundsSet(groupAnnotations = ann, scoreTypes = "score", scoreRanges = list(),
+                         setThreshold = 0.5, setThresholdAnn = 0.2, setAvgSpecificScores = FALSE,
+                         origFGNames = "G1", setObjects = list(S1 = cu), algorithm = "library-set",
+                         specSimParams = NULL, MSPeakLists = NULL)
+    out <- deserializeObj(serializeObj(cset))
+    expect_s4_class(out, "compoundsSet")
+    expect_identical(algorithm(out), "library-set")
+    expect_s4_class(out@setObjects$S1, "compoundsUnset")
+    expect_identical(algorithm(out@setObjects$S1), "library_unset")
+
+    # tampering a nested setObjects class must fail through the registry
+    doc <- jsonlite::fromJSON(serializeObj(cset), simplifyVector = FALSE)
+    doc$fields$setObjects$S1$class <- "param"
+    expect_error(deserializeObj(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")),
+                 "Unsupported serialized class")
+
+    # compoundsCluster is not a workflowStep but is serializable; hclust/dist go through opaque blobs
+    dm <- stats::dist(matrix(1:4, 2, 2))
+    hc <- stats::hclust(dm)
+    cc <- compoundsCluster(clusters = list(G1 = hc), dists = list(G1 = dm), SMILES = list(G1 = c("C", "CC")),
+                           cutClusters = list(G1 = c(1L, 2L)), properties = list(metric = "tanimoto"))
+    out <- deserializeObj(serializeObj(cc))
+    expect_s4_class(out, "compoundsCluster")
+    expect_s3_class(out@clusters$G1, "hclust")
+    expect_identical(out@clusters$G1$order, hc$order)
+    expect_s3_class(out@dists$G1, "dist")
+    expect_identical(out@SMILES, cc@SMILES)
+    expect_identical(out@properties, cc@properties)
+    # opaqueBlobs=FALSE encodes hclust/dist as NULL
+    out <- deserializeObj(serializeObj(cc, opaqueBlobs = FALSE))
+    expect_null(out@clusters$G1)
+
+    # unserializable object is rejected
+    expect_error(serializeObj(data.table::data.table(a = 1)), "Unsupported serialized class")
+})
+
+test_that("shared analysisInfo rule validates unique non-empty analysis names", {
+    rejson <- function(doc) jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null")
+    ai <- data.table::data.table(analysis = "a", replicate = "r1", blank = "")
+    pls <- MSPeakListsSet(setObjects = list(), analysisInfo = ai, peakLists = list(), metadata = list(),
+                          averagedPeakLists = list(), avgPeakListArgs = list(), origFGNames = character(),
+                          algorithm = "patroon-set", doAverage = FALSE)
+    expect_s4_class(deserializeObj(serializeObj(pls)), "MSPeakListsSet")
+
+    # duplicated analysis name
+    doc <- jsonlite::fromJSON(serializeObj(pls), simplifyVector = FALSE)
+    doc$fields$analysisInfo$columns$analysis$values <- list("a", "a")
+    doc$fields$analysisInfo$nrow <- 2L
+    expect_error(deserializeObj(rejson(doc)), "Duplicated analysis names")
+
+    # empty analysis name
+    doc <- jsonlite::fromJSON(serializeObj(pls), simplifyVector = FALSE)
+    doc$fields$analysisInfo$columns$analysis$values <- list("")
+    expect_error(deserializeObj(rejson(doc)), "Empty analysis name")
+
+    # same rule applies to the features base schema
+    obj <- featuresOpenMS(analysisInfo = data.table::data.table(analysis = "a", replicate = "r1", blank = ""),
+                          features = list(a = makeFeatTab()), featureQualityNames = character(), hasIMS = FALSE,
+                          fromIMS = FALSE)
+    doc <- jsonlite::fromJSON(serializeObj(obj), simplifyVector = FALSE)
+    doc$fields$analysisInfo$columns$analysis$values <- list("a", "a")
+    doc$fields$analysisInfo$nrow <- 2L
+    expect_error(deserializeObj(rejson(doc)), "Duplicated analysis names")
 })

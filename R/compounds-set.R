@@ -24,12 +24,33 @@ NULL
 #' @export
 compoundsSet <- setClass("compoundsSet", slots = c(setThreshold = "numeric", setThresholdAnn = "numeric",
                                                    setAvgSpecificScores = "logical", origFGNames = "character"),
-                        contains = c("compounds", "workflowStepSet"))
+                         contains = c("compounds", "workflowStepSet"))
+
+.compoundsSetSchema <- list(
+    class = "compoundsSet",
+    version = 1L,
+    description = "Compound annotations combined into sets, with per-set compounds objects.",
+    include = "compounds",
+    fields = list(setThreshold = "numeric", setThresholdAnn = "numeric", setAvgSpecificScores = "logical",
+                  origFGNames = "character", setObjects = "workflow-list"),
+    optional = character(),
+    tables = list()
+)
 
 #' @rdname compounds-class
 #' @export
 compoundsConsensusSet <- setClass("compoundsConsensusSet", slots = c(mergedConsensusNames = "character"),
                                   contains = "compoundsSet")
+
+.compoundsConsensusSetSchema <- list(
+    class = "compoundsConsensusSet",
+    version = 1L,
+    description = "Compound set annotations combined into a consensus.",
+    include = "compoundsSet",
+    fields = list(mergedConsensusNames = "character"),
+    optional = character(),
+    tables = list()
+)
 
 
 setMethod("updateSetConsensus", "compoundsSet", function(obj)
@@ -398,6 +419,16 @@ generateCompoundsSet <- function(fGroupsSet, MSPeakListsSet, specSimParams, addu
 #' @rdname compounds-class
 #' @export
 compoundsUnset <- setClass("compoundsUnset", contains = "compounds")
+
+.compoundsUnsetSchema <- list(
+    class = "compoundsUnset",
+    version = 1L,
+    description = "Compound annotations for a single set (unset from a compoundsSet).",
+    include = "compounds",
+    fields = list(),
+    optional = character(),
+    tables = list()
+)
 
 #' @rdname compounds-class
 #' @export

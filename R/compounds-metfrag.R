@@ -35,6 +35,16 @@ NULL
 compoundsMF <- setClass("compoundsMF", slots = c(settings = "list"),
                         contains = "compounds")
 
+.compoundsMFSchema <- list(
+    class = "compoundsMF",
+    version = 1L,
+    description = "MetFrag compound annotations.",
+    include = "compounds",
+    fields = list(settings = "list"),
+    optional = "settings",
+    tables = list()
+)
+
 setMethod("initialize", "compoundsMF",
           function(.Object, ...) callNextMethod(.Object, algorithm = "metfrag", ...))
 

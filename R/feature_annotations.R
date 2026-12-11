@@ -69,6 +69,37 @@ featureAnnotations <- setClass("featureAnnotations",
                                slots = c(groupAnnotations = "list", scoreTypes = "character", scoreRanges = "list"),
                                contains = c("workflowStep", "VIRTUAL"))
 
+# group annotations are a named list of per-group data.tables; names must be unique feature groups and
+# non-empty tables carry a unique UID column (set by formulas/compounds initialize)
+.serGroupAnnNamesValidator <- function(value, fields, name)
+{
+    if (length(value) > 0 && anyDuplicated(names(value)))
+        stop("Duplicated feature group names in ", name, call. = FALSE)
+    invisible(NULL)
+}
+
+.serGroupAnnUIDValidator <- function(tab, fields, name)
+{
+    if (ncol(tab) > 0 && nrow(tab) > 0 && "UID" %in% names(tab) && anyDuplicated(tab$UID))
+        stop("Duplicated UID values in ", name, call. = FALSE)
+    invisible(NULL)
+}
+
+.featureAnnotationsSchema <- list(
+    class = "featureAnnotations",
+    version = 1L,
+    description = "Per feature group annotation tables with score types and ranges.",
+    include = NULL,
+    fields = list(groupAnnotations = "table-list", scoreTypes = "character", scoreRanges = "list",
+                  algorithm = "string"),
+    optional = "scoreRanges",
+    tables = list(
+        groupAnnotations = list(columns = list(UID = list(type = "character", optional = FALSE)),
+                                additional = TRUE, listValidate = .serGroupAnnNamesValidator,
+                                validate = .serGroupAnnUIDValidator)
+    )
+)
+
 setMethod("initialize", "featureAnnotations", function(.Object, specSimParams, MSPeakLists, ..., IMSSpecSims = NULL,
                                                        gNames = NULL)
 {

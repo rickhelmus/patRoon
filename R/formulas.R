@@ -49,6 +49,34 @@ NULL
 formulas <- setClass("formulas", slots = c(featureFormulas = "list"),
                      contains = "featureAnnotations")
 
+# featureFormulas is nested as list(analysis -> list(group -> data.table)); analysis names and group
+# names must be consistent with groupAnnotations
+.serFeatFormulasValidator <- function(value, fields, name)
+{
+    annNames <- names(fields$groupAnnotations)
+    for (ana in names(value))
+        for (grp in names(value[[ana]]))
+            if (length(annNames) > 0 && !grp %in% annNames)
+                stop("Unknown feature group '", grp, "' in ", name, " (analysis ", ana,
+                     "): not present in groupAnnotations", call. = FALSE)
+    invisible(NULL)
+}
+
+.formulasSchema <- list(
+    class = "formulas",
+    version = 1L,
+    description = "Generated molecular formulae per feature group (and per feature/analysis).",
+    include = "featureAnnotations",
+    fields = list(featureFormulas = "table-list-list"),
+    optional = "featureFormulas",
+    tables = list(
+        # group annotation tables additionally require neutral_formula (UID is set to it by initialize)
+        groupAnnotations = list(columns = list(neutral_formula = list(type = "character", optional = FALSE))),
+        featureFormulas = list(columns = list(neutral_formula = list(type = "character", optional = FALSE)),
+                               additional = TRUE, listValidate = .serFeatFormulasValidator)
+    )
+)
+
 setMethod("initialize", "formulas", function(.Object, specSimParams, MSPeakLists, ..., gNames = NULL,
                                              IMSSpecSimsAna = NULL)
 {
@@ -108,6 +136,16 @@ setMethod("getFragInfo", "formulas", function(obj, groupName, index, analysis = 
 formulasConsensus <- setClass("formulasConsensus",
                               slots = c(mergedConsensusNames = "character"),
                               contains = "formulas")
+
+.formulasConsensusSchema <- list(
+    class = "formulasConsensus",
+    version = 1L,
+    description = "Formula annotations combined into a consensus.",
+    include = "formulas",
+    fields = list(mergedConsensusNames = "character"),
+    optional = character(),
+    tables = list()
+)
 setMethod("mergedConsensusNames", "formulasConsensus", function(obj) obj@mergedConsensusNames)
 
 

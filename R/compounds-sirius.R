@@ -29,6 +29,16 @@ NULL
 compoundsSIRIUS <- setClass("compoundsSIRIUS", slots = c(fingerprints = "list"),
                             contains = "compounds")
 
+.compoundsSIRIUSSchema <- list(
+    class = "compoundsSIRIUS",
+    version = 1L,
+    description = "SIRIUS compound annotations.",
+    include = "compounds",
+    fields = list(fingerprints = "list"),
+    optional = "fingerprints",
+    tables = list()
+)
+
 
 #' @rdname compounds-class
 #' @export

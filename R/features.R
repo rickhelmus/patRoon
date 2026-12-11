@@ -71,6 +71,26 @@ features <- setClass("features",
                                hasIMS = "logical", fromIMS = "logical"),
                      contains = c("VIRTUAL", "workflowStep"))
 
+# Shared table rule for analysisInfo fields (features base class and MSPeakListsSet): required
+# analysis/replicate/blank columns; analysis names must be unique and non-empty when the table is non-empty
+.serAnalysisInfoTableRule <- list(
+    columns = list(analysis = list(type = "character", optional = FALSE),
+                   replicate = list(type = "character", optional = FALSE),
+                   blank = list(type = "character", optional = FALSE)),
+    additional = TRUE,
+    validate = function(tab, fields, name)
+    {
+        if (nrow(tab) > 0)
+        {
+            if (anyDuplicated(tab$analysis))
+                stop("Duplicated analysis names in column 'analysis' of ", name, call. = FALSE)
+            if (any(!nzchar(tab$analysis)))
+                stop("Empty analysis name in column 'analysis' of ", name, call. = FALSE)
+        }
+        invisible(NULL)
+    }
+)
+
 .featuresJSONSchema <- list(
     class = "features",
     version = 1L,
@@ -102,9 +122,7 @@ features <- setClass("features",
                             }
                             invisible(NULL)
                         }),
-        analysisInfo = list(columns = list(analysis = list(type = "character", optional = FALSE),
-                                           replicate = list(type = "character", optional = FALSE),
-                                           blank = list(type = "character", optional = FALSE)), additional = TRUE)
+        analysisInfo = .serAnalysisInfoTableRule
     )
 )
 

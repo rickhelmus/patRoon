@@ -40,7 +40,7 @@ componentsSet <- setClass("componentsSet", contains = c("components", "workflowS
     description = "Components combined into sets, with per-set components objects.",
     include = "components",
     fields = list(setObjects = "workflow-list"),
-    optional = "setObjects",
+    optional = character(),
     tables = list()
 )
 

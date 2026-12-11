@@ -111,6 +111,57 @@ MSPeakLists <- setClass("MSPeakLists",
                         contains = "workflowStep")
 
 
+# peak list fields are nested as list(analysis -> list(group -> list(MS/MSMS -> data.table)))
+.serPLListValidator <- function(value, fields, name) # list(analysis -> list(group -> list(mode -> table)))
+{
+    # MSPeakLists has no analysisInfo field; MSPeakListsSet adds it. When present, analyses must match it.
+    anaInfo <- fields$analysisInfo
+    if (!is.null(anaInfo) && nrow(anaInfo) > 0)
+    {
+        badAna <- setdiff(names(value), anaInfo$analysis)
+        if (length(badAna))
+            stop("Unknown analysis name(s) in ", name, ": ", paste(badAna, collapse = ", "), call. = FALSE)
+    }
+    for (ana in names(value))
+    {
+        badGrp <- setdiff(names(value[[ana]]), fields$origFGNames)
+        if (length(value[[ana]]) > 0 && length(fields$origFGNames) > 0 && length(badGrp))
+            stop("Unknown feature group name(s) in ", name, " (analysis ", ana, "): ",
+                 paste(badGrp, collapse = ", "), call. = FALSE)
+        for (grp in names(value[[ana]]))
+        {
+            badLvl <- setdiff(names(value[[ana]][[grp]]), c("MS", "MSMS"))
+            if (length(badLvl))
+                stop("Unknown peak list type(s) in ", name, " (analysis ", ana, ", group ", grp, "): ",
+                     paste(badLvl, collapse = ", "), " (expected MS or MSMS)", call. = FALSE)
+        }
+    }
+    invisible(NULL)
+}
+
+.MSPeakListsSchema <- list(
+    class = "MSPeakLists",
+    version = 1L,
+    description = "MS(/MS) peak lists per analysis and feature group.",
+    include = NULL,
+    fields = list(peakLists = "table-list-list-list", metadata = "list", averagedPeakLists = "table-list-list-list",
+                  avgPeakListArgs = "list", origFGNames = "character", algorithm = "string"),
+    optional = c("metadata", "avgPeakListArgs"),
+    tables = list(
+        # innermost peak list tables as produced by generateMSPeakLists() (getMSPL): ID/mz/intensity/precursor
+        peakLists = list(columns = list(ID = list(type = "integer", optional = FALSE),
+                                        mz = list(type = "double", optional = FALSE),
+                                        intensity = list(type = "double", optional = FALSE),
+                                        precursor = list(type = "logical", optional = FALSE)),
+                         additional = TRUE, listValidate = .serPLListValidator),
+        averagedPeakLists = list(columns = list(ID = list(type = "integer", optional = FALSE),
+                                                mz = list(type = "double", optional = FALSE),
+                                                intensity = list(type = "double", optional = FALSE),
+                                                precursor = list(type = "logical", optional = FALSE)),
+                                 additional = TRUE, listValidate = .serPLListValidator)
+    )
+)
+
 setMethod("initialize", "MSPeakLists", function(.Object, doAverage = TRUE, ...)
 {
     .Object <- callNextMethod(.Object, ...)

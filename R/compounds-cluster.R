@@ -65,6 +65,16 @@ compoundsCluster <- setClass("compoundsCluster",
                              slots = c(clusters = "list", dists = "list", SMILES = "list", cutClusters = "list",
                                        properties = "list"))
 
+.compoundsClusterSchema <- list(
+    class = "compoundsCluster",
+    version = 1L,
+    description = "Hierarchical clustering of compound candidates per feature group.",
+    include = NULL,
+    fields = list(clusters = "list", dists = "list", SMILES = "list", cutClusters = "list", properties = "list"),
+    optional = character(),
+    tables = list()
+)
+
 #' @describeIn compoundsCluster Accessor method to the \code{clusters} slot.
 #'   Returns a list that contains for each feature group an object as returned
 #'   by \code{\link{hclust}}.

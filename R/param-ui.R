@@ -84,6 +84,32 @@ joinCommaInput <- function(x)
     paste(x, collapse = ", ")
 }
 
+# Compact string representation of a default value (for placeholders/hints)
+formatDefaultValue <- function(val)
+{
+    if (is.null(val))
+        return("NULL")
+    if (isDefault(val))
+        return(if (hasDefaultSet(val)) formatDefaultValue(val@def) else "")
+    if (is.function(val))
+        return(paste(deparse(val), collapse = " "))
+    if (is.list(val) && !is.data.frame(val))
+        return(toJSONSafe(val))
+    s <- paste(as.character(val), collapse = ", ")
+    if (nchar(s) > 80)
+        s <- paste0(substr(s, 1, 77), "...")
+    return(s)
+}
+
+# The .default marker to store when a parameter is at its definition default
+defaultMarker <- function(def, currentValue = NULL)
+{
+    if (!is.null(currentValue) && isDefault(currentValue))
+        return(currentValue)
+    defRaw <- def$default
+    return(if (isDefault(defRaw)) defRaw else .default(defRaw))
+}
+
 # Serialise a value to JSON for text area inputs (NULL-safe)
 toJSONSafe <- function(val)
 {
@@ -207,7 +233,7 @@ paramLabel <- function(name, def, currentValue)
 {
     # Initialize badges as an empty list to hold shiny tag objects
     badges <- list()
-    
+
     if (isDefault(currentValue))
         badges <- c(badges, list(shiny::tags$span("default", class = "badge",
                                                 style = "background-color:#6c757d;margin-left:6px;")))
@@ -215,17 +241,29 @@ paramLabel <- function(name, def, currentValue)
         badges <- c(badges, list(shiny::tags$span("modified", class = "badge",
                                                 style = "background-color:#0d6efd;margin-left:6px;")))
 
+    defVal <- getDefaultValue(def)
+    defTxt <- formatDefaultValue(defVal)
+    if (nzchar(defTxt))
+        badges <- c(badges, list(shiny::tags$span(paste0("default: ", defTxt), class = "badge",
+                                                  style = "background-color:#e9ecef;color:#6c757d;margin-left:6px;")))
+
     desc <- if (!is.null(def$description) && nzchar(def$description))
         shiny::tags$small(style = "display:block;color:#666;font-weight:normal;", def$description)
 
     shiny::tagList(shiny::strong(name), badges, desc)
 }
 
-# Build the actual widget for a scalar/simple type
-scalarWidget <- function(id, val, def)
+# Build the actual widget for a scalar/simple type.
+# atDefault: TRUE when the current value is the definition default; text-like inputs
+# are then left empty with the default shown as a grey placeholder.
+scalarWidget <- function(id, val, def, atDefault = FALSE)
 {
     tca <- if (is.null(def$typeCheckArgs)) list() else def$typeCheckArgs
     type <- def$type
+    placeholder <- formatDefaultValue(getDefaultValue(def))
+    if (!nzchar(placeholder))
+        placeholder <- NULL
+    textVal <- if (atDefault) "" else val
 
     switch(type,
         flag = shiny::checkboxInput(id, NULL, value = isTRUE(val)),
@@ -233,24 +271,29 @@ scalarWidget <- function(id, val, def)
                                     selected = if (is.null(val)) NULL else val),
         subset = shiny::selectInput(id, NULL, choices = if (is.null(tca$choices)) character() else tca$choices,
                                     selected = if (is.null(val)) character() else val, multiple = TRUE),
-        count = shiny::numericInput(id, NULL, value = val, step = 1,
+        count = shiny::numericInput(id, NULL, value = if (atDefault || is.null(val) || !is.finite(val)) NULL else val,
+                                    step = 1,
                                     min = if (!is.null(tca$lower)) tca$lower else if (isTRUE(tca$positive)) 0 else NA),
         number = {
             step <- if (!is.null(val) && is.finite(val) && abs(val) >= 100) 1 else
                 if (!is.null(val) && is.finite(val) && abs(val) >= 1) 0.1 else 0.001
-            shiny::numericInput(id, NULL, value = val,
+            shiny::numericInput(id, NULL, value = if (atDefault || is.null(val) || !is.finite(val)) NULL else val,
                                 min = if (!is.null(tca$lower)) tca$lower else NA,
                                 max = if (!is.null(tca$upper)) tca$upper else NA,
                                 step = step)
         },
-        string = shiny::textInput(id, NULL, value = if (is.null(val)) "" else as.character(val)),
-        character = shiny::textInput(id, NULL, value = joinCommaInput(val)),
+        string = shiny::textInput(id, NULL, value = if (is.null(textVal)) "" else as.character(textVal),
+                                  placeholder = placeholder),
+        character = shiny::textInput(id, NULL, value = if (atDefault) "" else joinCommaInput(val),
+                                     placeholder = placeholder),
         numeric = {
             # len==2 numeric vectors render as two numeric inputs (range-like)
             if (identical(tca$len, 2L) || identical(tca$len, 2))
             {
-                lo <- if (!is.null(val) && length(val) >= 1) val[[1]] else NA
-                hi <- if (!is.null(val) && length(val) >= 2) val[[2]] else NA
+                # numericInput cannot hold non-finite values (Inf/-Inf); show those as empty
+                rangePart <- function(v, atDefault) if (atDefault || is.null(v) || !is.finite(v)) NULL else v
+                lo <- rangePart(if (!is.null(val) && length(val) >= 1) val[[1]] else NULL, atDefault)
+                hi <- rangePart(if (!is.null(val) && length(val) >= 2) val[[2]] else NULL, atDefault)
                 shiny::tagList(
                     shiny::div(style = "display:flex;gap:8px;",
                                shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__lo"), "lower", lo,
@@ -260,19 +303,23 @@ scalarWidget <- function(id, val, def)
                 )
             }
             else
-                shiny::textInput(id, NULL, value = if (is.null(val)) "" else paste(val, collapse = ", "))
+                shiny::textInput(id, NULL, value = if (atDefault || is.null(val)) "" else paste(val, collapse = ", "),
+                                 placeholder = placeholder)
         },
         range = {
-            lo <- if (!is.null(val) && length(val) >= 1) val[[1]] else NA
-            hi <- if (!is.null(val) && length(val) >= 2) val[[2]] else NA
+            rangePart <- function(v, atDefault) if (atDefault || is.null(v) || !is.finite(v)) NULL else v
+            lo <- rangePart(if (!is.null(val) && length(val) >= 1) val[[1]] else NULL, atDefault)
+            hi <- rangePart(if (!is.null(val) && length(val) >= 2) val[[2]] else NULL, atDefault)
             shiny::tagList(
                 shiny::div(style = "display:flex;gap:8px;",
                            shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__lo"), "lower", lo, min = 0)),
                            shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__hi"), "upper", hi, min = 0)))
             )
         },
-        scoreRange = shiny::textAreaInput(id, NULL, value = toJSONSafe(val), rows = 4, width = "100%"),
-        sets = shiny::textInput(id, NULL, value = joinCommaInput(val)),
+        scoreRange = shiny::textAreaInput(id, NULL, value = if (atDefault) "" else toJSONSafe(val), rows = 4,
+                                          width = "100%", placeholder = placeholder),
+        sets = shiny::textInput(id, NULL, value = if (atDefault) "" else joinCommaInput(val),
+                                placeholder = placeholder),
         IMS = shiny::selectInput(id, NULL,
                                  choices = list("TRUE" = "TRUE", "FALSE" = "FALSE", "maybe" = "maybe", "both" = "both"),
                                  selected = if (isTRUE(val)) "TRUE" else if (isFALSE(val)) "FALSE" else as.character(val)),
@@ -292,9 +339,11 @@ scalarWidget <- function(id, val, def)
             shiny::selectInput(id, NULL, choices = ch, selected = val)
         },
         "function" = shiny::textInput(id, NULL,
-                                      value = if (is.function(val)) paste(deparse(val), collapse = " ") else ""),
+                                      value = if (!atDefault && is.function(val)) paste(deparse(val), collapse = " ") else "",
+                                      placeholder = placeholder),
         # list / data.frame / unknown: JSON text area
-        shiny::textAreaInput(id, NULL, value = toJSONSafe(val), rows = 4, width = "100%")
+        shiny::textAreaInput(id, NULL, value = if (atDefault) "" else toJSONSafe(val), rows = 4, width = "100%",
+                             placeholder = placeholder)
     )
 }
 
@@ -308,27 +357,21 @@ renderParamNode <- function(path, val, def)
     name <- path[[length(path)]]
     label <- paramLabel(name, def, val)
 
-    useDefault <- isDefault(val)
-    defVal <- getDefaultValue(def)
-
-    # For .default values, show a "use default" checkbox; when checked the
-    # actual input is disabled and the .default is preserved. The checkbox is
-    # shown whenever a default is known (or the value is currently .default)
-    # so it can also be re-enabled after a manual edit.
-    defaultCheckbox <- NULL
-    if (isDefault(defVal) || isDefault(val) || !is.null(def$default))
-    {
-        defaultCheckbox <- shiny::checkboxInput(paste0(id, "__usedef"), "use default", value = useDefault)
-    }
+    atDefault <- isDefault(val)
+    # Display the effective (filled) value; .default leaves are unwrapped so widgets
+    # show concrete values. Text-like widgets additionally blank out at-default values
+    # and show the default as a placeholder instead.
+    dispVal <- fillDefaultsInValue(val, getDefaultValue(def))
 
     # Complex/nested types render as a collapsible <details> panel with
     # recursive sub-inputs derived from the type template.
-    if (!useDefault && isComplexType(def))
+    if (isComplexType(def))
     {
-        subDefs <- complexTypeSubDefs(def$type, val, getDefaultValue(def))
+        subDefs <- complexTypeSubDefs(def$type, dispVal, getDefaultValue(def))
         subWidgets <- lapply(names(subDefs), function(subNm)
         {
-            subVal <- if (!is.null(val) && is.list(val)) val[[subNm]] else NULL
+            subVal <- if (!is.null(val) && is.list(val) && !is.data.frame(val)) val[[subNm]] else
+                if (atDefault) defaultMarker(subDefs[[subNm]]) else NULL
             renderParamNode(c(path, subNm), subVal, subDefs[[subNm]])
         })
         body <- shiny::div(
@@ -343,24 +386,11 @@ renderParamNode <- function(path, val, def)
     }
     else
     {
-        # Determine the value to display in the widget
-        dispVal <- if (useDefault)
-        {
-            # defVal is a .default only when the definition's default is unset
-            # (plain values are used directly; hasDefaultSet requires a .default)
-            if (isDefault(defVal))
-            {
-                if (hasDefaultSet(defVal)) defVal@def else NULL
-            }
-            else defVal
-        }
-        else val
-        widget <- shiny::tagList(label, scalarWidget(id, dispVal, def))
+        widget <- shiny::tagList(label, scalarWidget(id, dispVal, def, atDefault = atDefault))
     }
 
     shiny::div(
         style = "margin-bottom:15px;padding-bottom:10px;border-bottom:1px solid #eee;",
-        if (!is.null(defaultCheckbox)) shiny::div(style = "margin-bottom:4px;", defaultCheckbox),
         widget
     )
 }
@@ -423,25 +453,19 @@ parseScalarValue <- function(id, def, input)
     )
 }
 
+# Is the raw input of a text-like widget "empty" (meaning: use default)?
+# numericInput sends NA when cleared; text inputs send "".
+isEmptyInput <- function(raw)
+{
+    is.null(raw) ||
+        (length(raw) == 1 && is.atomic(raw) && is.na(raw)) ||
+        (is.character(raw) && !nzchar(trimws(raw)))
+}
+
 # Recursively collect the value for a parameter node from the inputs
 collectParamValue <- function(path, def, input, currentValue = NULL)
 {
     id <- paramInputId(path)
-
-    # .default handling: if the "use default" checkbox exists and is checked,
-    # keep/restore the .default marker (wrapping the definition default), so
-    # that untouched parameters keep their .default semantics
-    useDefId <- paste0(id, "__usedef")
-    useDefChecked <- !is.null(input[[useDefId]]) && isTRUE(input[[useDefId]])
-    if (useDefChecked)
-    {
-        # keep an existing .default marker exactly as-is so untouched
-        # parameters are not needlessly rewritten on the first observer pass
-        if (!is.null(currentValue) && isDefault(currentValue))
-            return(currentValue)
-        defRaw <- def$default
-        return(if (isDefault(defRaw)) defRaw else .default(defRaw))
-    }
 
     # If no input widget for this node exists (eg hidden advanced section or
     # not yet rendered), keep the current value untouched
@@ -450,9 +474,8 @@ collectParamValue <- function(path, def, input, currentValue = NULL)
     if (widgetMissing && !isComplexType(def))
         return(if (is.null(currentValue)) getDefaultValue(def) else currentValue)
 
-    # Complex nested type: collect sub-fields recursively. We treat it as a
-    # panel when "use default" is not checked (or absent) and the type is complex.
-    if (!useDefChecked && isComplexType(def))
+    # Complex nested type: collect sub-fields recursively.
+    if (isComplexType(def))
     {
         subDefs <- complexTypeSubDefs(def$type, currentValue, getDefaultValue(def))
         if (length(subDefs) > 0)
@@ -466,7 +489,39 @@ collectParamValue <- function(path, def, input, currentValue = NULL)
         }
     }
 
-    return(parseScalarValue(id, def, input))
+    raw <- input[[id]]
+    # Empty text-like input means "use default": restore/keep the .default marker so
+    # untouched parameters keep their .default semantics (clean exports)
+    textLike <- def$type %in% c("string", "character", "numeric", "sets", "scoreRange", "function",
+                                "list", "data.frame", "count", "number") || is.null(def$type)
+    if (textLike && isEmptyInput(raw))
+        return(defaultMarker(def, currentValue))
+    if (def$type %in% c("range", "numeric"))
+    {
+        lo <- input[[paste0(id, "__lo")]]
+        hi <- input[[paste0(id, "__hi")]]
+        if (isEmptyInput(lo) && isEmptyInput(hi))
+            return(defaultMarker(def, currentValue))
+    }
+
+    parsed <- parseScalarValue(id, def, input)
+
+    # Range-like widgets cannot hold non-finite values (Inf/-Inf are shown empty and
+    # come back as NA); fill NA components from the definition default so untouched
+    # ranges (eg c(0, Inf)) round-trip instead of failing validation
+    defVal <- getDefaultValue(def)
+    if (!isDefault(parsed) && !is.null(parsed) && is.numeric(parsed) && length(parsed) == 2 &&
+        anyNA(parsed) && !isDefault(defVal) && is.numeric(defVal) && length(defVal) == 2)
+    {
+        parsed <- ifelse(is.na(parsed), defVal, parsed)
+    }
+
+    # A value equal to the definition default is stored as .default (clean exports,
+    # "default" badge), mirroring the empty-input behaviour
+    if (!isDefault(parsed) && !isParamModified(def, parsed))
+        return(defaultMarker(def, currentValue))
+
+    return(parsed)
 }
 
 # ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
-PKG_CPPFLAGS=-DSTRICT_R_HEADERS
+PKG_CPPFLAGS=-DSTRICT_R_HEADERS -DOPENTIMS_LINK_SQLITE_STATICALLY
 
 SRC=$(wildcard GenForm-svn/*.cpp)
 OBJECTS_GF=$(SRC:.cpp=.o)

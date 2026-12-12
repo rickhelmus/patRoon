@@ -1,3 +1,4 @@
+#include <mutex>
 #include <thread>
 #include "thread_mgr.h"
 #include "so_manager.h"
@@ -5,18 +6,34 @@
 
 std::unique_ptr<ThreadingManager> ThreadingManager::instance;
 
+// hardware_concurrency() may return 0 when it cannot tell; never run with zero threads.
+static size_t default_num_threads()
+{
+    const unsigned int hc = std::thread::hardware_concurrency();
+    return hc > 0 ? hc : 1;
+}
+
 
 ThreadingManager::ThreadingManager() :
-n_threads(std::thread::hardware_concurrency()),
+n_threads(default_num_threads()),
 threading_type(CONVERTER_THREADING)
+{}
+
+ThreadingManager::ThreadingManager(const ThreadingManager& other) :
+n_threads(other.n_threads.load()),
+threading_type(other.threading_type.load())
 {}
 
 ThreadingManager::~ThreadingManager() {}
 
 ThreadingManager& ThreadingManager::get_instance()
 {
-    if(!instance)
-        instance = std::make_unique<DefaultThreadingManager>();
+    // The first calls may come from several threads at once.
+    static std::once_flag default_created;
+    std::call_once(default_created, []() {
+        if(!instance)
+            instance = std::make_unique<DefaultThreadingManager>();
+    });
     return *instance.get();
 }
 
@@ -42,7 +59,7 @@ void ThreadingManager::set_shared_threading()
 void ThreadingManager::set_num_threads(size_t n)
 {
     if(n == 0)
-        n_threads = std::thread::hardware_concurrency();
+        n_threads = default_num_threads();
     else
         n_threads = n;
 
@@ -82,6 +99,7 @@ void BrukerThreadingManager::SetupBrukerThreading(const std::string& bruker_so_p
 
 void BrukerThreadingManager::set_bruker_threads()
 {
+    std::lock_guard<std::mutex> lock(bruker_api_mutex());
     switch(threading_type)
     {
         case OPENTIMS_THREADING:

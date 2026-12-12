@@ -45,13 +45,13 @@ SPDX-License-Identifier = "blessing"
 [[annotations]]
 path = ["src/opentims++/zstd/**"]
 precedence = "closest"
-SPDX-FileCopyrightText = "2016-2020 Yann Collet"
+SPDX-FileCopyrightText = "Meta Platforms, Inc. and affiliates."
 SPDX-License-Identifier = "BSD-3-Clause OR GPL-2.0-only"
 
 [[annotations]]
 path = ["src/opentims++/**"]
 precedence = "closest"
-SPDX-FileCopyrightText = "2016-2020 Yann Collet"
+SPDX-FileCopyrightText = "2020-2026 Michał Startek and Mateusz Łącki"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]

@@ -1,36 +1,29 @@
 /*
  *   OpenTIMS: a fully open-source library for opening Bruker's TimsTOF data files.
- *   Copyright (C) 2020-2021 Michał Startek and Mateusz Łącki
+ *   Copyright (C) 2020-2026 Michał Startek and Mateusz Łącki
  *
- *   This program is free software: you can redistribute it and/or modify
- *   it under the terms of the GNU General Public License, version 3 only,
- *   as published by the Free Software Foundation.
- *
- *   This program is distributed in the hope that it will be useful,
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *   GNU General Public License for more details.
- *
- *   You should have received a copy of the GNU General Public License
- *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *   Licensed under the MIT License. See LICENCE file in the project root for details.
  */
 
 #pragma once
 #include <cstdlib>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
-#include <iostream>
 #include <vector>
 #include <unordered_map>
+#include <limits>
+#include <stdexcept>
 
 #include "platform.h"
+#include "bruker_api.h"
 
-#ifndef OPENTIMS_BUILDING_R
-#include "sqlite/sqlite3.h"
-#endif
-
+#ifdef OPENTIMS_BUILDING_R
+#include <zstd.h>
+#else
 #include "zstd/zstd.h"
+#endif
 
 
 #ifdef OPENTIMS_BUILDING_R
@@ -49,27 +42,46 @@ int tims_sql_callback(void* out, int cols, char** row, char** colnames);
 
 class TimsFrame
 {
-    std::unique_ptr<char[]> back_buffer;
-
-    char* bytes0;
-    char* bytes1;
-    char* bytes2;
-    char* bytes3;
-
-    inline uint32_t back_data(size_t index)
+    // A decompressed frame: its uint32 words stored as four byte planes.
+    struct DecompressedView
     {
-        uint32_t ret;
-        char* bytes = reinterpret_cast<char*>(&ret);
+        const char* bytes0 = nullptr;
+        const char* bytes1 = nullptr;
+        const char* bytes2 = nullptr;
+        const char* bytes3 = nullptr;
 
-        bytes[0] = bytes0[index];
-        bytes[1] = bytes1[index];
-        bytes[2] = bytes2[index];
-        bytes[3] = bytes3[index];
+        inline uint32_t operator[](size_t index) const
+        {
+            uint32_t ret;
+            char* bytes = reinterpret_cast<char*>(&ret);
 
-        return ret;
-    }
+            bytes[0] = bytes0[index];
+            bytes[1] = bytes1[index];
+            bytes[2] = bytes2[index];
+            bytes[3] = bytes3[index];
 
-    const char * const tims_bin_frame;
+            return ret;
+        }
+    };
+
+    // Set by decompress(), cleared by close(). Only the explicit caching API
+    // touches these; extraction decodes into caller-provided or temporary
+    // buffers, so it never modifies the frame.
+    std::unique_ptr<char[]> back_buffer;
+    DecompressedView cached;
+
+    DecompressedView decompress_into(char* decompression_buffer, ZSTD_DCtx* decomp_ctx) const;
+
+    void decode(const DecompressedView& data,
+                uint32_t* frame_ids,
+                uint32_t* scan_ids,
+                uint32_t* tofs,
+                uint32_t* intensities,
+                double* mzs,
+                double* inv_ion_mobilities,
+                double* retention_times) const;
+
+    const uint64_t tims_bin_offset; ///< Byte offset of the compressed frame within analysis.tdf_bin
 
     friend class TimsDataHandle;
     friend int tims_sql_callback(void* out, int cols, char** row, char** colnames);
@@ -99,14 +111,23 @@ class TimsFrame
               uint32_t _msms_type,
               double _intensity_correction,
               double _time,
-              const char* frame_ptr,
+              uint64_t _tims_bin_offset,
               TimsDataHandle& parent_hndl
             );
 
-    static TimsFrame TimsFrameFromSql(char** sql_row, 
+    static TimsFrame TimsFrameFromSql(char** sql_row,
                                       TimsDataHandle& parent_handle);
 
-    inline size_t data_size_ints() const { return num_scans + num_peaks + num_peaks; };
+    inline size_t data_size_ints() const
+    {
+        const uint64_t words = uint64_t(num_scans) + 2 * uint64_t(num_peaks);
+        // Reject sizes outside the supported 32-bit word-count range before
+        // allocating, and ensure the byte count fits on narrower platforms.
+        if(words > (std::numeric_limits<uint32_t>::max)() ||
+           words > (std::numeric_limits<size_t>::max)() / 4)
+            throw std::runtime_error("Frame " + std::to_string(id) + ": decompressed size exceeds the supported range");
+        return static_cast<size_t>(words);
+    }
 
 
 public:
@@ -134,15 +155,11 @@ public:
      * repeated access to the frame is necessary, before the access, and to call close()
      * afterward.
      *
-     * @param decompression_buffer optional, a pre-allocated buffer which will be used for 
-     *        the decompression.
-     *        If null, a pre-allocated buffer from parent TimsDataFrame will be used,
-     *        making this method non-thread-safe. If TimsFrame is to be used in multithreaded
-     *        context, a thread-local buffer must be passed here (or a mutex must be used).
-     *        The buffer must be at least data_size_bytes() large.
-     * @param decomp_ctx optonal, a decompression buffer to be used by the method. If null,
-     *        a ctx from parent handle will be used, possibly making this non-thread-safe.
-     *        To ensure thread safety a thread-local context must be passed here.
+     * @param decompression_buffer optional, a pre-allocated buffer which will be used for
+     *        the decompression; it must stay valid until close(), and must be at least
+     *        data_size_bytes() large. If null, the frame allocates a buffer of its own.
+     * @param decomp_ctx optional, a zstd decompression context. If null, the context of
+     *        the parent handle will be used, making this non-thread-safe.
      */
     void decompress(char* decompression_buffer = nullptr, ZSTD_DCtx* decomp_ctx = nullptr);
 
@@ -155,6 +172,11 @@ public:
      * may be passed as the corresponding pointer.
      * The buffers are passed and returned by columns. Each row corresponds to one MS peak.
      * Each buffer must be albe to hold at least this->num_peaks values.
+     *
+     * Uses the data cached by decompress() if present. Otherwise decompresses into the
+     * parent handle's shared buffer (and its context, unless decomp_ctx is given), so it
+     * must not run concurrently with other extractions from the same handle; use the
+     * overload taking a decompression buffer for that.
      *
      * @param frame_ids     The repeated ID of this frame.
      * @param scan_ids      IDs of the scan a peak comes from.
@@ -173,6 +195,28 @@ public:
                        double* retention_times,
                        ZSTD_DCtx* decomp_ctx = nullptr);
 
+    //! Retrieve the MS peak data held by the frame; thread-safe.
+    /**
+     * As above, but never modifies the frame and uses no state shared through the parent
+     * handle, so it may run concurrently for any frames, including the same frame.
+     * The data cached by decompress() is not used. Computing mzs or inv_ion_mobilities is
+     * only as thread-safe as the handle's converters.
+     *
+     * @param decompression_buffer  Buffer of at least data_size_bytes(); if null, one is
+     *                              allocated for the call.
+     * @param decomp_ctx            zstd context owned by the calling thread; if null, one
+     *                              is created for the call.
+     */
+    void save_to_buffs(uint32_t* frame_ids,
+                       uint32_t* scan_ids,
+                       uint32_t* tofs,
+                       uint32_t* intensities,
+                       double* mzs,
+                       double* inv_ion_mobilities,
+                       double* retention_times,
+                       char* decompression_buffer,
+                       ZSTD_DCtx* decomp_ctx) const;
+
     //! This function is deprecated and intentionally undocumented; do not use.
     void save_to_matrix_buffer(uint32_t* buf,
                                ZSTD_DCtx* decomp_ctx = nullptr)
@@ -183,8 +227,10 @@ public:
 
 class BrukerTof2MzConverter;
 class Tof2MzConverter;
+class Tof2MzConverterFactory;
 class BrukerScan2InvIonMobilityConverter;
 class Scan2InvIonMobilityConverter;
+class Scan2InvIonMobilityConverterFactory;
 
 class TimsDataHandle
 {
@@ -206,27 +252,33 @@ private:
     std::unique_ptr<uint32_t[]> _tofs_buffer;
     std::unique_ptr<uint32_t[]> _intensities_buffer;
 
-    ZSTD_DCtx* zstd_dctx;
-
-#ifndef OPENTIMS_BUILDING_R
-    sqlite3* db_conn;
-#endif
+    // Owned, so that a constructor throwing after init() created it does not leak it.
+    std::unique_ptr<ZSTD_DCtx, size_t(*)(ZSTD_DCtx*)> zstd_dctx;
 
 public:
     size_t get_decomp_buffer_size() const { return decomp_buffer_size; };
+    const std::string& get_tims_dir_path() const { return tims_dir_path; };
     std::unique_ptr<Tof2MzConverter> tof2mz_converter;
     std::unique_ptr<Scan2InvIonMobilityConverter> scan2inv_ion_mobility_converter;
 
 private:
-    void init();
+    void init(pressure_compensation_strategy pcs,
+             Tof2MzConverterFactory* tof_factory = nullptr,
+             Scan2InvIonMobilityConverterFactory* im_factory = nullptr);
 
 #ifdef OPENTIMS_BUILDING_R
     void* setupFromAnalysisList(const Rcpp::List& analysis_tdf);
+    // GlobalMetadata (Key, Value) rows, read on the R side; replaces SQL queries in R builds.
+    std::vector<std::pair<std::string, std::string>> global_metadata;
 #endif /* OPENTIMS_BUILDING_R */
 
     TimsDataHandle(const std::string& tims_tdf_bin_path,
                    const std::string& tims_tdf_path,
-                   const std::string& tims_data_dir);
+                   const std::string& tims_data_dir,
+                   pressure_compensation_strategy pcs = NoPressureCompensation,
+                   Tof2MzConverterFactory* tof_factory = nullptr,
+                   Scan2InvIonMobilityConverterFactory* im_factory = nullptr
+                );
 
     void set_converter(std::unique_ptr<Tof2MzConverter>&& converter);
     void set_converter(std::unique_ptr<Scan2InvIonMobilityConverter>&& converter);
@@ -241,12 +293,36 @@ public:
      * @param Path to the dataset (typically a *.d directory, containing a analysis.tdf
      * and analysis.tdf_bin files).
      */
-    TimsDataHandle(const std::string& tims_data_dir);
+    TimsDataHandle(const std::string& tims_data_dir,
+                   pressure_compensation_strategy pcs = NoPressureCompensation,
+                   Tof2MzConverterFactory* tof_factory = nullptr,
+                   Scan2InvIonMobilityConverterFactory* im_factory = nullptr);
 
 #ifdef OPENTIMS_BUILDING_R
     //! Internal use only.
-    TimsDataHandle(const std::string& tims_data_dir, const Rcpp::List& analysis_tdf);
+    TimsDataHandle(const std::string& tims_data_dir,
+                   const Rcpp::List& analysis_tdf,
+                   const Rcpp::CharacterVector& metadata_keys,
+                   const Rcpp::CharacterVector& metadata_values,
+                   pressure_compensation_strategy pcs = NoPressureCompensation);
+
+    const std::vector<std::pair<std::string, std::string>>& get_global_metadata() const { return global_metadata; };
 #endif /* OPENTIMS_BUILDING_R */
+
+    //! Convert tof indices to m/z with a lookup table filled by Bruker's library for `frame`.
+    /**
+     * Faster than calling Bruker's library for every frame (which can only be done by one
+     * thread at a time), exact for `frame` and approximate for other frames. Can be called
+     * again with another frame; std::nullopt returns to exact conversion. Only available
+     * with Bruker's conversion. Must not be called while frames are being extracted.
+     */
+    void set_mz_lookup_frame(std::optional<uint32_t> frame);
+
+    //! Convert scans to inverse ion mobility with a lookup table filled by Bruker's library for `frame`.
+    /**
+     * As set_mz_lookup_frame(). Exact for all frames unless per-frame pressure compensation is used.
+     */
+    void set_inv_ion_mobility_lookup_frame(std::optional<uint32_t> frame);
 
     //! Close and deallocate the TimsTOF data handle (destructor).
     ~TimsDataHandle();
@@ -379,7 +455,7 @@ public:
      * @param retention_times       Retention times (in seconds).
      */
     void extract_frames_slice(uint32_t start,
-                              uint32_t end, 
+                              uint32_t end,
                               uint32_t step,
                               uint32_t* frame_ids,
                               uint32_t* scan_ids,
@@ -419,6 +495,34 @@ public:
 
     void allocate_buffers();
 
+    //! Output buffers for one requested frame; nullptr for columns not wanted.
+    struct FrameOutput
+    {
+        uint32_t* frame_ids;
+        uint32_t* scan_ids;
+        uint32_t* tofs;
+        uint32_t* intensities;
+        double* mzs;
+        double* inv_ion_mobilities;
+        double* retention_times;
+    };
+
+    // Decode the requested frames into their outputs, in parallel when possible.
+    void decode_frames(const uint32_t* indexes,
+                       size_t no_indexes,
+                       const std::vector<FrameOutput>& outputs);
+
+    // Decode frames into contiguous output columns, in parallel when possible.
+    void extract_frames_contiguous(const uint32_t* indexes,
+                                   size_t no_indexes,
+                                   uint32_t* frame_ids,
+                                   uint32_t* scan_ids,
+                                   uint32_t* tofs,
+                                   uint32_t* intensities,
+                                   double* mzs,
+                                   double* inv_ion_mobilities,
+                                   double* retention_times);
+
     inline void ensure_buffers_allocated() { if(_scan_ids_buffer) return; allocate_buffers(); };
 
     void free_buffers();
@@ -438,12 +542,11 @@ public:
     //! Expermental API - use discouraged.
     const std::unique_ptr<uint32_t[]>& intensities_buffer() { return _intensities_buffer; };
 
-//    const sqlite3* db_connection() { return db_conn; };
-
     //! Obtain the Total Ionic Current for each frame present in the spectrum
     /** The data is saved to the argument buffer - which must be able to hold at least
-     * max_frame_id()-1 values. The number at nth index corresponds to n+1st frame (as
-     * frames are numbered starting at 1).
+     * max_frame_id() - min_frame_id() + 1 values (none if the dataset has no frames).
+     * The number at nth index corresponds to frame min_frame_id() + n; indexes of frame
+     * ids absent from the dataset are set to 0.
      */
     void per_frame_TIC(uint32_t* result);
 

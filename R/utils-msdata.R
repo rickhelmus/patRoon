@@ -8,7 +8,7 @@ NULL
 doInitBrukerLib <- function()
 {
     libp <- getExtDepPath("tdf-sdk", verify = FALSE)
-    return(!is.null(libp) && initBrukerLibrary(libp))
+    return(initBrukerLibrary(if (is.null(libp)) "" else libp))
 }
 
 MSFileExtensions <- function()

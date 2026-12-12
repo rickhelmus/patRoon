@@ -1,3 +1,12 @@
+- restore pressure compensation --> customize setup_*() procedure
+- see if we can enable threading in OpenTIMS
+- does open conversion use calibrated data?
+- update docs for open/bruker conversion
+- test if MT work now, and add hacks back if needed
+- make tims dll loading configurable, update/rename doInitBrukerLib()
+- update/check docs
+
+
 ## general
 
 

@@ -67,12 +67,14 @@ NULL
 #'   }
 #'
 #'
-#' @section Backend installation: The \code{opentims} backend requires the \file{win64/timsdata.dll} (Windows) or
+#' @section Backend installation: The \code{opentims} backend works out-of-the-box using the built-in open-source
+#'   converters and does not require any additional dependencies. Optionally, the \file{win64/timsdata.dll} (Windows) or
 #'   \file{linux64/libtimsdata.so} (Linux) file from the \command{TDF-SDK} from
 #'   \href{https://www.bruker.com/protected/en/services/software-downloads/mass-spectrometry/raw-data-access-libraries.html}{Bruker}
-#'   (requires login). The \pkg{patRoonExt} package makes these files automatically available for \pkg{patRoon}.
-#'   Otherwise the \code{patRoon.path.TDFSDK} option should be manually set to the file path of the
-#'   \file{timsdata.dll} or \file{linux64/libtimsdata.so} file.
+#'   (requires login) can be provided to use Bruker's proprietary (more accurate) conversion functions and to enable
+#'   CCS calculations with the \code{bruker} method. The \pkg{patRoonExt} package makes these files automatically
+#'   available for \pkg{patRoon}. Otherwise the \code{patRoon.path.TDFSDK} option should be manually set to the file
+#'   path of the \file{timsdata.dll} or \file{linux64/libtimsdata.so} file.
 #'
 #'   When \pkg{patRoon} is installed from source, \emph{e.g.} on Linux/macOS systems or when using
 #'   \code{\link[remotes:install_github]{remotes::install_github}} for installation, then the
@@ -98,9 +100,7 @@ maybeGetMSFilesForOTIMS <- function(anaInfo, needTypes)
     if (!is.null(ret))
     {
         setattr(ret, "needType", "ims")
-        # try to load the Bruker TIMS library
-        if (!doInitBrukerLib())
-            ret <- NULL
+        doInitBrukerLib()
     }
     return(ret)
 }

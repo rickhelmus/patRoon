@@ -569,14 +569,16 @@ BEGIN_RCPP
 END_RCPP
 }
 // readMSP
-Rcpp::List readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc);
-RcppExport SEXP _patRoon_readMSP(SEXP fileSEXP, SEXP pcSEXP) {
+int readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc, int chunkSize, Rcpp::Function callback);
+RcppExport SEXP _patRoon_readMSP(SEXP fileSEXP, SEXP pcSEXP, SEXP chunkSizeSEXP, SEXP callbackSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type file(fileSEXP);
     Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type pc(pcSEXP);
-    rcpp_result_gen = Rcpp::wrap(readMSP(file, pc));
+    Rcpp::traits::input_parameter< int >::type chunkSize(chunkSizeSEXP);
+    Rcpp::traits::input_parameter< Rcpp::Function >::type callback(callbackSEXP);
+    rcpp_result_gen = Rcpp::wrap(readMSP(file, pc, chunkSize, callback));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -593,13 +595,15 @@ BEGIN_RCPP
 END_RCPP
 }
 // readMoNAJSON
-Rcpp::List readMoNAJSON(Rcpp::CharacterVector file);
-RcppExport SEXP _patRoon_readMoNAJSON(SEXP fileSEXP) {
+int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, Rcpp::Function callback);
+RcppExport SEXP _patRoon_readMoNAJSON(SEXP fileSEXP, SEXP chunkSizeSEXP, SEXP callbackSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type file(fileSEXP);
-    rcpp_result_gen = Rcpp::wrap(readMoNAJSON(file));
+    Rcpp::traits::input_parameter< int >::type chunkSize(chunkSizeSEXP);
+    Rcpp::traits::input_parameter< Rcpp::Function >::type callback(callbackSEXP);
+    rcpp_result_gen = Rcpp::wrap(readMoNAJSON(file, chunkSize, callback));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1048,9 +1052,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_patRoon_testMS1Writer", (DL_FUNC) &_patRoon_testMS1Writer, 12},
     {"_patRoon_getChromPoints", (DL_FUNC) &_patRoon_getChromPoints, 8},
     {"_patRoon_makeSAFDInput", (DL_FUNC) &_patRoon_makeSAFDInput, 6},
-    {"_patRoon_readMSP", (DL_FUNC) &_patRoon_readMSP, 2},
+    {"_patRoon_readMSP", (DL_FUNC) &_patRoon_readMSP, 4},
     {"_patRoon_writeMSPLibrary", (DL_FUNC) &_patRoon_writeMSPLibrary, 3},
-    {"_patRoon_readMoNAJSON", (DL_FUNC) &_patRoon_readMoNAJSON, 1},
+    {"_patRoon_readMoNAJSON", (DL_FUNC) &_patRoon_readMoNAJSON, 3},
     {"_patRoon_parseAdductConsXMLFile", (DL_FUNC) &_patRoon_parseAdductConsXMLFile, 1},
     {"_patRoon_parseFeatureXMLFile", (DL_FUNC) &_patRoon_parseFeatureXMLFile, 1},
     {"_patRoon_parseFeatureMRMXMLFile", (DL_FUNC) &_patRoon_parseFeatureMRMXMLFile, 1},

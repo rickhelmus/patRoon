@@ -14,6 +14,8 @@
 #'   }
 #' @param absMzDev The maximum absolute \emph{m/z} deviation when guessing missing adducts.
 #' @param calcSPLASH If set to \code{TRUE} then missing \acronym{SPLASH} values will be calculated (see below).
+#' @param chunkSize The number of records the \code{C++} parser reads and hands back at once. The file is processed in
+#'   chunks of this size, which bounds the parser's memory usage. Usually there is no need to change this.
 #'
 #' @section Automatic curation of library data: Several strategies are applied to automatically verify and improve
 #'   library data. This is important, since library records may have inconsistent or erroneous data, which makes them

@@ -30,7 +30,8 @@ NULL
 #'
 #' @export
 loadMSLibraryMoNAJSON <- function(file, prefCalcChemProps = TRUE, neutralChemProps = FALSE, potAdducts = TRUE,
-                                  potAdductsLib = TRUE, absMzDev = defaultLim("mz", "narrow"), calcSPLASH = TRUE)
+                                  potAdductsLib = TRUE, absMzDev = defaultLim("mz", "narrow"), calcSPLASH = TRUE,
+                                  chunkSize = 25000L)
 {
     ac <- checkmate::makeAssertCollection()
     checkmate::assertFileExists(file, "r", add = ac)
@@ -41,6 +42,7 @@ loadMSLibraryMoNAJSON <- function(file, prefCalcChemProps = TRUE, neutralChemPro
                       checkmate::checkList(potAdducts, types = c("adduct", "character"), any.missing = FALSE),
                       .var.name = "potAdducts")
     checkmate::assertNumber(absMzDev, lower = 0, finite = TRUE, add = ac)
+    checkmate::assertCount(chunkSize, positive = TRUE, add = ac)
     checkmate::reportAssertions(ac)
     
     hash <- makeHash(makeFileHash(file), prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
@@ -49,7 +51,16 @@ loadMSLibraryMoNAJSON <- function(file, prefCalcChemProps = TRUE, neutralChemPro
     if (!is.null(cd))
         return(cd)
     
-    lib <- readMoNAJSON(normalizePath(file))
+    chunks <- list()
+    numRead <- 0L
+    callback <- function(chunk)
+    {
+        chunks[[length(chunks) + 1L]] <<- chunk
+        numRead <<- numRead + nrow(chunk$records)
+        printf("Read %d records\n", numRead)
+    }
+    totalRead <- readMoNAJSON(normalizePath(file), chunkSize, callback)
+    lib <- combineMSLibraryChunks(chunks)
     lib <- sanitizeMSLibrary(lib, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev, calcSPLASH)
     
     ret <- MSLibrary(records = lib$records[], spectra = lib$spectra, algorithm = "json")

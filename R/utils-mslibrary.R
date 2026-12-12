@@ -2,6 +2,19 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
+combineMSLibraryChunks <- function(chunks)
+{
+    if (length(chunks) == 0)
+        return(list(records = data.frame(), spectraMZs = list(), spectraInts = list(), annotations = list()))
+    
+    return(list(
+        records = rbindlist(lapply(chunks, `[[`, "records"), fill = TRUE),
+        spectraMZs = do.call(c, lapply(chunks, `[[`, "spectraMZs")),
+        spectraInts = do.call(c, lapply(chunks, `[[`, "spectraInts")),
+        annotations = do.call(c, lapply(chunks, `[[`, "annotations"))
+    ))
+}
+
 makeDBIDsUnique <- function(records)
 {
     if (anyDuplicated(records$DB_ID))

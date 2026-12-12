@@ -103,20 +103,30 @@ Rcpp::List convertRecordsToRData(const std::vector<MSLibRecord> &records, const 
 
 
 // [[Rcpp::export]]
-Rcpp::List readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc)
+int readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc, int chunkSize, Rcpp::Function callback)
 {
     const bool pComments = Rcpp::as<bool>(pc);
     std::ifstream fs;
     std::vector<MSLibRecord> records;
     std::vector<std::string> keys;
+    size_t totalRead = 0;
     
-    auto addKey = [&keys](const std::string &k)
+    const auto flushChunk = [&records, &keys, &callback, &totalRead]()
+    {
+        if (records.empty())
+            return;
+        totalRead += records.size();
+        callback(convertRecordsToRData(records, keys));
+        records.clear();
+    };
+    
+    const auto addKey = [&keys](const std::string &k)
     {
         if (std::find(keys.begin(), keys.end(), k) == keys.end())
             keys.push_back(k);
     };
-    auto parseComment = [&](const std::string &comment, const std::string &outVar, MSLibRecord &record,
-                            const std::string &var, const std::string &altVar = "")
+    const auto parseComment = [&](const std::string &comment, const std::string &outVar, MSLibRecord &record,
+                                  const std::string &var, const std::string &altVar = "")
     {
         std::string cv;
         if (record.values.find(outVar) == record.values.end() &&
@@ -203,8 +213,8 @@ Rcpp::List readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc)
                     records.push_back(curRec);
                     curRec = MSLibRecord();
                     
-                    if ((records.size() % 25000) == 0)
-                        Rcpp::Rcout << "Read " << records.size() << " records\n";
+                    if (chunkSize > 0 && static_cast<int>(records.size()) >= chunkSize)
+                        flushChunk();
                 }
                 else
                 {
@@ -222,10 +232,10 @@ Rcpp::List readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc)
             }
         }
         fs.close();
-        Rcpp::Rcout << "Read " << records.size() << " records\n";
+        flushChunk();
     }
     
-    return convertRecordsToRData(records, keys);
+    return static_cast<int>(totalRead);
 }
 
 // [[Rcpp::export]]
@@ -260,7 +270,7 @@ void writeMSPLibrary(Rcpp::CharacterMatrix recordsM, Rcpp::List spectraList, Rcp
 }
 
 // [[Rcpp::export]]
-Rcpp::List readMoNAJSON(Rcpp::CharacterVector file)
+int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, Rcpp::Function callback)
 {
     const std::unordered_map<std::string, std::string> JSONCompMDMapping =  {
         { "molecular formula", "Formula" },
@@ -288,8 +298,18 @@ Rcpp::List readMoNAJSON(Rcpp::CharacterVector file)
     std::ifstream fs;
     std::vector<MSLibRecord> records;
     std::vector<std::string> keys;
+    size_t totalRead = 0;
     
-    auto addKey = [&keys](const std::string &k)
+    const auto flushChunk = [&records, &keys, &callback, &totalRead]()
+    {
+        if (records.empty())
+            return;
+        totalRead += records.size();
+        callback(convertRecordsToRData(records, keys));
+        records.clear();
+    };
+    
+    const auto addKey = [&keys](const std::string &k)
     {
         if (std::find(keys.begin(), keys.end(), k) == keys.end())
             keys.push_back(k);
@@ -464,13 +484,13 @@ Rcpp::List readMoNAJSON(Rcpp::CharacterVector file)
             
             records.push_back(curRec);
             
-            if ((records.size() % 25000) == 0)
-                Rcpp::Rcout << "Read " << records.size() << " records\n";
+            if (chunkSize > 0 && static_cast<int>(records.size()) >= chunkSize)
+                flushChunk();
         }
         
         fs.close();
-        Rcpp::Rcout << "Read " << records.size() << " records\n";
+        flushChunk();
     }
     
-    return convertRecordsToRData(records, keys);
+    return static_cast<int>(totalRead);
 }

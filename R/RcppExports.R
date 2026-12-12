@@ -117,16 +117,16 @@ makeSAFDInput <- function(backend, mzFile, intFile, timeFile, mzStart, mzEnd) {
     invisible(.Call(`_patRoon_makeSAFDInput`, backend, mzFile, intFile, timeFile, mzStart, mzEnd))
 }
 
-readMSP <- function(file, pc) {
-    .Call(`_patRoon_readMSP`, file, pc)
+readMSP <- function(file, pc, chunkSize, callback) {
+    .Call(`_patRoon_readMSP`, file, pc, chunkSize, callback)
 }
 
 writeMSPLibrary <- function(recordsM, spectraList, outCV) {
     invisible(.Call(`_patRoon_writeMSPLibrary`, recordsM, spectraList, outCV))
 }
 
-readMoNAJSON <- function(file) {
-    .Call(`_patRoon_readMoNAJSON`, file)
+readMoNAJSON <- function(file, chunkSize, callback) {
+    .Call(`_patRoon_readMoNAJSON`, file, chunkSize, callback)
 }
 
 parseAdductConsXMLFile <- function(file) {

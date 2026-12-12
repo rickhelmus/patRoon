@@ -37,7 +37,7 @@ NULL
 #' @export
 loadMSLibraryMSP <- function(file, parseComments = TRUE, prefCalcChemProps = TRUE, neutralChemProps = FALSE,
                              potAdducts = TRUE, potAdductsLib = TRUE, absMzDev = defaultLim("mz", "narrow"),
-                             calcSPLASH = TRUE)
+                             calcSPLASH = TRUE, chunkSize = 25000L)
 {
     ac <- checkmate::makeAssertCollection()
     checkmate::assertFileExists(file, "r", add = ac)
@@ -48,6 +48,7 @@ loadMSLibraryMSP <- function(file, parseComments = TRUE, prefCalcChemProps = TRU
                       checkmate::checkList(potAdducts, types = c("adduct", "character"), any.missing = FALSE),
                       .var.name = "potAdducts")
     checkmate::assertNumber(absMzDev, lower = 0, finite = TRUE, add = ac)
+    checkmate::assertCount(chunkSize, positive = TRUE, add = ac)
     checkmate::reportAssertions(ac)
     
     hash <- makeHash(makeFileHash(file), parseComments, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,
@@ -56,7 +57,16 @@ loadMSLibraryMSP <- function(file, parseComments = TRUE, prefCalcChemProps = TRU
     if (!is.null(cd))
         return(cd)
     
-    lib <- readMSP(normalizePath(file), parseComments)
+    chunks <- list()
+    numRead <- 0L
+    callback <- function(chunk)
+    {
+        chunks[[length(chunks) + 1L]] <<- chunk
+        numRead <<- numRead + nrow(chunk$records)
+        printf("Read %d records\n", numRead)
+    }
+    totalRead <- readMSP(normalizePath(file), parseComments, chunkSize, callback)
+    lib <- combineMSLibraryChunks(chunks)
     lib <- sanitizeMSLibrary(lib, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev, calcSPLASH)
     
     ret <- MSLibrary(records = lib$records[], spectra = lib$spectra, algorithm = "msp")

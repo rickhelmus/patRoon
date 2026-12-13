@@ -74,7 +74,7 @@ setMethod("delete", "MSLibraryMem", function(obj, i = NULL, j = NULL, ...)
         {
             if (is.function(j))
             {
-                rm <- j(ind, sp)
+                rm <- j(ind, sp, ...)
                 if (is.logical(rm))
                     return(sp[!rm])
                 return(sp[setdiff(seq_len(nrow(sp)), rm)])

@@ -1,4 +1,12 @@
 - get rid of merge method for MSLibrary and move docs to child classes
+- delete: pass ... to j function, doc that i and j can be functions
+    - also update NEWS
+- fix docs for \dots, j, delete(), MSLibrary specific pages, ...
+- cleanup tests
+- move loadMSLibrary*Sql() to msp/json R files
+- loadMSLibrary*Sql() --> loadMSLibrary*SQLite()
+
+
 
 ## general
 

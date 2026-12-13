@@ -108,3 +108,87 @@ test_that("conversion",{
     expect_length(mslibraryExp, length(mslibraryJSON))
     expect_equal(records(mslibraryExp), records(mslibraryJSON))
 })
+
+mslibraryMSPSql <- loadMSLibrary(getMSLibMSPPath(), "msp-sqlite", dbFile = withr::local_tempfile(fileext = ".sqlite"))
+mslibraryJSONSql <- loadMSLibrary(getMSLibJSONPath(), "json-sqlite", dbFile = withr::local_tempfile(fileext = ".sqlite"))
+test_that("SQLite backend", {
+    expect_s4_class(mslibraryMSPSql, "MSLibrarySQLite")
+    expect_s4_class(mslibraryJSONSql, "MSLibrarySQLite")
+    expect_true(isVirtualClass("MSLibrary"))
+    
+    # parity with the in-memory backend
+    expect_equal(records(mslibraryMSPSql), records(mslibraryMSP))
+    expect_equal(spectra(mslibraryMSPSql), spectra(mslibraryMSP))
+    expect_equal(records(mslibraryJSONSql), records(mslibraryJSON))
+    expect_equal(spectra(mslibraryJSONSql), spectra(mslibraryJSON))
+    
+    expect_equal(mslibraryMSPSql[[1]], mslibraryMSP[[1]])
+    expect_equal(mslibraryMSPSql[[names(mslibraryMSPSql)[1]]], mslibraryMSP[[1]])
+    expect_equal(callDollar(mslibraryMSPSql, names(mslibraryMSPSql)[2]), mslibraryMSPSql[[2]])
+    expect_equal(nrow(as.data.table(mslibraryMSPSql)), peakCount(mslibraryMSPSql))
+    
+    # empty library
+    expect_length(loadMSLibrary(emptyFile, "msp-sqlite", dbFile = withr::local_tempfile(fileext = ".sqlite")), 0)
+    expect_length(loadMSLibrary(emptyFile, "json-sqlite", dbFile = withr::local_tempfile(fileext = ".sqlite")), 0)
+    
+    # delete records
+    expect_equal(records(delete(mslibraryMSPSql, i = 1:5)), records(mslibraryMSP)[-(1:5)])
+    expect_equal(spectra(delete(mslibraryMSPSql, i = 1:5)), spectra(delete(mslibraryMSP, i = 1:5)))
+    expect_length(delete(mslibraryMSPSql, i = names(mslibraryMSPSql)), 0)
+    
+    # delete peaks (treatment queue)
+    expect_equal(delete(mslibraryMSPSql, j = 1)[[1]]$mz[1], mslibraryMSP[[1]]$mz[2])
+    expect_equal(peakCount(delete(mslibraryMSPSql, j = 1:2)), peakCount(mslibraryMSP) - (length(mslibraryMSP) * 2))
+    # peak-level deletes are queued and applied lazily in spectra(); they do not change the
+    # records table, so length() stays the same but all spectra become empty.
+    allEmpty <- delete(mslibraryMSPSql, j = function(...) TRUE)
+    expect_length(spectra(allEmpty), 0)
+    expect_length(allEmpty, length(mslibraryMSPSql))
+    
+    # filter parity
+    expect_equal(spectra(filter(mslibraryMSPSql, mzRangeSpec = c(100, 200))),
+                 spectra(filter(mslibraryMSP, mzRangeSpec = c(100, 200))))
+    expect_equal(records(filter(mslibraryMSPSql, massRange = c(100, 200))),
+                 records(filter(mslibraryMSP, massRange = c(100, 200))))
+    
+    # operations must not alter the underlying SQLite file
+    dbHash <- tools::md5sum(mslibraryMSPSql@dbFile)
+    invisible(delete(mslibraryMSPSql, i = 1:5))
+    invisible(delete(mslibraryMSPSql, j = 1:2))
+    invisible(filter(mslibraryMSPSql, mzRangeSpec = c(100, 200)))
+    expect_identical(dbHash, tools::md5sum(mslibraryMSPSql@dbFile))
+    
+    # conversion parity
+    expect_equal(convertToSuspects(mslibraryMSPSql, collapse = FALSE, adduct = "[M+H]+"),
+                 convertToSuspects(mslibraryMSP, collapse = FALSE, adduct = "[M+H]+"))
+    
+    # export parity
+    expSql <- withr::local_tempfile(fileext = ".msp")
+    export(mslibraryJSONSql, "msp", expSql)
+    expect_equal(readLines(expSql), readLines(expPath))
+    
+    # merge returns a SQLite object with parity to the in-memory merge
+    merged <- merge(mslibraryMSPSql, mslibraryJSONSql, dbFile = withr::local_tempfile(fileext = ".sqlite"))
+    expect_s4_class(merged, "MSLibrarySQLite")
+    expect_equal(records(merged), records(merge(mslibraryMSP, mslibraryJSON)))
+    expect_equal(spectra(merged), spectra(merge(mslibraryMSP, mslibraryJSON)))
+})
+
+test_that("selective spectra loading", {
+    for (msl in list(mslibraryMSP, mslibraryMSPSql))
+    {
+        allSpecs <- spectra(msl)
+        # NULL loads everything (unchanged behaviour)
+        expect_equal(spectra(msl, which = NULL), allSpecs)
+        # by position
+        expect_equal(spectra(msl, which = 1:3), allSpecs[1:3])
+        # by name
+        expect_equal(spectra(msl, which = names(msl)[2:4]), allSpecs[names(msl)[2:4]])
+        # single record matches [[ and $
+        expect_equal(spectra(msl, which = names(msl)[1])[[1]], msl[[1]])
+        expect_equal(spectra(msl, which = 2)[[1]], msl[[2]])
+        # order is preserved and missing ids are dropped
+        expect_equal(names(spectra(msl, which = names(msl)[c(3, 1)])), names(msl)[c(3, 1)])
+        expect_length(spectra(msl, which = "doesnotexist"), 0)
+    }
+})

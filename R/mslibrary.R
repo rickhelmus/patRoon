@@ -449,8 +449,7 @@ setMethod("export", "MSLibrary", function(obj, type = "msp", out)
 #' spectra to.
 #'
 #' @param y The \code{MSLibrary} to be merged with \code{x}.
-#' @param \dots When merging \code{\link{MSLibrarySQLite}} objects: the \code{dbFile} argument
-#'   (required) specifying the path to the SQLite file to write the merged spectra to.
+#' @param \dots Unused.
 #'
 #' @return \code{merge} returns a merged \code{MSLibrary} object.
 #'

@@ -212,7 +212,7 @@ setMethod("delete", "MSLibrarySQLite", function(obj, i = NULL, j = NULL, ...)
                 return(sp)
             if (is.function(j))
             {
-                rm <- j(id, sp)
+                rm <- j(id, sp, ...)
                 if (is.logical(rm))
                     return(sp[!rm])
                 return(sp[setdiff(seq_len(nrow(sp)), rm)])
@@ -225,9 +225,8 @@ setMethod("delete", "MSLibrarySQLite", function(obj, i = NULL, j = NULL, ...)
     return(obj)
 })
 
-#' @describeIn MSLibrary Merges two \code{MSLibrarySQLite} objects. The merged spectra are written
-#'   to the SQLite file given by \code{dbFile}, which is required. See the \code{\link{MSLibrary}}
-#'   \code{merge} method for details.
+#' @describeIn MSLibrary Merges two \code{MSLibrarySQLite} objects. The merged spectra are written to the SQLite file
+#'   given by \code{dbFile}. See the \code{\link{MSLibrary}} \code{merge} method for details.
 setMethod("merge", c("MSLibrarySQLite", "MSLibrarySQLite"), function(x, y, dbFile, overwrite = FALSE, ...)
 {
     checkmate::assertFlag(overwrite)

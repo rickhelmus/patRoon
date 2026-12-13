@@ -1,4 +1,3 @@
-- common checkmate util for load*() functions
 - get rid of merge method for MSLibrary and move docs to child classes
 
 ## general

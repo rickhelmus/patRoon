@@ -34,15 +34,8 @@ loadMSLibraryMoNAJSON <- function(file, prefCalcChemProps = TRUE, neutralChemPro
                                   chunkSize = 25000L)
 {
     ac <- checkmate::makeAssertCollection()
-    checkmate::assertFileExists(file, "r", add = ac)
-    aapply(checkmate::assertFlag, . ~ prefCalcChemProps + neutralChemProps + potAdductsLib + calcSPLASH,
-           fixed = list(add = ac))
-    checkmate::assert(checkmate::checkFlag(potAdducts),
-                      checkmate::checkCharacter(potAdducts, any.missing = FALSE, min.chars = 1),
-                      checkmate::checkList(potAdducts, types = c("adduct", "character"), any.missing = FALSE),
-                      .var.name = "potAdducts")
-    checkmate::assertNumber(absMzDev, lower = 0, finite = TRUE, add = ac)
-    checkmate::assertCount(chunkSize, positive = TRUE, add = ac)
+    assertLoadMSLibraryArgs(file, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
+                            calcSPLASH, chunkSize, add = ac)
     checkmate::reportAssertions(ac)
     
     hash <- makeHash(makeFileHash(file), prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,

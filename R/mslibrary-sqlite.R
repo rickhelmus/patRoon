@@ -306,16 +306,8 @@ loadMSLibraryMSPSql <- function(file, dbFile, overwrite = TRUE, parseComments = 
         stop("SQLite file already exists; set overwrite=TRUE to replace it", call. = FALSE)
     
     ac <- checkmate::makeAssertCollection()
-    checkmate::assertFileExists(file, "r", add = ac)
-    checkmate::assertPathForOutput(dbFile, overwrite = TRUE, add = ac)
-    aapply(checkmate::assertFlag, . ~ parseComments + prefCalcChemProps + neutralChemProps + potAdductsLib + calcSPLASH,
-           fixed = list(add = ac))
-    checkmate::assert(checkmate::checkFlag(potAdducts),
-                      checkmate::checkCharacter(potAdducts, any.missing = FALSE, min.chars = 1),
-                      checkmate::checkList(potAdducts, types = c("adduct", "character"), any.missing = FALSE),
-                      .var.name = "potAdducts")
-    checkmate::assertNumber(absMzDev, lower = 0, finite = TRUE, add = ac)
-    checkmate::assertCount(chunkSize, positive = TRUE, add = ac)
+    assertLoadMSLibraryArgs(file, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
+                            calcSPLASH, chunkSize, parseComments = parseComments, dbFile = dbFile, add = ac)
     checkmate::reportAssertions(ac)
     
     loadMSLibrarySqlCommon(readMSP, dbFile, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
@@ -351,16 +343,8 @@ loadMSLibraryMoNAJSONSql <- function(file, dbFile, overwrite = FALSE, prefCalcCh
         stop("SQLite file already exists; set overwrite=TRUE to replace it", call. = FALSE)
     
     ac <- checkmate::makeAssertCollection()
-    checkmate::assertFileExists(file, "r", add = ac)
-    checkmate::assertPathForOutput(dbFile, overwrite = TRUE, add = ac)
-    aapply(checkmate::assertFlag, . ~ prefCalcChemProps + neutralChemProps + potAdductsLib + calcSPLASH,
-           fixed = list(add = ac))
-    checkmate::assert(checkmate::checkFlag(potAdducts),
-                      checkmate::checkCharacter(potAdducts, any.missing = FALSE, min.chars = 1),
-                      checkmate::checkList(potAdducts, types = c("adduct", "character"), any.missing = FALSE),
-                      .var.name = "potAdducts")
-    checkmate::assertNumber(absMzDev, lower = 0, finite = TRUE, add = ac)
-    checkmate::assertCount(chunkSize, positive = TRUE, add = ac)
+    assertLoadMSLibraryArgs(file, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
+                            calcSPLASH, chunkSize, dbFile = dbFile, add = ac)
     checkmate::reportAssertions(ac)
     
     loadMSLibrarySqlCommon(readMoNAJSON, dbFile, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,

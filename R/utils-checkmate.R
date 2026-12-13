@@ -1329,6 +1329,27 @@ assertFixedIsoArg <- function(x, .var.name = checkmate::vname(x), add = NULL)
     )
 }
 
+assertLoadMSLibraryArgs <- function(file, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,
+                                    absMzDev, calcSPLASH, chunkSize, parseComments, dbFile, add)
+{
+    checkmate::assertFileExists(file, "r", add = add)
+    if (!missing(dbFile))
+        checkmate::assertPathForOutput(dbFile, overwrite = TRUE, add = add)
+
+    if (!missing(parseComments))
+        checkmate::assertFlag(parseComments, .var.name = "parseComments", add = add)
+    aapply(checkmate::assertFlag, . ~ prefCalcChemProps + neutralChemProps + potAdductsLib + calcSPLASH,
+           fixed = list(add = add))
+    checkmate::assert(checkmate::checkFlag(potAdducts),
+                      checkmate::checkCharacter(potAdducts, any.missing = FALSE, min.chars = 1),
+                      checkmate::checkList(potAdducts, types = c("adduct", "character"), any.missing = FALSE),
+                      .var.name = "potAdducts")
+    checkmate::assertNumber(absMzDev, lower = 0, finite = TRUE, add = add)
+    checkmate::assertCount(chunkSize, positive = TRUE, add = add)
+
+    invisible(NULL)
+}
+
 # from https://github.com/mllg/checkmate/issues/115
 aapply = function(fun, formula, ..., fixed = list())
 {

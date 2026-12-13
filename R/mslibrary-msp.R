@@ -67,9 +67,10 @@ loadMSLibraryMSP <- function(file, parseComments = TRUE, prefCalcChemProps = TRU
     }
     totalRead <- readMSP(normalizePath(file), parseComments, chunkSize, callback)
     lib <- combineMSLibraryChunks(chunks)
-    lib <- sanitizeMSLibrary(lib, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev, calcSPLASH)
-    
-    ret <- MSLibraryMem(records = lib$records[], spectra = lib$spectra, algorithm = "msp")
+    ret <- mslibMemFromChunks(lib, "msp")
+    ret <- curateMSLibRecords(ret, names(ret@spectra), prefCalcChemProps, neutralChemProps, potAdducts,
+                              potAdductsLib, absMzDev, calcSPLASH)
+    ret@spectra <- ret@spectra[records(ret)$DB_ID]
     
     saveCacheData("MSLibraryMSP", ret, hash)
     

@@ -24,17 +24,12 @@ NULL
 #' @export
 MSLibraryMem <- setClass("MSLibraryMem", slots = c(spectra = "list"), contains = "MSLibrary")
 
-setMethod("spectra", "MSLibraryMem", function(obj) obj@spectra)
-
-setMethod("[[", c("MSLibraryMem", "ANY", "missing"), function(x, i, j)
+setMethod("spectra", "MSLibraryMem", function(obj, which = NULL)
 {
-    assertExtractArg(i)
-    return(x@spectra[[i]])
-})
-
-setMethod("$", "MSLibraryMem", function(x, name)
-{
-    eval(substitute(x@spectra$NAME_ARG, list(NAME_ARG = name)))
+    if (is.null(which))
+        return(obj@spectra)
+    # drop records that are not present (consistent with the SQLite backend)
+    return(pruneList(obj@spectra[which]))
 })
 
 setMethod("delete", "MSLibraryMem", function(obj, i = NULL, j = NULL, ...)

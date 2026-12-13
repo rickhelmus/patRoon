@@ -362,7 +362,7 @@ setGeneric("experimentInfo", function(object, paramSet, DoEIteration) standardGe
 setGeneric("records", function(obj) standardGeneric("records"))
 
 #' @name MSLibrary-class
-setGeneric("spectra", function(obj) standardGeneric("spectra"))
+setGeneric("spectra", function(obj, which = NULL) standardGeneric("spectra"))
 
 ### Reporting
 

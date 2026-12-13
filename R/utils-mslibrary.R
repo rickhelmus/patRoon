@@ -25,8 +25,6 @@ makeDBIDsUnique <- function(records)
     return(records)
 }
 
-# Build the in-memory spectra list (named by DB_ID) from the raw mz/intensity/annotation
-# lists produced by the C++ readers, dropping records with empty spectra.
 spectraListFromRaw <- function(spectraMZs, spectraInts, annotations)
 {
     spectra <- Map(spectraMZs, spectraInts, annotations, f = function(mz, int, ann)
@@ -40,13 +38,13 @@ spectraListFromRaw <- function(spectraMZs, spectraInts, annotations)
     return(pruneList(spectra, checkZeroRows = TRUE))
 }
 
-curateMSLibRecords <- function(records, getSpectra, validIds, prefCalcChemProps, neutralChemProps, potAdducts,
+curateMSLibRecords <- function(obj, validIds, prefCalcChemProps, neutralChemProps, potAdducts,
                                potAdductsLib, absMzDev, calcSPLASH)
 {
-    records <- as.data.table(records)
+    records <- copy(records(obj))
     
     if (nrow(records) == 0)
-        return(data.table(DB_ID = character()))
+        return(obj)
     
     records <- records[DB_ID %chin% validIds]
     
@@ -186,7 +184,7 @@ curateMSLibRecords <- function(records, getSpectra, validIds, prefCalcChemProps,
         printf("Calculating missing SPLASH values...\n")
         checkPackage("splashR", "berlinguyinca/spectra-hash", "splashR")
         whNA <- which(is.na(records$SPLASH))
-        specs <- getSpectra(records$DB_ID[whNA])
+        specs <- spectra(obj, which = records$DB_ID[whNA])
         records[whNA, SPLASH := withProg(.N, FALSE, sapply(specs, function(sp)
         {
             doProgress()
@@ -194,27 +192,24 @@ curateMSLibRecords <- function(records, getSpectra, validIds, prefCalcChemProps,
         }))]
     }
     
-    return(records)
+    obj@records <- records[]
+    return(obj)
 }
 
-# Backwards-compatible wrapper used by the in-memory loaders: builds the spectra list and
-# curates the records in one go, returning list(records=, spectra=).
-sanitizeMSLibrary <- function(lib, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev, calcSPLASH)
+# Builds an (uncurated) MSLibraryMem object from the combined raw chunks produced by the C++
+# readers: converts the raw spectra into a list and keeps only records that have a spectrum.
+# The caller is responsible for curating the returned object via curateMSLibRecords().
+mslibMemFromChunks <- function(lib, algorithm)
 {
     printf("Converting to tables... ")
     spectra <- spectraListFromRaw(lib$spectraMZs, lib$spectraInts, lib$annotations)
     printf("Done!\n")
     
     records <- as.data.table(lib$records)
-    if (nrow(records) == 0)
-        return(list(records = data.table(DB_ID = character()), spectra = makeEmptyListNamed(spectra)))
+    if (nrow(records) > 0)
+        records <- records[DB_ID %chin% names(spectra)]
     
-    records <- records[DB_ID %chin% names(spectra)]
-    records <- curateMSLibRecords(records, function(ids) spectra[ids], names(spectra), prefCalcChemProps,
-                                  neutralChemProps, potAdducts, potAdductsLib, absMzDev, calcSPLASH)
-    spectra <- spectra[records$DB_ID]
-    
-    return(list(records = records, spectra = spectra))
+    return(MSLibraryMem(records = records, spectra = spectra, algorithm = algorithm))
 }
 
 mslibMergeSubsetY <- function(x, y)

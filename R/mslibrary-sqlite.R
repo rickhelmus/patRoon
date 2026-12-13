@@ -63,13 +63,6 @@ mslibReadSpectraFromDB <- function(dbFile, ids)
     return(res[intersect(ids, names(res))])
 }
 
-# Read a single spectrum from the SQLite file (or NULL if absent).
-mslibReadSingleSpectrum <- function(dbFile, id)
-{
-    sps <- mslibReadSpectraFromDB(dbFile, id)
-    return(if (length(sps) == 0) NULL else sps[[1]])
-}
-
 # Apply the queued spectrum treatments (see MSLibrarySQLite) to a named list of spectra. Each queue entry is a
 # function(id, sp) -> filtered sp (or NULL/0-row to drop).
 mslibApplySpecQueue <- function(spectra, queue)
@@ -121,12 +114,13 @@ loadMSLibrarySqlCommon <- function(readFun, dbFile, prefCalcChemProps, neutralCh
     do.call(readFun, c(list(callback = callback), list(...)))
     
     records <- if (length(recChunks) == 0) data.table(DB_ID = character()) else rbindlist(recChunks, fill = TRUE)
-    getSpectra <- \(ids) mslibReadSpectraFromDB(dbFile, ids)
-    records <- curateMSLibRecords(records, getSpectra, validIds, prefCalcChemProps, neutralChemProps, potAdducts,
-                                  potAdductsLib, absMzDev, calcSPLASH)
+    obj <- MSLibrarySQLite(records = records, dbFile = normalizePath(dbFile), specQueue = list(),
+                           algorithm = algorithm)
+    # curate the real object; SPLASH values are read back from the SQLite file via spectra()
+    obj <- curateMSLibRecords(obj, validIds, prefCalcChemProps, neutralChemProps, potAdducts,
+                              potAdductsLib, absMzDev, calcSPLASH)
     
-    return(MSLibrarySQLite(records = records[], dbFile = normalizePath(dbFile), specQueue = list(),
-                           algorithm = algorithm))
+    return(obj)
 }
 
 #' Class to store MS library data with spectra on disk (SQLite)
@@ -161,30 +155,18 @@ setMethod("initialize", "MSLibrarySQLite", function(.Object, ...)
     return(.Object)
 })
 
-setMethod("spectra", "MSLibrarySQLite", function(obj)
+setMethod("spectra", "MSLibrarySQLite", function(obj, which = NULL)
 {
-    ids <- obj@records$DB_ID
+    ids <- if (is.null(which))
+        obj@records$DB_ID
+    else if (is.numeric(which))
+        obj@records$DB_ID[which]
+    else
+        which
     specs <- mslibReadSpectraFromDB(obj@dbFile, ids)
     specs <- mslibApplySpecQueue(specs, obj@specQueue)
     # keep only records that still have (non-empty) spectra after the queue was applied
     return(specs)
-})
-
-setMethod("[[", c("MSLibrarySQLite", "ANY", "missing"), function(x, i, j)
-{
-    assertExtractArg(i)
-    if (is.numeric(i))
-        i <- names(x)[i]
-    sp <- mslibReadSingleSpectrum(x@dbFile, i)
-    if (is.null(sp))
-        return(NULL)
-    sps <- mslibApplySpecQueue(setNames(list(sp), i), x@specQueue)
-    return(if (length(sps) == 0) NULL else sps[[1]])
-})
-
-setMethod("$", "MSLibrarySQLite", function(x, name)
-{
-    eval(substitute(x[[NAME_ARG]], list(NAME_ARG = name)))
 })
 
 setMethod("delete", "MSLibrarySQLite", function(obj, i = NULL, j = NULL, ...)

@@ -1,10 +1,5 @@
-- spectra() should be able to selectivelt load spectra, ie through an argument. Make this mandatory to promote this use.
-    - probably will eliminate need for [[ and $ overrides --> just methods for MSLibrary class
-    - get rid of curateMSLibRecords() getSpectra arg
 - common checkmate util for load*() functions
 - get rid of merge method for MSLibrary and move docs to child classes
-- get rid of sanitizeMSLibrary() and have a common way for this across all MS library classes
-    - then move spectraListFromRaw()
 
 ## general
 

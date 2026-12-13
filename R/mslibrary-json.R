@@ -61,9 +61,10 @@ loadMSLibraryMoNAJSON <- function(file, prefCalcChemProps = TRUE, neutralChemPro
     }
     totalRead <- readMoNAJSON(normalizePath(file), chunkSize, callback)
     lib <- combineMSLibraryChunks(chunks)
-    lib <- sanitizeMSLibrary(lib, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev, calcSPLASH)
-    
-    ret <- MSLibraryMem(records = lib$records[], spectra = lib$spectra, algorithm = "json")
+    ret <- mslibMemFromChunks(lib, "json")
+    ret <- curateMSLibRecords(ret, names(ret@spectra), prefCalcChemProps, neutralChemProps, potAdducts,
+                              potAdductsLib, absMzDev, calcSPLASH)
+    ret@spectra <- ret@spectra[records(ret)$DB_ID]
     
     saveCacheData("MSLibraryJSON", ret, hash)
     

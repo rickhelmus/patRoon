@@ -37,10 +37,16 @@ MSLibrary <- setClass("MSLibrary", slots = c(records = "data.table"),
 #' @export
 setMethod("records", "MSLibrary", function(obj) obj@records)
 
-#' @describeIn MSLibrary Accessor method for the spectra of an \code{MSLibrary} class.
+#' @describeIn MSLibrary Accessor method for the spectra of an \code{MSLibrary} class. Returns a named
+#'   \code{list} of \code{\link{data.table}}s (one per record, named by \code{DB_ID}). By default all spectra are
+#'   loaded; use the \code{which} argument to selectively load only the requested records, which is more efficient
+#'   for backends that store spectra on disk.
+#'
+#' @param which \code{NULL} (default) to load all spectra, or a \code{character}/\code{numeric} vector selecting the
+#'   records (by \code{DB_ID} name or position) whose spectra should be loaded.
 #' @aliases spectra
 #' @export
-setMethod("spectra", "MSLibrary", function(obj) stop("VIRTUAL"))
+setMethod("spectra", "MSLibrary", function(obj, which = NULL) stop("VIRTUAL"))
 
 #' @describeIn MSLibrary Obtains the total number of records stored.
 #' @export
@@ -85,13 +91,18 @@ setMethod("[", c("MSLibrary", "ANY", "missing", "missing"), function(x, i, ...)
     return(x)
 })
 
-#' @describeIn MSLibrary Extracts a spectrum table for a record.
+#' @describeIn MSLibrary Extracts a spectrum table for a single record (by \code{DB_ID} name or position).
 #' @export
-setMethod("[[", "MSLibrary", function(x, i, j) stop("VIRTUAL"))
+setMethod("[[", "MSLibrary", function(x, i, j)
+{
+    assertExtractArg(i)
+    sps <- spectra(x, which = i)
+    return(if (length(sps) == 0) NULL else sps[[1]])
+})
 
-#' @describeIn MSLibrary Extracts a spectrum table for a record.
+#' @describeIn MSLibrary Extracts a spectrum table for a record (by \code{DB_ID} name).
 #' @export
-setMethod("$", "MSLibrary", function(x, name) stop("VIRTUAL"))
+setMethod("$", "MSLibrary", function(x, name) x[[name]])
 
 #' @describeIn MSLibrary Converts all the data (spectra and metadata) to a single \code{data.table}.
 #' @export
@@ -298,7 +309,6 @@ setMethod("convertToSuspects", "MSLibrary", function(obj, adduct, spectrumType =
         libRecs <- libRecs[Spectrum_type %chin% spectrumType]
     if (nrow(libRecs) == 0)
         stop("No records found (for input adduct/spectrum type)", call. = FALSE)
-    libSpecs <- spectra(obj)
     
     getAllAvgSpecs <- function(tab, recs)
     {
@@ -309,7 +319,7 @@ setMethod("convertToSuspects", "MSLibrary", function(obj, adduct, spectrumType =
             recsSub <- recs[InChIKey1 == IK1]
             if (is.na(IK1) || nrow(recsSub) == 0)
                 return(NULL)
-            specs <- libSpecs[recsSub$DB_ID]
+            specs <- spectra(obj, which = recsSub$DB_ID)
             specs <- Map(specs, recsSub$PrecursorMZ, f = function(sp, pmz)
             {
                 sp <- copy(sp)[, c("mz", "intensity"), with = FALSE] # skip annotation, if present
@@ -377,7 +387,7 @@ setMethod("convertToSuspects", "MSLibrary", function(obj, adduct, spectrumType =
         }
         else if (calcMSMS)
         {
-            withProg(nrow(ret), FALSE, ret[, fragments_mz := sapply(libSpecs[ret$DB_ID], function(spec)
+            withProg(nrow(ret), FALSE, ret[, fragments_mz := sapply(spectra(obj, which = ret$DB_ID), function(spec)
             {
                 doProgress()
                 paste0(spec[, "mz"], collapse = ";")

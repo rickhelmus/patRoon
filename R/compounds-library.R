@@ -125,7 +125,6 @@ setMethod("generateCompoundsLibrary", "featureGroups", function(fGroups, MSPeakL
     gCount <- length(fGroups)
     annTbl <- annotations(fGroups)
     libRecs <- records(MSLibrary)
-    libSpecs <- spectra(MSLibrary)
 
     libRecs <- libRecs[!is.na(PrecursorMZ) & !is.na(SMILES) & !is.na(InChI) & !is.na(InChIKey) & !is.na(formula)]
     if (checkIons == "adduct")
@@ -198,7 +197,9 @@ setMethod("generateCompoundsLibrary", "featureGroups", function(fGroups, MSPeakL
         if (nrow(cTab) == 0)
             return(NULL)
 
-        hash <- makeHash(baseHash, spec, cTab, libSpecs[cTab$identifier])
+        libSpecs <- spectra(MSLibrary, which = cTab$identifier)
+
+        hash <- makeHash(baseHash, spec, cTab, libSpecs)
         resultHashCount <<- resultHashCount + 1
         resultHashes[resultHashCount] <<- hash
         
@@ -212,7 +213,7 @@ setMethod("generateCompoundsLibrary", "featureGroups", function(fGroups, MSPeakL
         
         cTab <- unifyLibNames(cTab)
         cTab[, InChIKey1 := getIKBlock1(InChIKey)]
-        lspecs <- Map(libSpecs[cTab$identifier], cTab$ion_formula_mz, cTab$identifier, f = function(sp, pmz, lid)
+        lspecs <- Map(libSpecs, cTab$ion_formula_mz, cTab$identifier, f = function(sp, pmz, lid)
         {
             # convert to MSPeakLists format
             ret <- copy(sp)

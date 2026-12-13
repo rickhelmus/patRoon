@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
-#' @include mslibrary.R
+#' @include mslibrary-mem.R
 NULL
 
 #' Load MS library data from MSP files
@@ -69,7 +69,7 @@ loadMSLibraryMSP <- function(file, parseComments = TRUE, prefCalcChemProps = TRU
     lib <- combineMSLibraryChunks(chunks)
     lib <- sanitizeMSLibrary(lib, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev, calcSPLASH)
     
-    ret <- MSLibrary(records = lib$records[], spectra = lib$spectra, algorithm = "msp")
+    ret <- MSLibraryMem(records = lib$records[], spectra = lib$spectra, algorithm = "msp")
     
     saveCacheData("MSLibraryMSP", ret, hash)
     

@@ -8,17 +8,13 @@ NULL
 
 #' Class to store data from a loaded MS library
 #'
-#' Stores the spectra and metadata from the records of an MS library.
-#'
-#' This class is used by \code{\link{loadMSLibrary}} to store the loaded MS library data.
+#' Virtual base class to store of MS library data.
 #'
 #' @param x,obj,object \code{MSLibrary} object to be accessed.
 #'
-#' @seealso \code{\link{loadMSLibrary}}
+#' @seealso \code{\link{loadMSLibrary}}, \code{\link{MSLibraryMem}}, \code{\link{MSLibrarySQLite}}
 #'
 #' @slot records A \code{\link{data.table}} with metadata for all records. Use the \code{records} method for access.
-#' @slot spectra A \code{list} with all (annotated) spectra. Each spectrum is stored in a \code{\link{data.table}}. Use
-#'   the \code{spectra} method for access.
 #'
 #' @templateVar seli records
 #' @templateVar selOrderi names()
@@ -27,29 +23,24 @@ NULL
 #'
 #' @templateVar class MSLibrary
 #' @template class-hierarchy
+#'
+#' @references \insertRef{Wohlgemuth2016}{patRoon} \cr\cr \addCitations{Rcpp}
 #' 
-#' @references \insertRef{Wohlgemuth2016}{patRoon} \cr\cr
-#'   \addCitations{Rcpp}
+#' @seealso \code{\link{loadMSLibrary}}, \code{\link{MSLibraryMem}}, \code{\link{MSLibrarySQLite}}
 #'
 #' @export
-MSLibrary <- setClass("MSLibrary", slots = c(records = "data.table", spectra = "list"),
-                      contains = "workflowStep")
-
-setMethod("initialize", "MSLibrary", function(.Object, ...)
-{
-    .Object <- callNextMethod(.Object, ...)
-    return(.Object)
-})
+MSLibrary <- setClass("MSLibrary", slots = c(records = "data.table"),
+                      contains = c("workflowStep", "VIRTUAL"))
 
 #' @describeIn MSLibrary Accessor method for the \code{records} slot of an \code{MSLibrary} class.
 #' @aliases records
 #' @export
 setMethod("records", "MSLibrary", function(obj) obj@records)
 
-#' @describeIn MSLibrary Accessor method for the \code{spectra} slot of an \code{MSLibrary} class.
+#' @describeIn MSLibrary Accessor method for the spectra of an \code{MSLibrary} class.
 #' @aliases spectra
 #' @export
-setMethod("spectra", "MSLibrary", function(obj) obj@spectra)
+setMethod("spectra", "MSLibrary", function(obj) stop("VIRTUAL"))
 
 #' @describeIn MSLibrary Obtains the total number of records stored.
 #' @export
@@ -57,7 +48,7 @@ setMethod("length", "MSLibrary", function(x) nrow(records(x)))
 
 #' @describeIn MSLibrary Obtains the names of the stored records (\code{DB_ID} field).
 #' @export
-setMethod("names", "MSLibrary", function(x) names(spectra(x)))
+setMethod("names", "MSLibrary", function(x) records(x)$DB_ID)
 
 #' @describeIn MSLibrary Shows summary information for this object.
 #' @export
@@ -96,18 +87,11 @@ setMethod("[", c("MSLibrary", "ANY", "missing", "missing"), function(x, i, ...)
 
 #' @describeIn MSLibrary Extracts a spectrum table for a record.
 #' @export
-setMethod("[[", c("MSLibrary", "ANY", "missing"), function(x, i, j)
-{
-    assertExtractArg(i)
-    return(x@spectra[[i]])
-})
+setMethod("[[", "MSLibrary", function(x, i, j) stop("VIRTUAL"))
 
 #' @describeIn MSLibrary Extracts a spectrum table for a record.
 #' @export
-setMethod("$", "MSLibrary", function(x, name)
-{
-    eval(substitute(x@spectra$NAME_ARG, list(NAME_ARG = name)))
-})
+setMethod("$", "MSLibrary", function(x, name) stop("VIRTUAL"))
 
 #' @describeIn MSLibrary Converts all the data (spectra and metadata) to a single \code{data.table}.
 #' @export
@@ -123,64 +107,7 @@ setMethod("as.data.table", "MSLibrary", function(x)
 #' @templateVar what full records or spectra
 #' @template delete
 #' @export
-setMethod("delete", "MSLibrary", function(obj, i = NULL, j = NULL, ...)
-{
-    if (!is.function(i))
-        i <- assertDeleteArgAndToChr(i, names(obj))
-    checkmate::assert(
-        checkmate::checkFunction(j, null.ok = TRUE),
-        checkmate::checkIntegerish(j, any.missing = FALSE, null.ok = TRUE),
-        .var.name = "j"
-    )
-    if (is.function(i) && is.function(j))
-        stop("i and j cannot both be functions")
-
-    if (length(i) == 0 || (!is.null(j) && length(j) == 0))
-        return(obj) # nothing to remove...
-    
-    # i = vector remove specified records
-    # i = function: remove returned records
-    # j = vector/function: index of peaks to remove from spectra of i (all if i=NULL)
-    
-    if (is.null(j))
-    {
-        if (!is.function(i))
-            obj@records <- obj@records[!DB_ID %chin% i]
-        else
-        {
-            rm <- i(obj@records, ...)
-            if (is.logical(rm))
-                obj@records <- obj@records[!rm]
-            else if (is.character(rm))
-                obj@records <- obj@records[!rm %chin% DB_ID]
-            else
-                obj@records <- obj@records[setdiff(seq_len(nrow(obj@records)), rm)]
-        }
-        
-        obj@spectra <- obj@spectra[obj@records$DB_ID]
-    }
-    else
-    {
-        obj@spectra[i] <- Map(obj@spectra[i], i, f = function(sp, ind)
-        {
-            if (is.function(j))
-            {
-                rm <- j(ind, sp)
-                if (is.logical(rm))
-                    return(sp[!rm])
-                return(sp[setdiff(seq_len(nrow(sp)), rm)])
-            }
-            
-            # j = vector
-            inds <- j[j <= nrow(sp)]
-            return(if (length(inds) > 0) sp[-inds] else sp)
-        })
-        obj@spectra <- pruneList(obj@spectra, checkZeroRows = TRUE)
-        obj@records <- obj@records[DB_ID %chin% names(obj@spectra)]
-    }
-    
-    return(obj)
-})
+setMethod("delete", "MSLibrary", function(obj, i = NULL, j = NULL, ...) stop("VIRTUAL"))
 
 #' @describeIn MSLibrary Performs rule-based filtering of records and spectra. This may be especially to improve
 #'   annotation with \code{\link{generateCompoundsLibrary}}.
@@ -506,32 +433,23 @@ setMethod("export", "MSLibrary", function(obj, type = "msp", out)
 #'   \href{https://splash.fiehnlab.ucdavis.edu/}{SPLASH} values are used to test equality between records, hence, the
 #'   \code{calcSPLASH} argument to \code{\link{loadMSLibrary}} should be \code{TRUE}.
 #'
+#' Only objects of the same concrete subclass (both \code{\link{MSLibraryMem}} or both
+#' \code{\link{MSLibrarySQLite}}) can be merged. The concrete \code{\link{MSLibrarySQLite}} method
+#' additionally requires a \code{dbFile} argument specifying the SQLite file to write the merged
+#' spectra to.
+#'
 #' @param y The \code{MSLibrary} to be merged with \code{x}.
+#' @param \dots When merging \code{\link{MSLibrarySQLite}} objects: the \code{dbFile} argument
+#'   (required) specifying the path to the SQLite file to write the merged spectra to.
 #'
 #' @return \code{merge} returns a merged \code{MSLibrary} object.
 #'
 #' @export
 setMethod("merge", c("MSLibrary", "MSLibrary"), function(x, y, ...)
 {
-    if (length(x) == 0)
-        return(y)
-    else if (length(y) == 0)
-        return(x)
-    
-    if (any(is.na(records(x)$SPLASH)) || any(is.na(records(y)$SPLASH)))
-        stop("x/y has missing SPLASH values. Please load the library with calcSPLASH=TRUE")
-    
-    unY <- records(y)[!SPLASH %chin% records(x)$SPLASH]$DB_ID
-    y <- y[unY]
-    
-    recordsAll <- rbind(records(x), records(y), fill = TRUE)
-    specsAll <- c(spectra(x), spectra(y))
-    
-    recordsAll <- makeDBIDsUnique(recordsAll)
-    names(specsAll) <- recordsAll$DB_ID
-    
-    return(MSLibrary(records = recordsAll[], spectra = specsAll, algorithm = "merged"))
+    stop("Can only merge MSLibrary objects of the same type (MSLibraryMem or MSLibrarySQLite)")
 })
+
 
 #' Loading of MS library data
 #'
@@ -541,27 +459,30 @@ setMethod("merge", c("MSLibrary", "MSLibrary"), function(x, y, ...)
 #' @templateVar what loads MS library data
 #' @templateVar ex1 loadMSLibraryMSP
 #' @templateVar ex2 loadMSLibraryMoNAJSON
-#' @templateVar algos msp,json
-#' @templateVar algosSuffix MSP,MoNAJSON
+#' @templateVar algos msp,json,msp-sqlite,json-sqlite
+#' @templateVar algosSuffix MSP,MoNAJSON,MSPSql,MoNAJSONSql
 #' @templateVar ret MSLibrary
 #' @template generic-algo
 #'
 #' @param file A \code{character} string that specifies the the file path to the library.
 #' @param \dots Any parameters to be passed to the selected MS library loading algorithm.
 #'
-#' @return A \code{\link{MSLibrary}} object containing the loaded library data.
+#' @return A \code{\link{MSLibrary}} object containing the loaded library data. See the documentation for the derived
+#'   classes for more information: \code{\link{MSLibraryMem}} and \code{\link{MSLibrarySQLite}}.
 #'
 #' @export
 loadMSLibrary <- function(file, algorithm, ...)
 {
     ac <- checkmate::makeAssertCollection()
     checkmate::assertFileExists(file, "r", add = ac)
-    checkmate::assertChoice(algorithm, c("msp", "json"), add = ac)
+    checkmate::assertChoice(algorithm, c("msp", "json", "msp-sqlite", "json-sqlite"), add = ac)
     checkmate::reportAssertions(ac)
     
     f <- switch(algorithm,
                 msp = loadMSLibraryMSP,
-                json = loadMSLibraryMoNAJSON)
+                json = loadMSLibraryMoNAJSON,
+                `msp-sqlite` = loadMSLibraryMSPSql,
+                `json-sqlite` = loadMSLibraryMoNAJSONSql)
     
     f(file, ...)
 }

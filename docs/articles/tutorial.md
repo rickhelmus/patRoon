@@ -654,7 +654,7 @@ Similar as feature groups we can quickly peek at some results:
 
     #> A MSPeakLists object
     #> Hierarchy:
-    #> workflowStep
+    #> workflowStep,MSPeakListsOpt
     #>     |-- MSPeakLists
     #>       |-- MSPeakListsSet
     #>       |-- MSPeakListsUnset
@@ -671,7 +671,7 @@ Similar as feature groups we can quickly peek at some results:
 
     #> A formulas object
     #> Hierarchy:
-    #> featureAnnotations
+    #> featureAnnotations,formulasOpt
     #>     |-- formulas
     #>       |-- formulasConsensus
     #>       |-- formulasSet

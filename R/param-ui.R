@@ -10,16 +10,24 @@ NULL
 # Internal helpers
 # ---------------------------------------------------------------------------
 
+# Render placeholders/hints as muted inherited-value hints while retaining editability.
+defaultValueHint <- function(val)
+    shiny::tags$small(paste("Default:", formatDefaultValue(val)), class = "param-default-hint")
+
 # Generate a unique input ID from a path vector (e.g. c("specSimParams", "method"))
 paramInputId <- function(path)
 {
     paste0("param_", paste(path, collapse = "__"))
 }
-# Generate the ID of the "use default" checkbox for a path vector
-paramDefaultId <- function(path)
+# Generate the ID of the revert-to-default button for a path vector
+paramRevertId <- function(path)
 {
-    paste0(paramInputId(path), "__default")
+    paste0(paramInputId(path), "__revert")
 }
+
+# Placeholder-capable inputs should be empty when representing inherited values.
+defaultPlaceholderSupported <- function(def)
+    def$type %in% c("string", "character", "count", "number", "numeric", "sets", "function", "scoreRange")
 
 
 # Extract the effective default value from a definition, handling .default()
@@ -41,13 +49,22 @@ fillDefaultsInValue <- function(value, template)
         unset <- is.null(d) ||
             (length(d) == 1 && is.na(d) && !is.null(attr(d, "missing")) && isTRUE(attr(d, "missing")))
         if (unset)
-            return(if (!is.null(template) && !isDefault(template)) template else NULL)
+        {
+            if (!is.null(template) && !isDefault(template))
+                return(fillDefaultsInValue(template, template))
+            return(NULL)
+        }
         return(d)
     }
     if (is.list(value) && !is.data.frame(value) && is.list(template) && !is.data.frame(template))
     {
-        return(Map(names(value), value, f = function(nm, v)
-            fillDefaultsInValue(v, if (nm %in% names(template)) template[[nm]] else NULL)))
+        nms <- union(names(template), names(value))
+        out <- lapply(nms, function(nm) {
+            if (!nm %in% names(value)) return(template[[nm]])
+            fillDefaultsInValue(value[[nm]], if (nm %in% names(template)) template[[nm]] else NULL)
+        })
+        names(out) <- nms
+        return(out)
     }
     return(value)
 }
@@ -234,45 +251,65 @@ isComplexType <- function(def)
 # Recursive UI rendering
 # ---------------------------------------------------------------------------
 
-# Create the label tag for a parameter (name + description only; the default /
-# modified state is now shown via the inline "use default" checkbox instead of
-# badges)
-paramLabel <- function(name, def, currentValue = NULL)
+# Create a parameter label with the definition default documented where the
+# widget cannot display it as a placeholder.
+paramLabel <- function(name, def, currentValue = NULL, showDefault = FALSE)
 {
-    desc <- if (!is.null(def$description) && nzchar(def$description))
-        shiny::tags$small(style = "display:block;color:#666;font-weight:normal;", def$description)
+    descText <- if (!is.null(def$description) && nzchar(def$description)) def$description else NULL
+    if (showDefault)
+    {
+        defaultText <- paste0("Default: ", formatDefaultValue(getDefaultValue(def)))
+        descText <- paste(c(descText, defaultText), collapse = " — ")
+    }
+    desc <- if (!is.null(descText) && nzchar(descText))
+        shiny::tags$small(style = "display:block;color:#666;font-weight:normal;", descText)
 
     shiny::tagList(shiny::strong(name), desc)
 }
 
-# Build the actual widget for a scalar/simple type.
-# `val` is the display value (already filled via fillDefaultsInValue), so widgets
-# always show the concrete value — also when the parameter is at its default (the
-# "use default" checkbox then disables the widget).
-scalarWidget <- function(id, val, def)
+# Build a scalar widget. At-default text-like controls use a placeholder, so
+# they remain editable while clearly distinguishing inherited values.
+scalarWidget <- function(id, val, def, atDefault = FALSE)
 {
     tca <- if (is.null(def$typeCheckArgs)) list() else def$typeCheckArgs
     type <- def$type
 
     switch(type,
-        flag = shiny::checkboxInput(id, NULL, value = isTRUE(val)),
-        choice = shiny::selectInput(id, NULL, choices = if (is.null(tca$choices)) character() else tca$choices,
-                                    selected = if (is.null(val)) NULL else val),
-        subset = shiny::selectInput(id, NULL, choices = if (is.null(tca$choices)) character() else tca$choices,
-                                    selected = if (is.null(val)) character() else val, multiple = TRUE),
-        count = shiny::numericInput(id, NULL, value = if (is.null(val) || !is.finite(val)) NULL else val,
-                                    step = 1,
-                                    min = if (!is.null(tca$lower)) tca$lower else if (isTRUE(tca$positive)) 0 else NA),
+        flag = shiny::tagList(
+            shiny::checkboxInput(id, NULL, value = isTRUE(val)),
+            if (atDefault) defaultValueHint(val)
+        ),
+        choice = shiny::tagList(
+            shiny::selectInput(id, NULL, choices = if (is.null(tca$choices)) character() else tca$choices,
+                               selected = if (is.null(val)) NULL else val),
+            if (atDefault) defaultValueHint(val)
+        ),
+        subset = shiny::tagList(
+            shiny::selectInput(id, NULL, choices = if (is.null(tca$choices)) character() else tca$choices,
+                               selected = if (is.null(val)) character() else val, multiple = TRUE),
+            if (atDefault) defaultValueHint(val)
+        ),
+        count = shiny::div(
+            shiny::numericInput(id, NULL, value = if (atDefault || is.null(val) || !is.finite(val)) NULL else val,
+                                step = 1,
+                                min = if (!is.null(tca$lower)) tca$lower else if (isTRUE(tca$positive)) 0 else NA),
+            if (atDefault) defaultValueHint(val)
+        ),
         number = {
             step <- if (!is.null(val) && is.finite(val) && abs(val) >= 100) 1 else
                 if (!is.null(val) && is.finite(val) && abs(val) >= 1) 0.1 else 0.001
-            shiny::numericInput(id, NULL, value = if (is.null(val) || !is.finite(val)) NULL else val,
-                                min = if (!is.null(tca$lower)) tca$lower else NA,
-                                max = if (!is.null(tca$upper)) tca$upper else NA,
-                                step = step)
+            shiny::tagList(
+                shiny::numericInput(id, NULL, value = if (atDefault || is.null(val) || !is.finite(val)) NULL else val,
+                                    min = if (!is.null(tca$lower)) tca$lower else NA,
+                                    max = if (!is.null(tca$upper)) tca$upper else NA,
+                                    step = step),
+                if (atDefault) defaultValueHint(val)
+            )
         },
-        string = shiny::textInput(id, NULL, value = if (is.null(val)) "" else as.character(val)),
-        character = shiny::textInput(id, NULL, value = joinCommaInput(val)),
+        string = shiny::textInput(id, NULL, value = if (atDefault || is.null(val)) "" else as.character(val),
+                                  placeholder = if (atDefault) formatDefaultValue(val) else NULL),
+        character = shiny::textInput(id, NULL, value = if (atDefault) "" else joinCommaInput(val),
+                                     placeholder = if (atDefault) formatDefaultValue(val) else NULL),
         numeric = {
             # len==2 numeric vectors render as two numeric inputs (range-like)
             if (identical(tca$len, 2L) || identical(tca$len, 2))
@@ -281,51 +318,64 @@ scalarWidget <- function(id, val, def)
                 rangePart <- function(v) if (is.null(v) || !is.finite(v)) NULL else v
                 lo <- rangePart(if (!is.null(val) && length(val) >= 1) val[[1]] else NULL)
                 hi <- rangePart(if (!is.null(val) && length(val) >= 2) val[[2]] else NULL)
+                if (atDefault) lo <- hi <- NULL
                 shiny::tagList(
                     shiny::div(style = "display:flex;gap:8px;",
                                shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__lo"), "lower", lo,
                                     min = if (!is.null(tca$lower)) tca$lower else NA)),
                                shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__hi"), "upper", hi,
-                                    min = if (!is.null(tca$lower)) tca$lower else NA)))
+                                    min = if (!is.null(tca$lower)) tca$lower else NA))),
+                    if (atDefault) defaultValueHint(val)
                 )
             }
             else
-                shiny::textInput(id, NULL, value = if (is.null(val)) "" else paste(val, collapse = ", "))
+                shiny::textInput(id, NULL, value = if (atDefault || is.null(val)) "" else paste(val, collapse = ", "),
+                                 placeholder = if (atDefault) formatDefaultValue(val) else NULL)
         },
         range = {
             rangePart <- function(v) if (is.null(v) || !is.finite(v)) NULL else v
             lo <- rangePart(if (!is.null(val) && length(val) >= 1) val[[1]] else NULL)
             hi <- rangePart(if (!is.null(val) && length(val) >= 2) val[[2]] else NULL)
+            if (atDefault) lo <- hi <- NULL
             shiny::tagList(
                 shiny::div(style = "display:flex;gap:8px;",
                            shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__lo"), "lower", lo, min = 0)),
-                           shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__hi"), "upper", hi, min = 0)))
+                           shiny::div(style = "flex:1;", shiny::numericInput(paste0(id, "__hi"), "upper", hi, min = 0))),
+                if (atDefault) defaultValueHint(val)
             )
         },
-        scoreRange = shiny::textAreaInput(id, NULL, value = toJSONSafe(val), rows = 4, width = "100%"),
-        sets = shiny::textInput(id, NULL, value = joinCommaInput(val)),
-        IMS = shiny::selectInput(id, NULL,
+        scoreRange = shiny::textAreaInput(id, NULL, value = if (atDefault) "" else toJSONSafe(val),
+                                          placeholder = if (atDefault) formatDefaultValue(val) else NULL,
+                                          rows = 4, width = "100%"),
+        sets = shiny::textInput(id, NULL, value = if (atDefault) "" else joinCommaInput(val),
+                                placeholder = if (atDefault) formatDefaultValue(val) else NULL),
+        IMS = shiny::tagList(shiny::selectInput(id, NULL,
                                  choices = list("TRUE" = "TRUE", "FALSE" = "FALSE", "maybe" = "maybe", "both" = "both"),
                                  selected = if (isTRUE(val)) "TRUE" else if (isFALSE(val)) "FALSE" else as.character(val)),
-        applyIMS = shiny::selectInput(id, NULL,
+                             if (atDefault) defaultValueHint(val)),
+        applyIMS = shiny::tagList(shiny::selectInput(id, NULL,
                                       choices = list("TRUE" = "TRUE", "FALSE" = "FALSE", "both" = "both"),
                                       selected = if (isTRUE(val)) "TRUE" else if (isFALSE(val)) "FALSE" else as.character(val)),
+                                  if (atDefault) defaultValueHint(val)),
         concUnit = {
             bases <- c("n", "u", "m", "")
             units <- c(paste0(bases, "gL"), paste0(bases, "M"))
             units <- c(units, paste("log", units), paste("log10", units), paste("log2", units))
-            shiny::selectInput(id, NULL, choices = units, selected = val)
+            shiny::tagList(shiny::selectInput(id, NULL, choices = units, selected = val),
+                           if (atDefault) defaultValueHint(val))
         },
         normalizationMethod = {
             ch <- c("max", "minmax")
             if (is.null(tca$withNone) || isTRUE(tca$withNone))
                 ch <- c(ch, "none")
-            shiny::selectInput(id, NULL, choices = ch, selected = val)
+            shiny::tagList(shiny::selectInput(id, NULL, choices = ch, selected = val),
+                           if (atDefault) defaultValueHint(val))
         },
         "function" = shiny::textInput(id, NULL,
-                                      value = if (is.function(val)) paste(deparse(val), collapse = " ") else ""),
-        # list / data.frame / unknown: JSON text area
-        shiny::textAreaInput(id, NULL, value = toJSONSafe(val), rows = 4, width = "100%")
+                                      value = if (atDefault || !is.function(val)) "" else paste(deparse(val), collapse = " "),
+                                      placeholder = if (atDefault) formatDefaultValue(val) else NULL),
+        # list / data.frame / unknown: JSON text area (default is in description)
+        shiny::textAreaInput(id, NULL, value = if (atDefault) "" else toJSONSafe(val), rows = 4, width = "100%")
     )
 }
 
@@ -333,42 +383,29 @@ scalarWidget <- function(id, val, def)
 # path: character vector of names from the root
 # val: current value (may be .default)
 # def: definition list
-# The inline "use default" checkbox, placed after the widget (right side of the
-# row). Checked = parameter stays at its definition default (widget disabled).
-# IMPORTANT: never wrap this checkbox in shinyjs::disabled(), otherwise Shiny
-# stops syncing it and the change never reaches the server (widget stays
-# disabled / state reverts).
-defaultCheckbox <- function(path, atDefault)
+# A small accessible revert button shared by scalar controls and group headers.
+defaultRevertButton <- function(path)
 {
-    shiny::tags$span(
-        class = "param-default-toggle",
-        style = "margin-left:8px;white-space:nowrap;",
-        title = "Use default value",
-        shiny::checkboxInput(paramDefaultId(path), NULL, value = atDefault)
+    shiny::tags$button(
+        id = paramRevertId(path), type = "button", class = "param-revert btn btn-link",
+        title = "Revert to default", `aria-label` = paste("Revert", tail(path, 1), "to default"),
+        shiny::icon("undo")
     )
 }
 
-renderParamNode <- function(path, val, def, forceUnchecked = character())
+renderParamNode <- function(path, val, def)
 {
     id <- paramInputId(path)
     name <- path[[length(path)]]
-    label <- paramLabel(name, def, val)
-
-    # atDefault: TRUE when the value equals the definition default (also handles
-    # .default leaves wrapping an explicit non-default value correctly).
-    # forceUnchecked: checkbox ids the user explicitly unchecked; those win over
-    # the computed state so a re-render does not re-check them.
     atDefault <- !isParamModified(def, val)
-    if (paramDefaultId(path) %in% forceUnchecked)
-        atDefault <- FALSE
-    # Display the effective (filled) value; .default leaves are unwrapped so widgets
-    # always show concrete values — also when the parameter is at its default.
     dispVal <- fillDefaultsInValue(val, getDefaultValue(def))
+    type <- def$type
+    placeholderSupported <- defaultPlaceholderSupported(def)
+    label <- paramLabel(name, def, val, showDefault = atDefault && !placeholderSupported && !isComplexType(def))
 
     # Complex/nested types render as a collapsible <details> panel with
-    # recursive sub-inputs derived from the type template. The default checkbox
-    # sits in the <summary> after the label; when checked it cascades to all
-    # sub-fields (handled by JS).
+    # recursive sub-inputs derived from the type template. A parent-level
+    # revert control restores the whole group to its default marker.
     if (isComplexType(def))
     {
         subDefs <- complexTypeSubDefs(def$type, dispVal, getDefaultValue(def))
@@ -384,7 +421,7 @@ renderParamNode <- function(path, val, def, forceUnchecked = character())
                 defaultMarker(subDefs[[subNm]])
             else
                 dispVal[[subNm]]
-            renderParamNode(c(path, subNm), subVal, subDefs[[subNm]], forceUnchecked = forceUnchecked)
+            renderParamNode(c(path, subNm), subVal, subDefs[[subNm]])
         })
         # Do not disable the child default controls: only actual widget inputs are disabled.
         body <- shiny::div(
@@ -396,21 +433,20 @@ renderParamNode <- function(path, val, def, forceUnchecked = character())
             id = paste0(id, "__details"),
             shiny::tags$summary(
                 shiny::tags$span(style = "display:flex;align-items:center;justify-content:space-between;",
-                                 shiny::tags$span(label), defaultCheckbox(path, atDefault))
+                                 shiny::tags$span(label), defaultRevertButton(path))
             ),
             body
         )
     }
     else
     {
-        widgetBody <- scalarWidget(id, dispVal, def)
+        widgetBody <- scalarWidget(id, dispVal, def, atDefault)
         widget <- shiny::div(
             class = "param-row",
             style = "display:flex;align-items:flex-start;gap:8px;",
             shiny::div(style = "flex:0 0 220px;", label),
-            shiny::div(class = if (atDefault) "param-widget param-widget-disabled" else "param-widget",
-                       style = "flex:1;", widgetBody),
-            defaultCheckbox(path, atDefault)
+            shiny::div(class = "param-widget", style = "flex:1;", widgetBody),
+            defaultRevertButton(path)
         )
     }
 
@@ -488,37 +524,38 @@ isEmptyInput <- function(raw)
 }
 
 # Recursively collect the value for a parameter node from the inputs
-collectParamValue <- function(path, def, input, currentValue = NULL)
+collectParamValue <- function(path, def, input, currentValue = NULL, revertedPaths = character())
 {
     id <- paramInputId(path)
-    # "use default" checkbox checked: store the .default marker without looking
-    # at the (disabled) widget. For complex types this covers the whole subtree.
-    useDefault <- isTRUE(input[[paramDefaultId(path)]])
-    if (useDefault)
+    if (id %in% revertedPaths)
         return(defaultMarker(def, currentValue))
-
 
     # If no input widget for this node exists (eg hidden advanced section or
     # not yet rendered), keep the current value untouched
     widgetMissing <- is.null(input[[id]]) && is.null(input[[paste0(id, "__lo")]]) &&
         is.null(input[[paste0(id, "__hi")]])
     if (widgetMissing && !isComplexType(def))
+    {
+        if (!is.null(currentValue) && isDefault(currentValue))
+            return(currentValue)
         return(if (is.null(currentValue)) getDefaultValue(def) else currentValue)
+    }
 
-    # Complex nested type: collect sub-fields recursively (each sub-field has
-    # its own "use default" checkbox, handled by the recursive call above).
+    # Complex nested type: collect sub-fields recursively, honoring revert
+    # actions recorded for individual descendants.
     if (isComplexType(def))
     {
         # Derive nested inputs from the definition default rather than the live
         # value: the latter may contain .default leaves and can lose fields
         # after an earlier partial collection.
-        subDefs <- complexTypeSubDefs(def$type, getDefaultValue(def), getDefaultValue(def))
+        subDefs <- complexTypeSubDefs(def$type, currentValue, getDefaultValue(def))
         if (length(subDefs) > 0)
         {
             subVals <- lapply(names(subDefs), function(subNm)
                 collectParamValue(c(path, subNm), subDefs[[subNm]], input,
                                   currentValue = if (!is.null(currentValue) && is.list(currentValue) &&
-                                                  subNm %in% names(currentValue)) currentValue[[subNm]] else NULL))
+                                                  subNm %in% names(currentValue)) currentValue[[subNm]] else NULL,
+                                  revertedPaths = revertedPaths))
             names(subVals) <- names(subDefs)
             return(subVals)
         }
@@ -598,44 +635,23 @@ createParamUI <- function(obj = NULL)
         shiny::titlePanel("Parameter Configuration"),
         shiny::tags$script(shiny::HTML(paste(
             "window.paramDetailsState = {};",
-            "window.applyParamDefault = function(cb) {",
-            "    var checked = cb.checked;",
-            "    var row = cb.closest('.param-row');",
-            "    var widget = row ? row.querySelector(':scope > .param-widget') : null;",
-            "    if (!widget) {",
-            "        var summary = cb.closest('summary');",
-            "        var det = summary ? summary.parentElement : null;",
-            "        if (det && det.tagName === 'DETAILS') widget = det.querySelector(':scope > .param-widget');",
-            "    }",
-            "    if (widget) {",
-            "        widget.querySelectorAll('input, select, textarea, button').forEach(function(el) {",
-            "            if (el.closest('.param-default-toggle')) return;",
-            "            el.disabled = checked;",
+            "document.addEventListener('click', function(e) {",
+            "    var btn = e.target.closest('button.param-revert');",
+            "    if (!btn) return;",
+            "    e.preventDefault();",
+            "    var id = btn.id.slice(0, -'__revert'.length);",
+            "    var targets = [id];",
+            "    targets.forEach(function(target) {",
+            "        [target, target + '__lo', target + '__hi'].forEach(function(inputId) {",
+            "            var el = document.getElementById(inputId);",
+            "            if (!el) return;",
+            "            if (el.type === 'checkbox') el.checked = false; else el.value = '';",
+            "            el.dispatchEvent(new Event('input', {bubbles:true}));",
+            "            el.dispatchEvent(new Event('change', {bubbles:true}));",
             "        });",
-            "        widget.classList.toggle('param-widget-disabled', checked);",
-            "    }",
-            "};",
-            "window.cascadeParamDefaults = function(cb) {",
-            "    var summary = cb.closest('summary');",
-            "    var details = summary ? summary.parentElement : null;",
-            "    if (!details || details.tagName !== 'DETAILS' ||",
-            "        summary.querySelector('input[id$=\"__default\"]') !== cb) return;",
-            "    details.querySelectorAll('.param-widget input[type=checkbox][id$=\"__default\"]').forEach(function(child) {",
-            "        if (child.checked === cb.checked) return;",
-            "        child.checked = cb.checked;",
-            "        child.dispatchEvent(new Event('change', {bubbles: true}));",
-            "        if (window.Shiny) Shiny.setInputValue(child.id, cb.checked, {priority: 'event'});",
+            "        if (target === id && window.Shiny) Shiny.setInputValue('paramRevertEvent', id, {priority:'event'});",
             "    });",
-            "};",
-            "window.syncParamDefaultStates = function(root) {",
-            "    var scope = root || document;",
-            "    scope.querySelectorAll('input[type=checkbox][id$=\"__default\"]').forEach(function(cb) {",
-            "        window.applyParamDefault(cb);",
-            "    });",
-            "    if (scope.matches && scope.matches('input[type=checkbox][id$=\"__default\"]'))",
-            "        window.applyParamDefault(scope);",
-            "};",
-            "window.syncParamDefaultStates(document);",
+            "});",
             "document.addEventListener('toggle', function(e) {",
             "    if (e.target.tagName === 'DETAILS' && e.target.id)",
             "        window.paramDetailsState[e.target.id] = e.target.open;",
@@ -646,43 +662,29 @@ createParamUI <- function(obj = NULL)
             "        else d.open = false;",
             "    });",
             "}",
-            "document.addEventListener('change', function(e) {",
-            "    if (e.target && e.target.id && e.target.id.endsWith('__default')) {",
-            "        window.applyParamDefault(e.target);",
-            "        window.cascadeParamDefaults(e.target);",
-            "    }",
-            "}, true);",
-            "document.addEventListener('click', function(e) {",
-            "    if (e.target && e.target.id && e.target.id.endsWith('__default'))",
-            "        setTimeout(function(){ window.applyParamDefault(e.target); window.cascadeParamDefaults(e.target); }, 0);",
-            "}, true);",
             "var paramInputsObs = new MutationObserver(function(muts) {",
             "    if (muts.some(function(m) { return m.addedNodes.length > 0; })) {",
-            "        window.syncParamDefaultStates(document.getElementById('paramInputs') || document);",
-            "        setTimeout(function() { restoreParamDetails(); window.syncParamDefaultStates(document); }, 50);",
-            "        setTimeout(function() { restoreParamDetails(); window.syncParamDefaultStates(document); }, 250);",
+            "        setTimeout(restoreParamDetails, 50);",
+            "        setTimeout(restoreParamDetails, 250);",
             "    }",
             "});",
             "$(document).on('shiny:connected', function() {",
             "    var el = document.getElementById('paramInputs');",
             "    if (el) paramInputsObs.observe(el, {childList: true, subtree: true});",
-            "    window.syncParamDefaultStates(document);",
             "});",
             "$(document).on('shiny:value', function(e) {",
             "    if (e.target.id === 'paramInputs') {",
             "        restoreParamDetails();",
-            "        window.syncParamDefaultStates(document);",
             "        setTimeout(restoreParamDetails, 50);",
-            "        setTimeout(function(){ window.syncParamDefaultStates(document); }, 50);",
             "        setTimeout(restoreParamDetails, 250);",
-            "        setTimeout(function(){ window.syncParamDefaultStates(document); }, 250);",
             "    }",
             "});"
         ))),
         shiny::tags$style(shiny::HTML(
-            ".param-widget-disabled { opacity: 0.65; }",
-            ".param-default-toggle .checkbox { margin: 0; }",
-            ".param-default-toggle label { font-weight: normal; font-size: 12px; color: #6c757d; }"
+            ".param-revert { color:#6c757d; padding:6px; }",
+            ".param-revert:hover,.param-revert:focus { color:#0d6efd; }",
+            ".param-default-hint { display:block;color:#9aa0a6;font-size:12px;margin-top:2px; }",
+            "input::placeholder,textarea::placeholder { color:#9aa0a6 !important; opacity:1; }"
         )),
         shiny::sidebarLayout(
             shiny::sidebarPanel(
@@ -732,6 +734,7 @@ createParamUI <- function(obj = NULL)
         # stable while their values are changing.
         uiRefresh <- shiny::reactiveVal(0L)
 
+
         # Debounce the aggregate input snapshot so rapid text/numeric edits are
         # collected once the user pauses, rather than racing intermediate values.
         debouncedInputs <- shiny::debounce(
@@ -774,8 +777,53 @@ createParamUI <- function(obj = NULL)
 
         # Collect values after the debounced input snapshot settles; changes to
         # paramRV itself must not retrigger collection or rebuild the input UI.
+        revertedPaths <- shiny::reactiveVal(character())
+        shiny::observeEvent(input$paramRevertEvent, {
+            pathId <- input$paramRevertEvent
+            revertedPaths(unique(c(shiny::isolate(revertedPaths()), pathId)))
+            currParam <- shiny::isolate(paramRV())
+            defs <- shiny::isolate(getDefinitions())
+            parts <- strsplit(sub("^param_", "", pathId), "__", fixed = TRUE)[[1]]
+            rootName <- parts[[1]]
+            if (rootName %in% names(defs))
+            {
+                if (length(parts) == 1)
+                    currParam[[rootName]] <- defaultMarker(defs[[rootName]], currParam@data[[rootName]])
+                else
+                {
+                    rootDefault <- getDefaultValue(defs[[rootName]])
+                    current <- currParam@data[[rootName]]
+                    if (is.null(current) || !is.list(current)) current <- list()
+                    current <- utils::modifyList(rootDefault, current, keep.null = TRUE)
+                    defaults <- rootDefault
+                    pathKeys <- parts[-1]
+                    updateNested <- function(value, defaults, keys, type)
+                    {
+                        key <- keys[[1]]
+                        subDefs <- complexTypeSubDefs(type, value, defaults)
+                        subDef <- subDefs[[key]]
+                        if (is.null(subDef)) return(value)
+                        if (length(keys) == 1)
+                        {
+                            value[[key]] <- defaultMarker(subDef, value[[key]])
+                            return(value)
+                        }
+                        nested <- value[[key]]
+                        if (is.null(nested) || !is.list(nested)) nested <- list()
+                        nested <- utils::modifyList(defaults[[key]], nested, keep.null = TRUE)
+                        value[[key]] <- updateNested(nested, defaults[[key]], keys[-1], subDef$type)
+                        value
+                    }
+                    currParam[[rootName]] <- updateNested(current, rootDefault, pathKeys, defs[[rootName]]$type)
+                }
+                paramRV(currParam)
+                uiRefresh(shiny::isolate(uiRefresh()) + 1L)
+            }
+        }, ignoreInit = TRUE)
+
         shiny::observe({
             inputs <- debouncedInputs()
+            reverted <- shiny::isolate(revertedPaths())
             defs <- shiny::isolate(getDefinitions())
             if (length(defs) == 0)
                 return()
@@ -788,7 +836,8 @@ createParamUI <- function(obj = NULL)
             for (nm in names(defs))
             {
                 newVal <- tryCatch(
-                    collectParamValue(nm, defs[[nm]], inputs, currentValue = currParam@data[[nm]]),
+                    collectParamValue(nm, defs[[nm]], inputs, currentValue = currParam@data[[nm]],
+                                      revertedPaths = reverted),
                     error = function(e) currParam@data[[nm]]
                 )
                 if (!identical(newVal, currParam@data[[nm]]))

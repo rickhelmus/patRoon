@@ -94,6 +94,11 @@
 - rename params --> see md file
 - piek: suspects/adducts should be function args
 - estimateIDConfidenceP(): put settings file in param? Or put all rules directly into param?
+- bug: XCMS3 grouping params for xcms::NearestPeaksParam() include sampleGroups
+- configureParams()
+    - support widget for eg extraOpts (list of named characters), eg a select box+add/del buttons?
+    - cleanup code LLM mess
+    - add tests
 
 ## newProject()
 

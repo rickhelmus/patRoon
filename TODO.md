@@ -1,4 +1,3 @@
-- restore pressure compensation --> customize setup_*() procedure
 - see if we can enable threading in OpenTIMS
 - does open conversion use calibrated data?
 - update docs for open/bruker conversion

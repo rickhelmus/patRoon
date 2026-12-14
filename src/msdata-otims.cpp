@@ -40,6 +40,8 @@ class BrukerLibrary
 {
     std::string path;
     bool loaded = false;
+    // NOTE: for now we stick with AnalyisGlobalPressureCompensation
+    const pressure_compensation_strategy pressureCompensation = AnalyisGlobalPressureCompensation;
     // NOTE: we conveniently use LoadedLibraryHandle to handle loading the SDK library
     std::unique_ptr<LoadedLibraryHandle> libHandle = nullptr;
 
@@ -65,7 +67,7 @@ public:
         else
         {
             setup_bruker(p);
-            
+
             libHandle = std::make_unique<LoadedLibraryHandle>(p);
             tims_oneoverk0_to_ccs_for_mz = libHandle->symbol_lookup<tims_oneoverk0_to_ccs_for_mz_fun_t>("tims_oneoverk0_to_ccs_for_mz");
             tims_ccs_to_oneoverk0_for_mz = libHandle->symbol_lookup<tims_ccs_to_oneoverk0_for_mz_fun_t>("tims_ccs_to_oneoverk0_for_mz");
@@ -82,6 +84,7 @@ public:
     
     bool isLoaded(void) const { return loaded; }
     const std::string &currentPath(void) { return path; }
+    pressure_compensation_strategy getPressureCompensation() const { return pressureCompensation; }
     
     double getCCS(double mob, int charge, double mz) const
     {
@@ -103,7 +106,7 @@ BrukerLibrary brukerLibrary;
 
 void MSReadBackendOTIMS::doOpen(const std::string &file)
 {
-    handle = std::make_unique<TimsDataHandle>(file);
+    handle = std::make_unique<TimsDataHandle>(file, brukerLibrary.getPressureCompensation());
     
     // NOTE: both the Bruker SDK converters and the open-source converters are valid; only the
     // Error* converters indicate that conversion functions could not be initialized.

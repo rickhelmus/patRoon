@@ -3,9 +3,11 @@
     - also update NEWS
 - fix docs for \dots, j, delete(), MSLibrary specific pages, ...
 - cleanup tests
-- move loadMSLibrary*Sql() to msp/json R files
-- loadMSLibrary*Sql() --> loadMSLibrary*SQLite()
-
+- keep algorithm in SQLite metadata?
+- curate in callback, so metadata can be written together with spectra at once
+- is it necessary to store the column order as metadata?
+- merge: somehow stream to limit RAM usage?
+- better name for convertMSLibrary()? - generateSQLiteLibrary()?
 
 
 ## general

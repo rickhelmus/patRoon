@@ -468,8 +468,8 @@ setMethod("merge", c("MSLibrary", "MSLibrary"), function(x, y, ...)
 #' @templateVar what loads MS library data
 #' @templateVar ex1 loadMSLibraryMSP
 #' @templateVar ex2 loadMSLibraryMoNAJSON
-#' @templateVar algos msp,json,msp-sqlite,json-sqlite
-#' @templateVar algosSuffix MSP,MoNAJSON,MSPSql,MoNAJSONSql
+#' @templateVar algos msp,json,sqlite
+#' @templateVar algosSuffix MSP,MoNAJSON,SQLite
 #' @templateVar ret MSLibrary
 #' @template generic-algo
 #'
@@ -484,14 +484,13 @@ loadMSLibrary <- function(file, algorithm, ...)
 {
     ac <- checkmate::makeAssertCollection()
     checkmate::assertFileExists(file, "r", add = ac)
-    checkmate::assertChoice(algorithm, c("msp", "json", "msp-sqlite", "json-sqlite"), add = ac)
+    checkmate::assertChoice(algorithm, c("msp", "json", "sqlite"), add = ac)
     checkmate::reportAssertions(ac)
     
     f <- switch(algorithm,
                 msp = loadMSLibraryMSP,
                 json = loadMSLibraryMoNAJSON,
-                `msp-sqlite` = loadMSLibraryMSPSql,
-                `json-sqlite` = loadMSLibraryMoNAJSONSql)
+                sqlite = loadMSLibrarySQLite)
     
     f(file, ...)
 }

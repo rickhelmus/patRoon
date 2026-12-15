@@ -109,13 +109,17 @@ test_that("conversion",{
     expect_equal(records(mslibraryExp), records(mslibraryJSON))
 })
 
-mslibraryMSPSql <- loadMSLibrary(getMSLibMSPPath(), "msp-sqlite", dbFile = withr::local_tempfile(fileext = ".sqlite"))
-mslibraryJSONSql <- loadMSLibrary(getMSLibJSONPath(), "json-sqlite", dbFile = withr::local_tempfile(fileext = ".sqlite"))
+mslibMSPSqlFile <- withr::local_tempfile(fileext = ".sqlite")
+mslibJSONSqlFile <- withr::local_tempfile(fileext = ".sqlite")
+convertMSLibrary(getMSLibMSPPath(), "msp", dbFile = mslibMSPSqlFile)
+convertMSLibrary(getMSLibJSONPath(), "json", dbFile = mslibJSONSqlFile)
+mslibraryMSPSql <- loadMSLibrarySQLite(mslibMSPSqlFile)
+mslibraryJSONSql <- loadMSLibrarySQLite(mslibJSONSqlFile)
 test_that("SQLite backend", {
     expect_s4_class(mslibraryMSPSql, "MSLibrarySQLite")
     expect_s4_class(mslibraryJSONSql, "MSLibrarySQLite")
     expect_true(isVirtualClass("MSLibrary"))
-    
+
     # parity with the in-memory backend
     expect_equal(records(mslibraryMSPSql), records(mslibraryMSP))
     expect_equal(spectra(mslibraryMSPSql), spectra(mslibraryMSP))
@@ -128,8 +132,10 @@ test_that("SQLite backend", {
     expect_equal(nrow(as.data.table(mslibraryMSPSql)), peakCount(mslibraryMSPSql))
     
     # empty library
-    expect_length(loadMSLibrary(emptyFile, "msp-sqlite", dbFile = withr::local_tempfile(fileext = ".sqlite")), 0)
-    expect_length(loadMSLibrary(emptyFile, "json-sqlite", dbFile = withr::local_tempfile(fileext = ".sqlite")), 0)
+    expect_length(loadMSLibrarySQLite(convertMSLibrary(emptyFile, "msp",
+                                                       dbFile = withr::local_tempfile(fileext = ".sqlite"))), 0)
+    expect_length(loadMSLibrarySQLite(convertMSLibrary(emptyFile, "json",
+                                                       dbFile = withr::local_tempfile(fileext = ".sqlite"))), 0)
     
     # delete records
     expect_equal(records(delete(mslibraryMSPSql, i = 1:5)), records(mslibraryMSP)[-(1:5)])

@@ -446,7 +446,7 @@ setMethod("export", "MSLibrary", function(obj, type = "msp", out)
 #' Only objects of the same concrete subclass (both \code{\link{MSLibraryMem}} or both
 #' \code{\link{MSLibrarySQLite}}) can be merged. The concrete \code{\link{MSLibrarySQLite}} method
 #' additionally requires a \code{dbFile} argument specifying the SQLite file to write the merged
-#' spectra to.
+#' spectra to, and processes the merge in chunks to reduce memory usage.
 #'
 #' @param y The \code{MSLibrary} to be merged with \code{x}.
 #' @param \dots Unused.

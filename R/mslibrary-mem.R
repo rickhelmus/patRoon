@@ -97,12 +97,9 @@ setMethod("merge", c("MSLibraryMem", "MSLibraryMem"), function(x, y, ...)
     else if (length(y) == 0)
         return(x)
     
-    y <- mslibMergeSubsetY(x, y)
+    recordsAll <- mslibMergePrepareRecords(x, y)
     
-    recordsAll <- rbind(records(x), records(y), fill = TRUE)
-    specsAll <- c(spectra(x), spectra(y))
-    
-    recordsAll <- makeDBIDsUnique(recordsAll)
+    specsAll <- c(spectra(x, which = recordsAll$DB_ID), spectra(y, which = recordsAll$DB_ID))
     names(specsAll) <- recordsAll$DB_ID
     
     return(MSLibraryMem(records = recordsAll[], spectra = specsAll, algorithm = "merged"))

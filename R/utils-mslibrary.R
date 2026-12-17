@@ -228,10 +228,23 @@ mslibCurateChunk <- function(rec, specs, prefCalcChemProps, neutralChemProps, po
     return(rec[])
 }
 
-mslibMergeSubsetY <- function(x, y)
+#' Prepare merged records from two MSLibrary objects
+#'
+#' @param x,y MSLibrary objects to merge
+#' @return Data.table of combined unique records
+mslibMergePrepareRecords <- function(x, y)
 {
+    # Validate that SPLASH values are present
     if (any(is.na(records(x)$SPLASH)) || any(is.na(records(y)$SPLASH)))
         stop("x/y has missing SPLASH values. Please load the library with calcSPLASH=TRUE")
+    
+    # Get unique records from y that are not in x
     unY <- records(y)[!SPLASH %chin% records(x)$SPLASH]$DB_ID
-    return(y[unY])
+    y <- y[unY]
+    
+    # Combine records
+    recordsAll <- rbind(records(x), records(y), fill = TRUE)
+    recordsAll <- makeDBIDsUnique(recordsAll)
+    
+    return(recordsAll)
 }

@@ -275,7 +275,7 @@ setMethod("delete", "MSLibrarySQLite", function(obj, i = NULL, j = NULL, ...)
 
 #' @describeIn MSLibrary Merges two \code{MSLibrarySQLite} objects. The merged records and spectra are written to the
 #'   SQLite file given by \code{dbFile}. See the \code{\link{MSLibrary}} \code{merge} method for details.
-setMethod("merge", c("MSLibrarySQLite", "MSLibrarySQLite"), function(x, y, dbFile, overwrite = FALSE, ...)
+setMethod("merge", c("MSLibrarySQLite", "MSLibrarySQLite"), function(x, y, dbFile, overwrite = FALSE, chunkSize = 25000L, ...)
 {
     checkmate::assertFlag(overwrite)
     
@@ -283,13 +283,15 @@ setMethod("merge", c("MSLibrarySQLite", "MSLibrarySQLite"), function(x, y, dbFil
         stop("SQLite file already exists; set overwrite=TRUE to replace it", call. = FALSE)
     
     checkmate::assertPathForOutput(dbFile, overwrite = TRUE)
+    checkmate::assertCount(chunkSize, positive = TRUE)
     
     if (length(x) == 0)
         return(y)
     else if (length(y) == 0)
         return(x)
     
-    y <- mslibMergeSubsetY(x, y)
+    # Prepare combined records
+    recordsAll <- mslibMergePrepareRecords(x, y)
     
     # build a new combined SQLite file holding the (treated) records and spectra of both libraries
     if (file.exists(dbFile))
@@ -297,12 +299,25 @@ setMethod("merge", c("MSLibrarySQLite", "MSLibrarySQLite"), function(x, y, dbFil
     db <- withr::local_db_connection(DBI::dbConnect(RSQLite::SQLite(), dbFile))
     mslibCreateRecordsSchema(db, "merged")
     
-    recordsAll <- rbind(records(x), records(y), fill = TRUE)
-    recordsAll <- makeDBIDsUnique(recordsAll)
+    # Write records and spectra in chunks
+    totalRecords <- nrow(recordsAll)
+    numChunks <- ceiling(totalRecords / chunkSize)
     
-    specsAll <- c(spectra(x), spectra(y))
-    names(specsAll) <- recordsAll$DB_ID
-    mslibWriteChunkToDB(db, list(records = recordsAll, spectra = specsAll))
+    for (i in seq_len(numChunks))
+    {
+        startIdx <- (i - 1) * chunkSize + 1
+        endIdx <- min(i * chunkSize, totalRecords)
+        chunkRecords <- recordsAll[startIdx:endIdx]
+        
+        # Get spectra for this chunk
+        chunkSpectra <- c(spectra(x, which = chunkRecords$DB_ID), spectra(y, which = chunkRecords$DB_ID))
+        names(chunkSpectra) <- chunkRecords$DB_ID
+        
+        # Write chunk to database
+        mslibWriteChunkToDB(db, list(records = chunkRecords, spectra = chunkSpectra))
+        
+        printf("Merged %d/%d records\n", endIdx, totalRecords)
+    }
     
     return(MSLibrarySQLite(records = recordsAll[], dbFile = normalizePath(dbFile), specQueue = list(),
                            algorithm = "merged"))

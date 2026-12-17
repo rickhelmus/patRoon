@@ -8,6 +8,8 @@
 - is it necessary to store the column order as metadata?
 - merge: somehow stream to limit RAM usage?
 - better name for convertMSLibrary()? - generateSQLiteLibrary()?
+- generateMSLibraryMSP|JSON() --> functions have mostly redundant code
+- merge() SQLite: check why NULL spectra are written
 
 
 ## general

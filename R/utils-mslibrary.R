@@ -2,19 +2,6 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
-combineMSLibraryChunks <- function(chunks)
-{
-    if (length(chunks) == 0)
-        return(list(records = data.frame(), spectraMZs = list(), spectraInts = list(), annotations = list()))
-    
-    return(list(
-        records = rbindlist(lapply(chunks, `[[`, "records"), fill = TRUE),
-        spectraMZs = do.call(c, lapply(chunks, `[[`, "spectraMZs")),
-        spectraInts = do.call(c, lapply(chunks, `[[`, "spectraInts")),
-        annotations = do.call(c, lapply(chunks, `[[`, "annotations"))
-    ))
-}
-
 makeDBIDsUnique <- function(records)
 {
     if (anyDuplicated(records$DB_ID))
@@ -25,7 +12,7 @@ makeDBIDsUnique <- function(records)
     return(records)
 }
 
-spectraListFromRaw <- function(spectraMZs, spectraInts, annotations)
+spectraListFromRaw <- function(spectraMZs, spectraInts, annotations, ids)
 {
     spectra <- Map(spectraMZs, spectraInts, annotations, f = function(mz, int, ann)
     {
@@ -35,50 +22,48 @@ spectraListFromRaw <- function(spectraMZs, spectraInts, annotations)
         else
             setDT(list(mz = mz, intensity = int, annotation = ann))
     })
+    if (!is.null(ids))
+        names(spectra) <- ids
     return(pruneList(spectra, checkZeroRows = TRUE))
 }
 
-curateMSLibRecords <- function(obj, validIds, prefCalcChemProps, neutralChemProps, potAdducts,
-                               potAdductsLib, absMzDev, calcSPLASH)
+mslibCurateChunk <- function(rec, specs, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
+                             calcSPLASH)
 {
-    records <- copy(records(obj))
-    
-    if (nrow(records) == 0)
-        return(obj)
-    
-    records <- records[DB_ID %chin% validIds]
+    if (nrow(rec) == 0)
+        return(rec)
     
     # C++ code sets "NA" as string, convert to NA. Similarly, library may have 'n/a' markers...
-    for (j in seq_along(records))
-        set(records, which(records[[j]] %chin% c("NA", "n/a", "N/A")), j, NA_character_)
+    for (j in seq_along(rec))
+        set(rec, which(rec[[j]] %chin% c("NA", "n/a", "N/A")), j, NA_character_)
     
     # Ensure case of column names used by patRoon are consistent
     chCols <- c("Name", "SMILES", "InChI", "InChIKey", "formula", "Precursor_type", "Ion_mode", "Spectrum_type",
                 "SPLASH")
     numCols <- c("neutralMass", "PrecursorMZ")
     allCols <- c(chCols, numCols)
-    colInds <- match(tolower(allCols), tolower(names(records)))
-    setnames(records, colInds[!is.na(colInds)], allCols[!is.na(colInds)])
+    colInds <- match(tolower(allCols), tolower(names(rec)))
+    setnames(rec, colInds[!is.na(colInds)], allCols[!is.na(colInds)])
     
     # ExactMass --> neutralMass (for consistency with other patRoon code)
-    emInd <- match("exactmass", tolower(names(records)))
-    if (!is.na(emInd) && !"neutralMass" %in% names(records))
-        setnames(records, emInd, "neutralMass")
+    emInd <- match("exactmass", tolower(names(rec)))
+    if (!is.na(emInd) && !"neutralMass" %in% names(rec))
+        setnames(rec, emInd, "neutralMass")
     
-    if (!all(c("Name", "DB_ID") %in% names(records)))
+    if (!all(c("Name", "DB_ID") %in% names(rec)))
         stop("Library file misses mandatory Name and/or DB# data.")
     
-    records <- makeDBIDsUnique(records)
+    rec <- makeDBIDsUnique(rec)
     
     # make sure columns at least exist, which makes future checks easier
     for (col in allCols)
     {
-        if (is.null(records[[col]]))
-            records[, (col) := if (col %in% chCols) NA_character_ else NA_real_]
+        if (is.null(rec[[col]]))
+            rec[, (col) := if (col %in% chCols) NA_character_ else NA_real_]
     }
     
     # cleanup character data: trim whitespace and convert empties to NA
-    records[, (chCols) := lapply(.SD, function(x)
+    rec[, (chCols) := lapply(.SD, function(x)
     {
         x <- trimws(x)
         return(fifelse(nzchar(x), x, NA_character_))
@@ -86,22 +71,22 @@ curateMSLibRecords <- function(obj, validIds, prefCalcChemProps, neutralChemProp
     
     # ensure mass data is numeric, but ignore conversion warnings
     suppressWarnings({
-        records[, (numCols) := lapply(.SD, as.numeric), .SDcols = numCols]
-        if (!is.null(records[["MW"]]))
-            records[, MW := as.numeric(MW)] # MW is not used by patRoon, but still make it numeric if present
+        rec[, (numCols) := lapply(.SD, as.numeric), .SDcols = numCols]
+        if (!is.null(rec[["MW"]]))
+            rec[, MW := as.numeric(MW)] # MW is not used by patRoon, but still make it numeric if present
     })
     
     printf("Clean up formulas... ")
     # remove ion species format ([formula]+/-)
-    records[!is.na(formula), formula := gsub("^\\[(.+)\\][[:digit:]]*[\\+\\-]+", "\\1", formula)]
+    rec[!is.na(formula), formula := gsub("^\\[(.+)\\][[:digit:]]*[\\+\\-]+", "\\1", formula)]
     printf("Done!\n")
     
-    records <- prepareChemTable(records, prefCalcChemProps = prefCalcChemProps, neutralChemProps = neutralChemProps)
+    rec <- prepareChemTable(rec, prefCalcChemProps = prefCalcChemProps, neutralChemProps = neutralChemProps)
     
     # normalize polarity: ensure uppercase, sometimes shortened as P/N
-    records[, Ion_mode := toupper(Ion_mode)]
-    records[Ion_mode == "P", Ion_mode := "POSITIVE"]
-    records[Ion_mode == "N", Ion_mode := "NEGATIVE"]
+    rec[, Ion_mode := toupper(Ion_mode)]
+    rec[Ion_mode == "P", Ion_mode := "POSITIVE"]
+    rec[Ion_mode == "N", Ion_mode := "NEGATIVE"]
     
     # cleanup adducts: it's quite a mess in some DBs, for now convert a few common 'flavors'
     adductMapping <- c("^M\\+H$" = "[M+H]+",
@@ -126,10 +111,10 @@ curateMSLibRecords <- function(obj, validIds, prefCalcChemProps, neutralChemProp
                        "[\\-\\+]{1}DMSO" = "C2H6OS" # DMSO
     )
     for (i in seq_along(adductMapping))
-        records[, Precursor_type := sub(names(adductMapping)[i], adductMapping[i], Precursor_type)]
+        rec[, Precursor_type := sub(names(adductMapping)[i], adductMapping[i], Precursor_type)]
     
     printf("Verify/Standardize adducts... ")
-    records[!is.na(Precursor_type), Precursor_type := normalizeAdducts(Precursor_type, err = FALSE)]
+    rec[!is.na(Precursor_type), Precursor_type := normalizeAdducts(Precursor_type, err = FALSE)]
     printf("Done!\n")
     
     if (!isFALSE(potAdducts))
@@ -141,7 +126,7 @@ curateMSLibRecords <- function(obj, validIds, prefCalcChemProps, neutralChemProp
             potAdducts <- union(GenFormAdducts()$adduct_generic, MetFragAdducts()$adduct_generic)
             if (potAdductsLib)
             {
-                potAdducts <- union(potAdducts, records$Precursor_type)
+                potAdducts <- union(potAdducts, rec$Precursor_type)
                 potAdducts <- potAdducts[!is.na(potAdducts)]
             }
         }
@@ -149,67 +134,49 @@ curateMSLibRecords <- function(obj, validIds, prefCalcChemProps, neutralChemProp
         potAdducts <- lapply(potAdducts, checkAndToAdduct, .var.name = "potAdducts")
         potAdductsPos <- potAdducts[sapply(potAdducts, slot, "charge") > 0]
         potAdductsNeg <- potAdducts[sapply(potAdducts, slot, "charge") < 0]
-        records[is.na(Precursor_type) & !is.na(neutralMass) & !is.na(PrecursorMZ) & !is.na(Ion_mode),
-                Precursor_type := withProg(.N, FALSE, mapply(neutralMass, PrecursorMZ, Ion_mode, FUN = function(em, pmz, im)
-                {
-                    pa <- if (im == "POSITIVE") potAdductsPos else potAdductsNeg
-                    calcMZs <- calculateMasses(em, pa, "mz", err = FALSE) # set err to FALSE to ignore invalid adducts
-                    wh <- which(numLTE(abs(calcMZs - pmz), absMzDev))
-                    doProgress()
-                    # NOTE: multiple hits are ignored (=NA)
-                    return(if (length(wh) == 1) as.character(pa[[wh]]) else NA_character_)
-                }))]
+        rec[is.na(Precursor_type) & !is.na(neutralMass) & !is.na(PrecursorMZ) & !is.na(Ion_mode),
+            Precursor_type := withProg(.N, FALSE, mapply(neutralMass, PrecursorMZ, Ion_mode, FUN = function(em, pmz, im)
+            {
+                pa <- if (im == "POSITIVE") potAdductsPos else potAdductsNeg
+                calcMZs <- calculateMasses(em, pa, "mz", err = FALSE) # set err to FALSE to ignore invalid adducts
+                wh <- which(numLTE(abs(calcMZs - pmz), absMzDev))
+                doProgress()
+                # NOTE: multiple hits are ignored (=NA)
+                return(if (length(wh) == 1) as.character(pa[[wh]]) else NA_character_)
+            }))]
     }
     
     printf("Guessing missing ionization modes... ")
-    records[(is.na(Ion_mode) | !nzchar(Ion_mode)) & !is.na(Precursor_type), Ion_mode := {
+    rec[(is.na(Ion_mode) | !nzchar(Ion_mode)) & !is.na(Precursor_type), Ion_mode := {
         add <- tryCatch(as.adduct(Precursor_type[1]), error = function(...) NULL)
         if (is.null(add)) NA_character_ else if (add@charge > 0) "POSITIVE" else "NEGATIVE"
     }, by = "Precursor_type"]
     printf("Done!\n")
     
     printf("Calculating missing precursor m/z values...\n")
-    records[is.na(PrecursorMZ) & !is.na(neutralMass) & !is.na(Precursor_type),
-            PrecursorMZ := withProg(.N, FALSE, mapply(neutralMass, Precursor_type, FUN = function(em, pt)
-            {
-                add <- tryCatch(as.adduct(pt), error = function(...) NULL)
-                ret <- if (is.null(add)) NA_real_ else em + calculateMasses(em, add, type = "mz", err = FALSE)
-                doProgress()
-                return(ret)
-            }))]
+    rec[is.na(PrecursorMZ) & !is.na(neutralMass) & !is.na(Precursor_type),
+        PrecursorMZ := withProg(.N, FALSE, mapply(neutralMass, Precursor_type, FUN = function(em, pt)
+        {
+            add <- tryCatch(as.adduct(pt), error = function(...) NULL)
+            ret <- if (is.null(add)) NA_real_ else em + calculateMasses(em, add, type = "mz", err = FALSE)
+            doProgress()
+            return(ret)
+        }))]
     
-    if (calcSPLASH && any(is.na(records$SPLASH)))
+    if (calcSPLASH && any(is.na(rec$SPLASH)))
     {
         # UNDONE: this is rather slow... MassBank has SPLASH values, so not that important...
         printf("Calculating missing SPLASH values...\n")
         checkPackage("splashR", "berlinguyinca/spectra-hash", "splashR")
-        whNA <- which(is.na(records$SPLASH))
-        specs <- spectra(obj, which = records$DB_ID[whNA])
-        records[whNA, SPLASH := withProg(.N, FALSE, sapply(specs, function(sp)
+        whNA <- which(is.na(rec$SPLASH))
+        rec[whNA, SPLASH := withProg(.N, FALSE, sapply(specs[whNA], function(sp)
         {
             doProgress()
             splashR::getSplash(sp)
         }))]
     }
     
-    obj@records <- records[]
-    return(obj)
-}
-
-# Builds an (uncurated) MSLibraryMem object from the combined raw chunks produced by the C++
-# readers: converts the raw spectra into a list and keeps only records that have a spectrum.
-# The caller is responsible for curating the returned object via curateMSLibRecords().
-mslibMemFromChunks <- function(lib, algorithm)
-{
-    printf("Converting to tables... ")
-    spectra <- spectraListFromRaw(lib$spectraMZs, lib$spectraInts, lib$annotations)
-    printf("Done!\n")
-    
-    records <- as.data.table(lib$records)
-    if (nrow(records) > 0)
-        records <- records[DB_ID %chin% names(spectra)]
-    
-    return(MSLibraryMem(records = records, spectra = spectra, algorithm = algorithm))
+    return(rec[])
 }
 
 mslibMergeSubsetY <- function(x, y)

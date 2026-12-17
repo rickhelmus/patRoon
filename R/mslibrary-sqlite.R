@@ -5,10 +5,8 @@
 #' @include mslibrary.R
 NULL
 
-# Create the `records` table (initially just DB_ID + the serialized spectrum BLOB) and the small `meta` table storing
-# the source algorithm, in a freshly created, empty connection. The curated metadata columns are added afterwards via
-# mslibAddRecordsMetadata() once the records have been curated, so that the spectra can be streamed into the table
-# during reading without ever holding all spectra in memory at once.
+# Create the `records` table with all metadata columns and the small `meta` table storing
+# the source algorithm, in a freshly created, empty connection.
 mslibCreateRecordsSchema <- function(db, algorithm)
 {
     DBI::dbExecute(db, "CREATE TABLE records (DB_ID TEXT PRIMARY KEY, spectrum BLOB NOT NULL)")
@@ -17,55 +15,49 @@ mslibCreateRecordsSchema <- function(db, algorithm)
     invisible(NULL)
 }
 
-# Stream a single chunk (as returned by the C++ readers) of spectra into the `records` table (DB_ID + serialized
-# spectrum BLOB). Records with empty spectra are skipped. Returns the character vector of DB_IDs that were written
-# (i.e. have non-empty spectra). `db` must already have the records schema created.
-mslibWriteSpectraChunk <- function(db, chunk)
+# Write a chunk of curated records + spectra to the DB in one call.
+# Returns the character vector of DB_IDs that were written (i.e. have non-empty spectra).
+mslibWriteChunkToDB <- function(db, chunk)
 {
     if (nrow(chunk$records) == 0)
         return(character())
-
-    specs <- spectraListFromRaw(chunk$spectraMZs, chunk$spectraInts, chunk$annotations)
-    validIds <- names(specs)
-    if (length(validIds) == 0)
-        return(character())
-
-    rows <- data.frame(DB_ID = validIds,
-                       spectrum = lapply(specs[validIds], serialize, connection = NULL))
-    DBI::dbWriteTable(db, "records", rows, append = TRUE)
-    return(validIds)
-}
-
-# Add the curated metadata columns to the existing `records` table (which currently only holds DB_ID + spectrum) and fill
-# them per record. Columns are added with a type matching the R data and updated in a single transaction for speed.
-# `records` must contain a DB_ID column matching the DB_IDs already present in the table.
-mslibAddRecordsMetadata <- function(db, records)
-{
-    cols <- setdiff(names(records), c("DB_ID", "spectrum"))
-    if (length(cols) == 0 || nrow(records) == 0)
-        return(invisible(NULL))
-
-    colType <- \(x) if (is.integer(x)) "INTEGER" else if (is.numeric(x)) "REAL" else "TEXT"
-    quoted <- sapply(cols, \(col) as.character(DBI::dbQuoteIdentifier(db, col)))
-    ids <- records$DB_ID
-
-    DBI::dbExecute(db, "BEGIN")
-    tryCatch({
-        for (i in seq_along(cols))
-            DBI::dbExecute(db, sprintf("ALTER TABLE records ADD COLUMN %s %s", quoted[i], colType(records[[cols[i]]])))
-        for (i in seq_along(cols))
-            DBI::dbExecute(db, sprintf("UPDATE records SET %s = ? WHERE DB_ID = ?", quoted[i]),
-                           params = list(records[[cols[i]]], ids))
-        DBI::dbExecute(db, "COMMIT")
-    }, error = function(e)
+    
+    validIds <- names(chunk$spectra)
+    if (length(validIds) > 0)
     {
-        DBI::dbExecute(db, "ROLLBACK")
-        stop(e, call. = FALSE)
-    })
-    # store the curated column order (excluding the spectrum BLOB) so it can be restored on load
+        validRecords <- chunk$records[DB_ID %chin% validIds]
+        validRecords <- validRecords[match(validIds, DB_ID)]
+        
+        metaCols <- setdiff(names(validRecords), c("DB_ID", "spectrum"))
+        colType <- \(x) if (is.integer(x)) "INTEGER" else if (is.numeric(x)) "REAL" else "TEXT"
+        existingCols <- DBI::dbListFields(db, "records")
+        quoted <- sapply(metaCols, \(col) as.character(DBI::dbQuoteIdentifier(db, col)))
+        
+        DBI::dbExecute(db, "BEGIN")
+        tryCatch({
+            for (i in seq_along(metaCols))
+            {
+                if (!metaCols[i] %chin% existingCols)
+                    DBI::dbExecute(db, sprintf("ALTER TABLE records ADD COLUMN %s %s",
+                                               quoted[i], colType(validRecords[[metaCols[i]]])))
+            }
+            
+            rows <- as.data.frame(validRecords[, c("DB_ID", metaCols), with = FALSE])
+            rows$spectrum <- lapply(chunk$spectra[validIds], serialize, connection = NULL)
+            DBI::dbWriteTable(db, "records", rows, append = TRUE)
+            DBI::dbExecute(db, "COMMIT")
+        }, error = function(e)
+        {
+            DBI::dbExecute(db, "ROLLBACK")
+            stop(e, call. = FALSE)
+        })
+    }
+    
+    # Store the curated column order
     DBI::dbExecute(db, "INSERT OR REPLACE INTO meta (key, value) VALUES ('columns', ?)",
-                   params = list(paste(setdiff(names(records), "spectrum"), collapse = ",")))
-    invisible(NULL)
+                   params = list(paste(setdiff(names(chunk$records), "spectrum"), collapse = ",")))
+    
+    return(validIds)
 }
 
 # Read spectra for the given DB_IDs from the SQLite file, returning a named list of data.tables (in the order of `ids`;
@@ -75,22 +67,22 @@ mslibReadSpectraFromDB <- function(dbFile, ids)
     if (length(ids) == 0)
         return(list())
     db <- withr::local_db_connection(DBI::dbConnect(RSQLite::SQLite(), dbFile))
-
+    
     # fetch in chunks to avoid overly long IN clauses
     groups <- split(seq_along(ids), ceiling(seq_along(ids) / 500))
     res <- list()
-    res <- pruneList(lapply(groups, function(inds)
+    for (inds in groups)
     {
         sub <- ids[inds]
         placeholders <- paste0(rep("?", length(sub)), collapse = ",")
         df <- DBI::dbGetQuery(db, sprintf("SELECT DB_ID, spectrum FROM records WHERE DB_ID IN (%s)", placeholders),
                               params = as.list(sub))
         if (nrow(df) == 0)
-            return(NULL)
+            next
         specs <- lapply(seq_len(nrow(df)), \(i) unserialize(df$spectrum[[i]]))
         names(specs) <- df$DB_ID
-        return(specs)
-    }))
+        res <- c(res, specs)
+    }
     if (length(res) == 0)
         return(list())
     return(res[intersect(ids, names(res))])
@@ -150,10 +142,8 @@ mslibApplySpecQueue <- function(spectra, queue)
     return(spectra)
 }
 
-# Shared conversion body: streams the library in chunks via the C++ reader, writing each chunk's spectra directly
-# into the `records` table (so only one chunk of spectra is ever in memory). Only the records metadata is kept in
-# memory and curated (SPLASH is computed by reading spectra back from the `records` table on demand). Finally the
-# curated metadata columns are added to the `records` table. Returns the normalized path to the SQLite file.
+# Shared conversion body: streams the library in chunks via the C++ reader, curating each chunk and writing curated
+# metadata + spectra directly into the `records` table. Returns the normalized path to the SQLite file.
 convertMSLibraryCommon <- function(readFun, dbFile, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,
                                    absMzDev, calcSPLASH, algorithm, ...)
 {
@@ -161,33 +151,29 @@ convertMSLibraryCommon <- function(readFun, dbFile, prefCalcChemProps, neutralCh
         file.remove(dbFile)
     db <- withr::local_db_connection(DBI::dbConnect(RSQLite::SQLite(), dbFile))
     mslibCreateRecordsSchema(db, algorithm)
-
-    recChunks <- list()
+    
     validIds <- character()
     numRead <- 0L
     callback <- function(chunk)
     {
-        # ensure DB_IDs are unique before writing (DB has a PRIMARY KEY on DB_ID)
         chunk$records <- as.data.table(chunk$records)
-        if (anyDuplicated(chunk$records$DB_ID) || any(chunk$records$DB_ID %chin% validIds))
-            chunk$records <- makeDBIDsUnique(chunk$records)
-        recChunks[[length(recChunks) + 1L]] <<- chunk$records
-        validIds <<- c(validIds, mslibWriteSpectraChunk(db, chunk))
+        chunk$spectra <- spectraListFromRaw(chunk$spectraMZs, chunk$spectraInts, chunk$annotations,
+                                            chunk$records$DB_ID)
+        
+        # Curate this chunk
+        chunk$records <- mslibCurateChunk(chunk$records, chunk$spectra,
+                                          prefCalcChemProps, neutralChemProps,
+                                          potAdducts, potAdductsLib, absMzDev, calcSPLASH)
+        names(chunk$spectra) <- chunk$records$DB_ID
+        
+        # Write curated metadata + spectra to DB
+        validIds <<- c(validIds, mslibWriteChunkToDB(db, chunk))
         numRead <<- numRead + nrow(chunk$records)
         printf("Read %d records\n", numRead)
     }
-
+    
     do.call(readFun, c(list(callback = callback), list(...)))
-
-    records <- if (length(recChunks) == 0) data.table(DB_ID = character()) else rbindlist(recChunks, fill = TRUE)
-    obj <- MSLibrarySQLite(records = records, dbFile = normalizePath(dbFile), specQueue = list(),
-                           algorithm = algorithm)
-    # curate the records; SPLASH values are read back from the `records` table via spectra()
-    obj <- curateMSLibRecords(obj, validIds, prefCalcChemProps, neutralChemProps, potAdducts,
-                              potAdductsLib, absMzDev, calcSPLASH)
-
-    mslibAddRecordsMetadata(db, obj@records)
-
+    
     return(invisible(normalizePath(dbFile)))
 }
 
@@ -205,8 +191,8 @@ convertMSLibraryCommon <- function(readFun, dbFile, prefCalcChemProps, neutralCh
 #' @seealso \code{\link{MSLibrary}}, \code{\link{MSLibraryMem}}, \code{\link{convertMSLibrary}},
 #'   \code{\link{loadMSLibrarySQLite}}
 #'
-#' @slot dbFile The path to the SQLite file holding the records metadata and spectra data.
-#' @slot specQueue A \code{list} of queued spectrum treatments (functions) that are applied on the fly when spectra are
+#' @param dbFile The path to the SQLite file holding the records metadata and spectra data.
+#' @param specQueue A \code{list} of queued spectrum treatments (functions) that are applied on the fly when spectra are
 #'   read.
 #'
 #' @templateVar class MSLibrarySQLite
@@ -249,7 +235,7 @@ setMethod("delete", "MSLibrarySQLite", function(obj, i = NULL, j = NULL, ...)
     )
     if (is.function(i) && is.function(j))
         stop("i and j cannot both be functions")
-
+    
     if (length(i) == 0 || (!is.null(j) && length(j) == 0))
         return(obj) # nothing to remove...
     
@@ -321,24 +307,9 @@ setMethod("merge", c("MSLibrarySQLite", "MSLibrarySQLite"), function(x, y, dbFil
     recordsAll <- rbind(records(x), records(y), fill = TRUE)
     recordsAll <- makeDBIDsUnique(recordsAll)
     
-    # stream each source's (treated) spectra into the records table, one source at a time to limit memory usage
-    haveIds <- character()
-    writeSide <- function(lib)
-    {
-        specs <- spectra(lib)
-        if (length(specs) == 0)
-            return(invisible(NULL))
-        rows <- data.table(DB_ID = names(specs),
-                           spectrum = lapply(specs, serialize, connection = NULL))
-        DBI::dbWriteTable(db, "records", as.data.frame(rows), append = TRUE)
-        haveIds <<- c(haveIds, names(specs))
-    }
-    writeSide(x)
-    writeSide(y)
-    
-    # keep only records that actually have a spectrum, then add the curated metadata columns
-    recordsAll <- recordsAll[DB_ID %chin% haveIds]
-    mslibAddRecordsMetadata(db, recordsAll[])
+    specsAll <- c(spectra(x), spectra(y))
+    names(specsAll) <- recordsAll$DB_ID
+    mslibWriteChunkToDB(db, list(records = recordsAll, spectra = specsAll))
     
     return(MSLibrarySQLite(records = recordsAll[], dbFile = normalizePath(dbFile), specQueue = list(),
                            algorithm = "merged"))
@@ -382,7 +353,7 @@ convertMSLibrary <- function(file, algorithm, dbFile, overwrite = FALSE, parseCo
     checkmate::assertFlag(overwrite)
     if (!overwrite && file.exists(dbFile))
         stop("SQLite file already exists; set overwrite=TRUE to replace it", call. = FALSE)
-
+    
     ac <- checkmate::makeAssertCollection()
     checkmate::assertChoice(algorithm, c("msp", "json"), add = ac)
     if (algorithm == "msp")
@@ -403,7 +374,6 @@ convertMSLibrary <- function(file, algorithm, dbFile, overwrite = FALSE, parseCo
     else
         convertMSLibraryCommon(readMoNAJSON, dbFile, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,
                                absMzDev, calcSPLASH, "json", normalizePath(file), chunkSize)
-    
 }
 
 #' Load a previously converted SQLite-backed MS library

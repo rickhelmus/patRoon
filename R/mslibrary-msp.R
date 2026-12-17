@@ -54,16 +54,33 @@ loadMSLibraryMSP <- function(file, parseComments = TRUE, prefCalcChemProps = TRU
     numRead <- 0L
     callback <- function(chunk)
     {
+        chunk$records <- as.data.table(chunk$records)
+        chunk$spectra <- spectraListFromRaw(chunk$spectraMZs, chunk$spectraInts, chunk$annotations,
+                                            chunk$records$DB_ID)
+        
+        # Curate this chunk
+        chunk$records <- mslibCurateChunk(chunk$records, chunk$spectra,
+                                          prefCalcChemProps, neutralChemProps,
+                                          potAdducts, potAdductsLib, absMzDev, calcSPLASH)
+        names(chunk$spectra) <- chunk$records$DB_ID
+        
         chunks[[length(chunks) + 1L]] <<- chunk
         numRead <<- numRead + nrow(chunk$records)
         printf("Read %d records\n", numRead)
     }
     totalRead <- readMSP(normalizePath(file), parseComments, chunkSize, callback)
-    lib <- combineMSLibraryChunks(chunks)
-    ret <- mslibMemFromChunks(lib, "msp")
-    ret <- curateMSLibRecords(ret, names(ret@spectra), prefCalcChemProps, neutralChemProps, potAdducts,
-                              potAdductsLib, absMzDev, calcSPLASH)
-    ret@spectra <- ret@spectra[records(ret)$DB_ID]
+    
+    ret <- if (totalRead == 0)
+        MSLibraryMem(records = data.table(DB_ID = character()), spectra = list(), algorithm = "msp")
+    else
+    {
+        # Combine all chunks into a single library
+        records <- rbindlist(lapply(chunks, `[[`, "records"), fill = TRUE)
+        spectra <- unlist(lapply(chunks, `[[`, "spectra"), recursive = FALSE, use.names = FALSE)
+        names(spectra) <- records$DB_ID
+        
+        MSLibraryMem(records = records, spectra = spectra, algorithm = "msp")
+    }
     
     saveCacheData("MSLibraryMSP", ret, hash)
     

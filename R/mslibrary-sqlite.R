@@ -157,7 +157,7 @@ convertMSLibraryCommon <- function(readFun, dbFile, prefCalcChemProps, neutralCh
     callback <- function(chunk)
     {
         chunk <- mslibPrepareChunk(chunk, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,
-                                   absMzDev, calcSPLASH)
+                                   absMzDev)
         
         # Write curated metadata + spectra to DB
         validIds <<- c(validIds, mslibWriteChunkToDB(db, chunk))
@@ -165,7 +165,7 @@ convertMSLibraryCommon <- function(readFun, dbFile, prefCalcChemProps, neutralCh
         printf("Read %d records\n", numRead)
     }
     
-    do.call(readFun, c(list(callback = callback), list(...)))
+    do.call(readFun, c(list(...), list(callback = callback)))
     
     return(invisible(normalizePath(dbFile)))
 }
@@ -378,10 +378,10 @@ convertMSLibrary <- function(file, algorithm, dbFile, overwrite = FALSE, parseCo
     
     if (algorithm == "msp")
         convertMSLibraryCommon(readMSP, dbFile, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,
-                               absMzDev, calcSPLASH, "msp", normalizePath(file), parseComments, chunkSize)
+                               absMzDev, calcSPLASH, "msp", normalizePath(file), parseComments, chunkSize, calcSPLASH)
     else
         convertMSLibraryCommon(readMoNAJSON, dbFile, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,
-                               absMzDev, calcSPLASH, "json", normalizePath(file), chunkSize)
+                               absMzDev, calcSPLASH, "json", normalizePath(file), chunkSize, calcSPLASH)
 }
 
 #' Load a previously converted SQLite-backed MS library

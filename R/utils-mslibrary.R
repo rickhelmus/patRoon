@@ -27,15 +27,14 @@ spectraListFromRaw <- function(spectraMZs, spectraInts, annotations, ids)
     return(pruneList(spectra, checkZeroRows = TRUE))
 }
 
-mslibPrepareChunk <- function(chunk, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
-                              calcSPLASH)
+mslibPrepareChunk <- function(chunk, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev)
 {
     chunk$records <- as.data.table(chunk$records)
     chunk$spectra <- spectraListFromRaw(chunk$spectraMZs, chunk$spectraInts, chunk$annotations,
                                         chunk$records$DB_ID)
     chunk$records <- mslibCurateChunk(chunk$records, chunk$spectra,
                                       prefCalcChemProps, neutralChemProps,
-                                      potAdducts, potAdductsLib, absMzDev, calcSPLASH)
+                                      potAdducts, potAdductsLib, absMzDev)
     names(chunk$spectra) <- chunk$records$DB_ID
     return(chunk)
 }
@@ -52,8 +51,7 @@ mslibCombineMemoryChunks <- function(chunks, algorithm)
 }
 
 mslibLoadAndCurate <- function(readFun, readArgs, chunkSize, cacheName, cacheHash, algorithm,
-                               prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
-                               calcSPLASH)
+                               prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev, calcSPLASH)
 {
     cd <- loadCacheData(cacheName, cacheHash)
     if (!is.null(cd))
@@ -64,20 +62,19 @@ mslibLoadAndCurate <- function(readFun, readArgs, chunkSize, cacheName, cacheHas
     callback <- function(chunk)
     {
         chunk <- mslibPrepareChunk(chunk, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,
-                                   absMzDev, calcSPLASH)
+                                   absMzDev)
         chunks[[length(chunks) + 1L]] <<- chunk
         numRead <<- numRead + nrow(chunk$records)
         printf("Read %d records\n", numRead)
     }
 
-    totalRead <- do.call(readFun, c(readArgs, list(chunkSize, callback)))
+    totalRead <- do.call(readFun, c(readArgs, list(chunkSize, calcSPLASH, callback)))
     ret <- mslibCombineMemoryChunks(if (totalRead == 0) list() else chunks, algorithm)
     saveCacheData(cacheName, ret, cacheHash)
     return(ret)
 }
 
-mslibCurateChunk <- function(rec, specs, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
-                             calcSPLASH)
+mslibCurateChunk <- function(rec, specs, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev)
 {
     if (nrow(rec) == 0)
         return(rec)
@@ -212,18 +209,6 @@ mslibCurateChunk <- function(rec, specs, prefCalcChemProps, neutralChemProps, po
             return(ret)
         }))]
     
-    if (calcSPLASH && any(is.na(rec$SPLASH)))
-    {
-        # UNDONE: this is rather slow... MassBank has SPLASH values, so not that important...
-        printf("Calculating missing SPLASH values...\n")
-        checkPackage("splashR", "berlinguyinca/spectra-hash", "splashR")
-        whNA <- which(is.na(rec$SPLASH))
-        rec[whNA, SPLASH := withProg(.N, FALSE, sapply(specs[whNA], function(sp)
-        {
-            doProgress()
-            splashR::getSplash(sp)
-        }))]
-    }
     
     return(rec[])
 }

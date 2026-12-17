@@ -7,6 +7,7 @@
     - pass ... to i+j function
     - doc that i and j can be functions, and ... are passed to both
     - NEWS/docs: i+j can be a function and other updates
+- SPLASH calculation: update docs (handbook?), NEWS, patRoonInst deps
 
 
 ## general

@@ -136,7 +136,6 @@ Suggests:
     DiagrammeRsvg,
     rsvg,
     pkgload,
-    splashR,
     MS2Quant,
     MS2Tox,
     ChemmineR,

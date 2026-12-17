@@ -16,6 +16,16 @@ loadMSPFileWithoutField <- function(field, ...)
     return(loadMSLibrary(out, "msp", ...))
 }
 
+loadMSPWithoutSPLASH <- function(...)
+{
+    out <- withr::local_tempfile(fileext = ".msp")
+    MSPLines <- readLines(getMSLibMSPPath())
+    # SPLASH values in this fixture are stored within MSP Comments fields.
+    MSPLines <- MSPLines[!grepl("^Comments:", MSPLines)]
+    writeLines(MSPLines, out)
+    loadMSLibrary(out, "msp", ...)
+}
+
 test_that("verify library loading", {
     expect_known_val(mslibraryMSP, "mslibrary-msp")
     expect_known_val(mslibraryJSON, "mslibrary-json")
@@ -32,6 +42,26 @@ test_that("verify library loading", {
 })
 
 mslibraryEmpty <- mslibraryMSP["none"]
+test_that("C++ SPLASH calculation", {
+    mslNoSplash <- loadMSPWithoutSPLASH(calcSPLASH = FALSE)
+    expect_true(all(is.na(records(mslNoSplash)$SPLASH)))
+
+    mslWithSplash <- loadMSPWithoutSPLASH(calcSPLASH = TRUE)
+    calculated <- records(mslWithSplash)$SPLASH
+    expect_true(all(!is.na(calculated)))
+    expect_true(all(grepl("^splash10-", calculated)))
+
+    sqlFile <- withr::local_tempfile(fileext = ".sqlite")
+    sqlFile <- convertMSLibrary({
+        out <- withr::local_tempfile(fileext = ".msp")
+        MSPLines <- readLines(getMSLibMSPPath())
+        writeLines(MSPLines[!grepl("^Comments:", MSPLines)], out)
+        out
+    }, "msp", dbFile = sqlFile, calcSPLASH = TRUE)
+    mslSql <- loadMSLibrarySQLite(sqlFile)
+    expect_equal(records(mslSql)$SPLASH, calculated)
+})
+
 test_that("basic usage",{
     expect_equal(names(mslibraryMSP[1:3]), names(mslibraryMSP)[1:3])
     expect_equal(names(mslibraryMSP[names(mslibraryMSP)[1:3]]), names(mslibraryMSP)[1:3])

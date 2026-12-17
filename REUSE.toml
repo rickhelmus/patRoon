@@ -55,6 +55,18 @@ SPDX-FileCopyrightText = "2016-2020 Yann Collet"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
+path = ["src/splash/splash.cpp", "src/splash/splash.hpp", "src/splash/LICENSE-spectra-hash.txt"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Gert Wohlgemuth"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = ["src/splash/picosha2.h", "src/splash/LICENSE-PicoSHA2.txt"]
+precedence = "closest"
+SPDX-FileCopyrightText = "okdshin"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
 path = ["src/StreamCraft/simdutf/**"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2021 The simdutf authors"

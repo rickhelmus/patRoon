@@ -19,6 +19,7 @@
 #include "rapidjson/error/en.h"
 
 #include "utils.h"
+#include "splash/splash.cpp"
 
 namespace {
 
@@ -33,6 +34,31 @@ struct MSLibRecord
     std::unordered_map<std::string, std::string> values;
     MSLibSpectrum spectrum;
 };
+
+bool calculateSPLASHIfMissing(MSLibRecord &record)
+{
+    const auto splashIt = record.values.find("SPLASH");
+    if (splashIt != record.values.end() && !splashIt->second.empty() && splashIt->second != "NA" &&
+        splashIt->second != "n/a" && splashIt->second != "N/A")
+        return false;
+
+    const auto &mzs = record.spectrum.mzs;
+    const auto &intensities = record.spectrum.intensities;
+    if (mzs.empty() || mzs.size() != intensities.size())
+        return false;
+
+    const double maxIntensity = *std::max_element(intensities.begin(), intensities.end());
+    if (maxIntensity <= 0)
+        return false;
+
+    std::vector<std::pair<double, double>> spectrum;
+    spectrum.reserve(mzs.size());
+    for (size_t i = 0; i < mzs.size(); ++i)
+        spectrum.emplace_back(mzs[i], intensities[i] / maxIntensity * 100.0);
+
+    record.values["SPLASH"] = splash_cpp::splashIt(spectrum, '1');
+    return true;
+}
 
 bool parseMSPComments(const std::string &comments, const std::string &field, std::string &out)
 {
@@ -103,7 +129,8 @@ Rcpp::List convertRecordsToRData(const std::vector<MSLibRecord> &records, const 
 
 
 // [[Rcpp::export]]
-int readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc, int chunkSize, Rcpp::Function callback)
+int readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc, int chunkSize, bool calcSPLASH,
+           Rcpp::Function callback)
 {
     const bool pComments = Rcpp::as<bool>(pc);
     std::ifstream fs;
@@ -203,6 +230,9 @@ int readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc, int chunkSize, R
                         parseComment(com, "Resolution", curRec, "resolution");
                     }
                     
+                    if (calcSPLASH && calculateSPLASHIfMissing(curRec))
+                        addKey("SPLASH");
+
                     // ensure there is a DB_ID
                     if (curRec.values.count("DB_ID") == 0)
                     {
@@ -270,7 +300,7 @@ void writeMSPLibrary(Rcpp::CharacterMatrix recordsM, Rcpp::List spectraList, Rcp
 }
 
 // [[Rcpp::export]]
-int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, Rcpp::Function callback)
+int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcpp::Function callback)
 {
     const std::unordered_map<std::string, std::string> JSONCompMDMapping =  {
         { "molecular formula", "Formula" },
@@ -476,12 +506,16 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, Rcpp::Function callb
             }
             
             cit = d.FindMember("splash");
-            if (cit != d.MemberEnd() && cit->value.IsObject())
+            if (cit != d.MemberEnd() && cit->value.IsObject() && cit->value.HasMember("splash") &&
+                cit->value["splash"].IsString())
             {
                 curRec.values["SPLASH"] = cit->value["splash"].GetString();
                 addKey("SPLASH");
             }
-            
+
+            if (calcSPLASH && calculateSPLASHIfMissing(curRec))
+                addKey("SPLASH");
+
             records.push_back(curRec);
             
             if (chunkSize > 0 && static_cast<int>(records.size()) >= chunkSize)

@@ -57,8 +57,8 @@
 #'
 #'   \item Missing ion \emph{m/z} data (\code{PrecursorMZ} field) is calculated from adduct data, if possible.
 #'
-#'   \item Missing \href{https://splash.fiehnlab.ucdavis.edu/}{SPLASH} data is calculated with the \pkg{splashR} package
-#'   if \code{calcSPLASH=TRUE}.
+#'   \item Missing \href{https://splash.fiehnlab.ucdavis.edu/}{SPLASH} data is calculated by the native C++ backend if
+#'   \code{calcSPLASH=TRUE}.
 #'
 #'   }
 #'

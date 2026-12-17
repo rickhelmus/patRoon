@@ -151,7 +151,7 @@ setMethod("filter", "MSLibrary", function(obj, properties = NULL, massRange = NU
     checkmate::assertList(properties, any.missing = FALSE, null.ok = TRUE, add = ac)
     if (!is.null(properties))
     {
-        checkmate::assertNames(names(properties), type = "unique", subset.of = names(records(obj)), add = add)
+        checkmate::assertNames(names(properties), type = "unique", subset.of = names(records(obj)), add = ac)
         checkmate::qassertr(properties, "V")
     }
     aapply(assertRange, . ~ massRange + mzRangeSpec, null.ok = TRUE, fixed = list(add = ac))

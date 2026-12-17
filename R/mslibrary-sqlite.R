@@ -226,34 +226,34 @@ setMethod("delete", "MSLibrarySQLite", function(obj, i = NULL, j = NULL, ...)
         checkmate::checkIntegerish(j, any.missing = FALSE, null.ok = TRUE),
         .var.name = "j"
     )
-    if (is.function(i) && is.function(j))
-        stop("i and j cannot both be functions")
-    
     if (length(i) == 0 || (!is.null(j) && length(j) == 0))
         return(obj) # nothing to remove...
+    
+    # i = vector/function && j==NULL: remove specified records
+    # j = vector/function: index of peaks to remove from spectra of i (all if i=NULL)
+    
+    targetIds <- i
+    if (is.function(i))
+    {
+        rm <- i(obj@records, ...)
+        if (is.logical(rm))
+            targetIds <- obj@records$DB_ID[rm]
+        else if (is.character(rm))
+            targetIds <- rm
+        else
+            targetIds <- obj@records$DB_ID[rm]
+    }
     
     if (is.null(j))
     {
         # record-level removal: only the in-memory records table changes; spectra() already
         # restricts to the records that are still present.
-        if (!is.function(i))
-            obj@records <- obj@records[!DB_ID %chin% i]
-        else
-        {
-            rm <- i(obj@records, ...)
-            if (is.logical(rm))
-                obj@records <- obj@records[!rm]
-            else if (is.character(rm))
-                obj@records <- obj@records[!rm %chin% DB_ID]
-            else
-                obj@records <- obj@records[setdiff(seq_len(nrow(obj@records)), rm)]
-        }
+        obj@records <- obj@records[!DB_ID %chin% targetIds]
     }
     else
     {
         # peak-level removal: queue a treatment applied lazily in spectra(). The treatment
         # only affects the records targeted by i (all records if i is a function/NULL).
-        targetIds <- if (is.function(i)) NULL else i
         obj@specQueue <- c(obj@specQueue, list(function(id, sp)
         {
             if (!is.null(targetIds) && !id %chin% targetIds)

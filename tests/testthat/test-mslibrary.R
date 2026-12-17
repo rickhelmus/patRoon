@@ -65,6 +65,9 @@ test_that("delete and filter", {
     expect_false(delete(mslibraryMSP, j = function(...) 1)[[1]]$mz[1] == mslibraryMSP[[1]]$mz[1])
     expect_equal(peakCount(delete(mslibraryMSP, j = function(...) 1:2)), peakCount(mslibraryMSP) - (length(mslibraryMSP) * 2))
     expect_length(delete(mslibraryMSP, j = function(...) TRUE), 0)
+    memPeakDel <- delete(mslibraryMSP, i = function(...) 1, j = 1)
+    expect_equal(names(memPeakDel)[1], names(mslibraryMSP)[1])
+    expect_equal(memPeakDel[[1]]$mz[1], mslibraryMSP[[1]]$mz[2])
     expect_equal(delete(mslibraryMSP, i = character()), mslibraryMSP)
     expect_equal(delete(mslibraryMSP, j = integer()), mslibraryMSP)
     expect_length(delete(mslibraryMSP), 0)
@@ -145,6 +148,9 @@ test_that("SQLite backend", {
     # delete peaks (treatment queue)
     expect_equal(delete(mslibraryMSPSql, j = 1)[[1]]$mz[1], mslibraryMSP[[1]]$mz[2])
     expect_equal(peakCount(delete(mslibraryMSPSql, j = 1:2)), peakCount(mslibraryMSP) - (length(mslibraryMSP) * 2))
+    sqlPeakDel <- delete(mslibraryMSPSql, i = function(...) 1, j = 1)
+    expect_equal(names(sqlPeakDel)[1], names(mslibraryMSPSql)[1])
+    expect_equal(sqlPeakDel[[1]]$mz[1], mslibraryMSPSql[[1]]$mz[2])
     # peak-level deletes are queued and applied lazily in spectra(); they do not change the
     # records table, so length() stays the same but all spectra become empty.
     allEmpty <- delete(mslibraryMSPSql, j = function(...) TRUE)

@@ -1,14 +1,15 @@
 - get rid of merge method for MSLibrary and move docs to child classes
-- delete: pass ... to j function, doc that i and j can be functions
-    - also update NEWS
 - fix docs for \dots, j, delete(), MSLibrary specific pages, ...
 - cleanup tests
 - keep algorithm in SQLite metadata?
-- curate in callback, so metadata can be written together with spectra at once
 - is it necessary to store the column order as metadata?
 - merge: somehow stream to limit RAM usage?
 - better name for convertMSLibrary()? - generateSQLiteLibrary()?
 - merge() SQLite: check why NULL spectra are written
+- delete
+    - pass ... to j function
+    - doc that i and j can be functions
+    - NEWS/docs: i+j can be a function and other updates
 
 
 ## general

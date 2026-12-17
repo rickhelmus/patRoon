@@ -41,36 +41,33 @@ setMethod("delete", "MSLibraryMem", function(obj, i = NULL, j = NULL, ...)
         checkmate::checkIntegerish(j, any.missing = FALSE, null.ok = TRUE),
         .var.name = "j"
     )
-    if (is.function(i) && is.function(j))
-        stop("i and j cannot both be functions")
 
     if (length(i) == 0 || (!is.null(j) && length(j) == 0))
         return(obj) # nothing to remove...
     
-    # i = vector remove specified records
-    # i = function: remove returned records
+    # i = vector/function && j==NULL: remove specified records
     # j = vector/function: index of peaks to remove from spectra of i (all if i=NULL)
+    
+    targetIds <- i
+    if (is.function(i))
+    {
+        rm <- i(obj@records, ...)
+        if (is.logical(rm))
+            targetIds <- obj@records$DB_ID[rm]
+        else if (is.character(rm))
+            targetIds <- rm
+        else
+            targetIds <- obj@records$DB_ID[rm]
+    }
     
     if (is.null(j))
     {
-        if (!is.function(i))
-            obj@records <- obj@records[!DB_ID %chin% i]
-        else
-        {
-            rm <- i(obj@records, ...)
-            if (is.logical(rm))
-                obj@records <- obj@records[!rm]
-            else if (is.character(rm))
-                obj@records <- obj@records[!rm %chin% DB_ID]
-            else
-                obj@records <- obj@records[setdiff(seq_len(nrow(obj@records)), rm)]
-        }
-        
+        obj@records <- obj@records[!DB_ID %chin% targetIds]
         obj@spectra <- obj@spectra[obj@records$DB_ID]
     }
     else
     {
-        obj@spectra[i] <- Map(obj@spectra[i], i, f = function(sp, ind)
+        obj@spectra[targetIds] <- Map(obj@spectra[targetIds], targetIds, f = function(sp, ind)
         {
             if (is.function(j))
             {

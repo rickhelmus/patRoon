@@ -156,15 +156,8 @@ convertMSLibraryCommon <- function(readFun, dbFile, prefCalcChemProps, neutralCh
     numRead <- 0L
     callback <- function(chunk)
     {
-        chunk$records <- as.data.table(chunk$records)
-        chunk$spectra <- spectraListFromRaw(chunk$spectraMZs, chunk$spectraInts, chunk$annotations,
-                                            chunk$records$DB_ID)
-        
-        # Curate this chunk
-        chunk$records <- mslibCurateChunk(chunk$records, chunk$spectra,
-                                          prefCalcChemProps, neutralChemProps,
-                                          potAdducts, potAdductsLib, absMzDev, calcSPLASH)
-        names(chunk$spectra) <- chunk$records$DB_ID
+        chunk <- mslibPrepareChunk(chunk, prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib,
+                                   absMzDev, calcSPLASH)
         
         # Write curated metadata + spectra to DB
         validIds <<- c(validIds, mslibWriteChunkToDB(db, chunk))

@@ -40,42 +40,7 @@ loadMSLibraryMoNAJSON <- function(file, prefCalcChemProps = TRUE, neutralChemPro
     
     hash <- makeHash(makeFileHash(file), prefCalcChemProps, neutralChemProps, potAdducts, potAdductsLib, absMzDev,
                      calcSPLASH)
-    cd <- loadCacheData("MSLibraryJSON", hash)
-    if (!is.null(cd))
-        return(cd)
-    
-    chunks <- list()
-    numRead <- 0L
-    callback <- function(chunk)
-    {
-        chunk$records <- as.data.table(chunk$records)
-        chunk$spectra <- spectraListFromRaw(chunk$spectraMZs, chunk$spectraInts, chunk$annotations,
-                                            chunk$records$DB_ID)
-        
-        chunk$records <- mslibCurateChunk(chunk$records, chunk$spectra,
-                                          prefCalcChemProps, neutralChemProps,
-                                          potAdducts, potAdductsLib, absMzDev, calcSPLASH)
-        names(chunk$spectra) <- chunk$records$DB_ID
-        
-        chunks[[length(chunks) + 1L]] <<- chunk
-        numRead <<- numRead + nrow(chunk$records)
-        printf("Read %d records\n", numRead)
-    }
-    totalRead <- readMoNAJSON(normalizePath(file), chunkSize, callback)
-    
-    ret <- if (totalRead == 0)
-        MSLibraryMem(records = data.table(DB_ID = character()), spectra = list(), algorithm = "json")
-    else
-    {
-        # Combine all chunks into a single library
-        records <- rbindlist(lapply(chunks, `[[`, "records"), fill = TRUE)
-        spectra <- unlist(lapply(chunks, `[[`, "spectra"), recursive = FALSE, use.names = FALSE)
-        names(spectra) <- records$DB_ID
-        
-        MSLibraryMem(records = records, spectra = spectra, algorithm = "json")
-    }
-    
-    saveCacheData("MSLibraryJSON", ret, hash)
-    
-    return(ret)
+    return(mslibLoadAndCurate(readMoNAJSON, list(normalizePath(file)), chunkSize,
+                              "MSLibraryJSON", hash, "json", prefCalcChemProps, neutralChemProps,
+                              potAdducts, potAdductsLib, absMzDev, calcSPLASH))
 }

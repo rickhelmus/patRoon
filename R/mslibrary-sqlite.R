@@ -95,8 +95,9 @@ mslibReadRecordsFromDB <- function(dbFile)
     db <- withr::local_db_connection(DBI::dbConnect(RSQLite::SQLite(), dbFile))
     if (!"records" %in% DBI::dbListTables(db))
         stop("SQLite file is not a converted patRoon MS library (missing 'records' table)", call. = FALSE)
-    df <- DBI::dbGetQuery(db, "SELECT * FROM records")
-    df$spectrum <- NULL
+    cols <- setdiff(DBI::dbListFields(db, "records"), "spectrum")
+    quotedCols <- as.character(DBI::dbQuoteIdentifier(db, cols))
+    df <- DBI::dbGetQuery(db, sprintf("SELECT %s FROM records", paste(quotedCols, collapse = ", ")))
     dt <- as.data.table(df)
     if ("meta" %in% DBI::dbListTables(db))
     {

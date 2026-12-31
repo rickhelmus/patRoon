@@ -11,6 +11,8 @@
 #include <set>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
+#include <utility>
 
 #include <Rcpp.h>
 
@@ -210,6 +212,7 @@ int readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc, int chunkSize, b
     std::ifstream fs;
     std::vector<MSLibRecord> records;
     std::vector<std::string> keys;
+    std::unordered_set<std::string> keySet;
     size_t totalRead = 0;
     
     const auto flushChunk = [&records, &keys, &callback, &totalRead]()
@@ -221,9 +224,9 @@ int readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc, int chunkSize, b
         records.clear();
     };
     
-    const auto addKey = [&keys](const std::string &k)
+    const auto addKey = [&keys, &keySet](const std::string &k)
     {
-        if (std::find(keys.begin(), keys.end(), k) == keys.end())
+        if (keySet.insert(k).second)
             keys.push_back(k);
     };
     const auto parseComment = [&](const std::string &comment, const std::string &outVar, MSLibRecord &record,
@@ -292,7 +295,7 @@ int readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc, int chunkSize, b
                     // Parse comments?
                     if (pComments && curRec.values.find("Comments") != curRec.values.end())
                     {
-                        const std::string com = curRec.values["Comments"];
+                        const std::string &com = curRec.values["Comments"];
                         parseComment(com, "SMILES", curRec, "SMILES", "computed SMILES");
                         parseComment(com, "InChI", curRec, "InChI", "computed InChI");
                         // NOTE: MoNA saves Splash as uppercase in comments
@@ -311,10 +314,10 @@ int readMSP(Rcpp::CharacterVector file, Rcpp::LogicalVector pc, int chunkSize, b
                     if (curRec.values.count("DB_ID") == 0)
                     {
                         addKey("DB_ID");
-                        curRec.values.insert({std::string("DB_ID"), std::string("ID") + std::to_string(records.size() + 1)});
+                        curRec.values.insert({std::string("DB_ID"), std::string("ID") + std::to_string(totalRead + records.size() + 1)});
                     }
                     
-                    records.push_back(curRec);
+                    records.push_back(std::move(curRec));
                     curRec = MSLibRecord();
                     
                     if (chunkSize > 0 && static_cast<int>(records.size()) >= chunkSize)
@@ -403,6 +406,7 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
     simdjson::dom::parser parser;
     std::vector<MSLibRecord> records;
     std::vector<std::string> keys;
+    std::unordered_set<std::string> keySet;
     size_t totalRead = 0;
     
     const auto flushChunk = [&records, &keys, &callback, &totalRead]()
@@ -414,9 +418,9 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
         records.clear();
     };
     
-    const auto addKey = [&keys](const std::string &k)
+    const auto addKey = [&keys, &keySet](const std::string &k)
     {
-        if (std::find(keys.begin(), keys.end(), k) == keys.end())
+        if (keySet.insert(k).second)
             keys.push_back(k);
     };
     
@@ -588,7 +592,7 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
             if (calcSPLASH && calculateSPLASHIfMissing(curRec))
                 addKey("SPLASH");
 
-            records.push_back(curRec);
+            records.push_back(std::move(curRec));
             
             if (chunkSize > 0 && static_cast<int>(records.size()) >= chunkSize)
                 flushChunk();

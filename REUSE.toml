@@ -67,12 +67,6 @@ SPDX-FileCopyrightText = "okdshin"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["src/simdjson/**"]
-precedence = "closest"
-SPDX-FileCopyrightText = "2018-2025 The simdjson authors"
-SPDX-License-Identifier = "Apache-2.0 OR MIT"
-
-[[annotations]]
 path = ["src/StreamCraft/simdutf/**"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2021 The simdutf authors"

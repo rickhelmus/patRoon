@@ -14,8 +14,8 @@
 
 #include <Rcpp.h>
 
-#include "simdjson/simdjson.h"
-#include "simdjson/simdjson.cpp"
+#include "simdjson.h"
+#include "simdjson.cpp"
 
 #include "utils.h"
 #include "splash/splash.cpp"
@@ -99,7 +99,7 @@ bool getJSONStringField(const simdjson::dom::element &object, const char *name, 
     if (!getJSONField(object, name, field))
         return false;
 
-    const auto jsonString = field.get_string();
+    auto jsonString = field.get_string();
     if (jsonString.error() != simdjson::SUCCESS)
         return false;
 
@@ -114,7 +114,7 @@ bool getJSONScalarStringField(const simdjson::dom::element &object, const char *
     if (!getJSONField(object, name, field))
         return false;
 
-    const auto jsonString = field.get_string();
+    auto jsonString = field.get_string();
     if (jsonString.error() == simdjson::SUCCESS)
     {
         const auto &str = jsonString.value();

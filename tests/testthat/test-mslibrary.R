@@ -34,6 +34,10 @@ test_that("verify library loading", {
 
     expect_length(loadMSLibrary(emptyFile, "msp"), 0)
     expect_length(loadMSLibrary(emptyFile, "json"), 0)
+
+    malformedJSON <- withr::local_tempfile(fileext = ".json")
+    writeLines('{"id": ', malformedJSON)
+    expect_error(loadMSLibrary(malformedJSON, "json"), "JSON parse error")
     
     expect_gt(length(records(mslibraryMSP)), length(records(loadMSLibrary(getMSLibMSPPath(), "msp", parseComments = FALSE))))
     

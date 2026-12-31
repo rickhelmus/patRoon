@@ -22,8 +22,9 @@ NULL
 #' @templateVar whatCP MS library
 #' @template chemPropCalc
 #'
-#' @details This function uses \code{C++} with \CRANpkg{Rcpp} and \CRANpkg{rapidjsonr} to efficiently load and parse
-#'   JSON files from \href{https://mona.fiehnlab.ucdavis.edu/}{MoNA}. An advantage compared to
+#' @details This function uses \code{C++} with \CRANpkg{Rcpp} and the
+#'   \href{https://github.com/simdjson/simdjson}{simdjson} library to efficiently load and
+#'   parse JSON files from \href{https://mona.fiehnlab.ucdavis.edu/}{MoNA}. An advantage compared to
 #'   \code{\link{loadMSLibraryMSP}} is that this function supports loading spectral annotations.
 #'   
 #'   The record field names are converted to those used in \file{.msp} files.

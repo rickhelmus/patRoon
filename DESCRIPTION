@@ -148,8 +148,7 @@ Suggests:
     InterpretMSSpectrum,
     RSirius
 LinkingTo:
-    Rcpp,
-    rapidjsonr
+    Rcpp
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/testthat/start-first: mspeaklists, tp, screening, feature*, components, pred, project-tool, report, compounds, formulas

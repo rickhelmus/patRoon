@@ -4,9 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-// [[Rcpp::depends(rapidjsonr)]]
-
 #include <cctype>
+#include <charconv>
 #include <fstream>
 #include <iomanip>
 #include <set>
@@ -15,8 +14,8 @@
 
 #include <Rcpp.h>
 
-#include "rapidjson/document.h"
-#include "rapidjson/error/en.h"
+#include "simdjson/simdjson.h"
+#include "simdjson/simdjson.cpp"
 
 #include "utils.h"
 #include "splash/splash.cpp"
@@ -87,6 +86,81 @@ void fixAnnFormula(std::string &form)
         form.pop_back();
     if (hasWS(form))
         form.clear(); // formulas with whitespace are invalid and cleared out
+}
+
+bool getJSONField(const simdjson::dom::element &object, const char *name, simdjson::dom::element &value)
+{
+    return object.at_key(name).get(value) == simdjson::SUCCESS;
+}
+
+bool getJSONStringField(const simdjson::dom::element &object, const char *name, std::string &value)
+{
+    simdjson::dom::element field;
+    if (!getJSONField(object, name, field))
+        return false;
+
+    const auto jsonString = field.get_string();
+    if (jsonString.error() != simdjson::SUCCESS)
+        return false;
+
+    const auto &str = jsonString.value();
+    value.assign(str.data(), str.size());
+    return true;
+}
+
+bool getJSONScalarStringField(const simdjson::dom::element &object, const char *name, std::string &value)
+{
+    simdjson::dom::element field;
+    if (!getJSONField(object, name, field))
+        return false;
+
+    const auto jsonString = field.get_string();
+    if (jsonString.error() == simdjson::SUCCESS)
+    {
+        const auto &str = jsonString.value();
+        value.assign(str.data(), str.size());
+        return true;
+    }
+
+    if (field.is_int64())
+    {
+        int64_t number;
+        if (field.get_int64().get(number) != simdjson::SUCCESS)
+            return false;
+        value = std::to_string(number);
+        return true;
+    }
+    if (field.is_uint64())
+    {
+        uint64_t number;
+        if (field.get_uint64().get(number) != simdjson::SUCCESS)
+            return false;
+        value = std::to_string(number);
+        return true;
+    }
+    if (field.is_double())
+    {
+        double number;
+        if (field.get_double().get(number) != simdjson::SUCCESS)
+            return false;
+
+        char buffer[64];
+        const auto result = std::to_chars(buffer, buffer + sizeof(buffer), number);
+        if (result.ec != std::errc())
+            return false;
+
+        value.assign(buffer, result.ptr);
+        if (value.find_first_of(".eE") == std::string::npos)
+            value += ".0";
+        return true;
+    }
+    return false;
+}
+
+bool getJSONArrayField(const simdjson::dom::element &object, const char *name, simdjson::dom::array &value)
+{
+    simdjson::dom::element field;
+    return getJSONField(object, name, field) && field.get_array().get(value) == simdjson::SUCCESS;
 }
 
 Rcpp::List convertRecordsToRData(const std::vector<MSLibRecord> &records, const std::vector<std::string> &keys)
@@ -326,6 +400,7 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
     };
     
     std::ifstream fs;
+    simdjson::dom::parser parser;
     std::vector<MSLibRecord> records;
     std::vector<std::string> keys;
     size_t totalRead = 0;
@@ -345,35 +420,35 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
             keys.push_back(k);
     };
     
-    const auto getString = [&](const rapidjson::Value &val, const char *var, MSLibRecord &record,
+    const auto getString = [&](const simdjson::dom::element &val, const char *var, MSLibRecord &record,
                                const char *outVar = NULL)
     {
-        rapidjson::Value::ConstMemberIterator it = val.FindMember(var);
-        if (it != val.MemberEnd() && it->value.IsString())
+        std::string value;
+        if (getJSONScalarStringField(val, var, value))
         {
             if (outVar == NULL)
                 outVar = var;
-            record.values[outVar] = it->value.GetString();
+            record.values[outVar] = value;
             addKey(outVar);
             return true;
         }
         return false;
     };
-    const auto getStringMD = [&](const rapidjson::Value &val, MSLibRecord &record,
+    const auto getStringMD = [&](const simdjson::dom::element &val, MSLibRecord &record,
                                  const std::unordered_map<std::string, std::string> &mapping)
     {
-        rapidjson::Value::ConstMemberIterator itn = val.FindMember("name");
-        if (itn != val.MemberEnd() && itn->value.IsString())
+        std::string name;
+        if (getJSONStringField(val, "name", name))
         {
-            const auto mappedVal = mapping.find(itn->value.GetString());
+            const auto mappedVal = mapping.find(name);
             if (mappedVal != mapping.end())
             {
-                rapidjson::Value::ConstMemberIterator itv = val.FindMember("value");
-                if (itv != val.MemberEnd() && itv->value.IsString())
+                std::string value;
+                if (getJSONScalarStringField(val, "value", value))
                 {
                     // use insert: some values like SMILES etc may be specified double. The MSP files seem to contain
                     // the first value, so stick to that for consistency.
-                    const auto p = record.values.insert({mappedVal->second, itv->value.GetString()});
+                    const auto p = record.values.insert({mappedVal->second, value});
                     if (p.second) // TRUE if inserted
                         addKey(mappedVal->second);
                 }
@@ -397,14 +472,11 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
             const auto len = line.length();
             if (line[len-1] == ',')
                 line.pop_back();
-            rapidjson::Document d;
-            //d.ParseInsitu<rapidjson::kParseNumbersAsStringsFlag>(&line[0]); // see https://stackoverflow.com/a/4152881
-            // BUG: kParseNumbersAsStringsFlag doesn't seem to work with Insitu parsing
-            d.Parse<rapidjson::kParseNumbersAsStringsFlag>(line.c_str());
-            if (d.HasParseError())
+            simdjson::dom::element d;
+            const auto parseError = parser.parse(line).get(d);
+            if (parseError != simdjson::SUCCESS)
             {
-                Rcpp::stop("JSON parse error (offset: %u): %s", (unsigned)d.GetErrorOffset(),
-                           rapidjson::GetParseError_En(d.GetParseError()));
+                Rcpp::stop("JSON parse error: %s", simdjson::error_message(parseError));
             }
             
             MSLibRecord curRec;
@@ -413,36 +485,37 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
             
             if (!getString(d, "id", curRec, "DB_ID")) continue;
             
-            rapidjson::Value::ConstMemberIterator cit = d.FindMember("compound");
-            if (cit != d.MemberEnd() && cit->value.IsArray() && !cit->value.Empty())
+            simdjson::dom::array compounds;
+            if (getJSONArrayField(d, "compound", compounds) && compounds.begin() != compounds.end())
             {
+                const simdjson::dom::element compound = *compounds.begin();
+
                 // NOTE: these will also be taken from the metaData if present
-                getString(cit->value[0], "inchi", curRec, "InChI");
-                getString(cit->value[0], "inchiKey", curRec, "InChIKey");
+                getString(compound, "inchi", curRec, "InChI");
+                getString(compound, "inchiKey", curRec, "InChIKey");
                 
-                rapidjson::Value::ConstMemberIterator cit2 = cit->value[0].FindMember("metaData");
-                if (cit2 != cit->value[0].MemberEnd() && cit2->value.IsArray())
+                simdjson::dom::array compoundMetadata;
+                if (getJSONArrayField(compound, "metaData", compoundMetadata))
                 {
-                    for (auto &item : cit2->value.GetArray())
+                    for (const auto item : compoundMetadata)
                         getStringMD(item, curRec, JSONCompMDMapping);
                 }
                 
-                cit2 = cit->value[0].FindMember("names");
-                if (cit2 != cit->value[0].MemberEnd() && cit2->value.IsArray())
+                simdjson::dom::array names;
+                if (getJSONArrayField(compound, "names", names))
                 {
-                    for (auto &item : cit2->value.GetArray())
+                    for (const auto item : names)
                     {
-                        rapidjson::Value::ConstMemberIterator itn = item.FindMember("name");
-                        if (itn != item.MemberEnd() && itn->value.IsString())
+                        std::string name;
+                        if (getJSONStringField(item, "name", name))
                         {
-                            const std::string n = itn->value.GetString();
-                            auto p = curRec.values.insert({"Name", n});
+                            auto p = curRec.values.insert({"Name", name});
                             if (!p.second) // NOT inserted, i.e. already present?
                             {
                                 // Try the same for Synon, paste if already present
-                                p = curRec.values.insert({"Synon", n});
+                                p = curRec.values.insert({"Synon", name});
                                 if (!p.second)
-                                    curRec.values["Synon"] = p.first->second + ";" + n;
+                                    curRec.values["Synon"] = p.first->second + ";" + name;
                                 else
                                     addKey("Synon");
                             }
@@ -453,24 +526,24 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
                 }
             }
             
-            cit = d.FindMember("metaData");
-            if (cit != d.MemberEnd() && cit->value.IsArray())
+            simdjson::dom::array metadata;
+            if (getJSONArrayField(d, "metaData", metadata))
             {
                 // NOTE: Some metaData might be present in duplicate (e.g. given/calculated SMILES)
                 // For now the last value is always kept
-                for (auto &item : cit->value.GetArray())
+                for (const auto item : metadata)
                     getStringMD(item, curRec, JSONRecMDMapping);
             }
             
-            cit = d.FindMember("score");
-            if (cit != d.MemberEnd() && cit->value.IsObject())
-                getString(cit->value, "score", curRec, "Score");
+            simdjson::dom::element score;
+            if (getJSONField(d, "score", score))
+                getString(score, "score", curRec, "Score");
             
-            cit = d.FindMember("spectrum");
-            if (cit != d.MemberEnd() && cit->value.IsString())
+            std::string spectrum;
+            if (getJSONStringField(d, "spectrum", spectrum))
             {
                 // m/z / intensity pair is separated by colon, pairs are separated by space
-                std::stringstream strm(cit->value.GetString());
+                std::stringstream strm(spectrum);
                 double mz, inten;
                 char colon; // dummy
                 while(strm >> mz >> colon >> inten)
@@ -480,24 +553,23 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
                 }
             }
 
-            cit = d.FindMember("annotations");
-            if (cit != d.MemberEnd() && cit->value.IsArray())
+            simdjson::dom::array annotations;
+            if (getJSONArrayField(d, "annotations", annotations))
             {
                 curRec.spectrum.annotations.resize(curRec.spectrum.mzs.size());
-                for (auto &item : cit->value.GetArray())
+                for (const auto item : annotations)
                 {
-                    rapidjson::Value::ConstMemberIterator itf = item.FindMember("name"), itm = item.FindMember("value");
-                    if (itf != item.MemberEnd() && itf->value.IsString() &&
-                        itm != item.MemberEnd() && itm->value.IsString())
+                    std::string formula, mzValue;
+                    if (getJSONStringField(item, "name", formula) &&
+                        getJSONScalarStringField(item, "value", mzValue))
                     {
-                        const double mz = std::stod(itm->value.GetString());
+                        const double mz = std::stod(mzValue);
                         for (size_t i=0; i<curRec.spectrum.mzs.size(); ++i)
                         {
                             if (compareTol(mz, curRec.spectrum.mzs[i], 1E-6))
                             {
-                                std::string form = itf->value.GetString();
-                                fixAnnFormula(form);
-                                curRec.spectrum.annotations[i] = form;
+                                fixAnnFormula(formula);
+                                curRec.spectrum.annotations[i] = formula;
                                 break;
                             }
                         }
@@ -505,11 +577,11 @@ int readMoNAJSON(Rcpp::CharacterVector file, int chunkSize, bool calcSPLASH, Rcp
                 }
             }
             
-            cit = d.FindMember("splash");
-            if (cit != d.MemberEnd() && cit->value.IsObject() && cit->value.HasMember("splash") &&
-                cit->value["splash"].IsString())
+            simdjson::dom::element splash;
+            std::string splashValue;
+            if (getJSONField(d, "splash", splash) && getJSONStringField(splash, "splash", splashValue))
             {
-                curRec.values["SPLASH"] = cit->value["splash"].GetString();
+                curRec.values["SPLASH"] = splashValue;
                 addKey("SPLASH");
             }
 

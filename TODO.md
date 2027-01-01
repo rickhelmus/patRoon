@@ -1,4 +1,4 @@
-- fix docs for \dots, j, delete(), MSLibrary specific pages, ...
+- fix docs for \dots, j, delete()
 - cleanup tests
 - keep algorithm in SQLite metadata?
 - is it necessary to store the column order as metadata?

@@ -171,27 +171,18 @@ convertMSLibraryCommon <- function(readFun, dbFile, prefCalcChemProps, neutralCh
     return(invisible(normalizePath(dbFile)))
 }
 
-#' Class to store MS library data with spectra on disk (SQLite)
-#'
-#' \code{\link{MSLibrary}} subclass that keeps the records metadata in memory but stores the spectra on disk in
-#' a SQLite file. Spectra are read on demand via the \code{spectra} method. Modifications to spectra are recorded in a
-#' treatment queue and applied lazily when the spectra are read; the underlying SQLite file is never modified.
-#'
-#' Such an object is obtained by first converting an MSP/JSON library to a SQLite file with
-#' \code{\link{convertMSLibrary}} and then loading it with \code{\link{loadMSLibrarySQLite}}.
-#'
-#' @param x,obj,object \code{MSLibrarySQLite} object to be accessed.
-#'
-#' @seealso \code{\link{MSLibrary}}, \code{\link{MSLibraryMem}}, \code{\link{convertMSLibrary}},
-#'   \code{\link{loadMSLibrarySQLite}}
+#' @details \code{MSLibrarySQLite} keeps the records metadata in memory but stores the spectra on disk in a SQLite file.
+#'   Spectra are read on demand via the \code{spectra} method. Modifications to spectra are recorded in a treatment
+#'   queue and applied lazily when the spectra are read; the underlying SQLite file is never modified. Such an object is
+#'   obtained by first converting an MSP/JSON library to a SQLite file with \code{\link{convertMSLibrary}} and then
+#'   loading it with \code{\link{loadMSLibrarySQLite}}.
 #'
 #' @param dbFile The path to the SQLite file holding the records metadata and spectra data.
-#' @param specQueue A \code{list} of queued spectrum treatments (functions) that are applied on the fly when spectra are
-#'   read.
+#' 
+#' @slot specQueue A \code{list} of queued spectrum treatments (functions) that are applied on the fly when spectra are
+#'   read (only \code{MSLibrarySQLite}).
 #'
-#' @templateVar class MSLibrarySQLite
-#' @template class-hierarchy
-#'
+#' @rdname MSLibrary-class
 #' @export
 MSLibrarySQLite <- setClass("MSLibrarySQLite", slots = c(dbFile = "character", specQueue = "list"),
                             contains = "MSLibrary")
@@ -204,6 +195,8 @@ setMethod("initialize", "MSLibrarySQLite", function(.Object, ...)
     return(.Object)
 })
 
+#' @rdname MSLibrary-class
+#' @export
 setMethod("spectra", "MSLibrarySQLite", function(obj, which = NULL)
 {
     ids <- if (is.null(which))
@@ -218,6 +211,8 @@ setMethod("spectra", "MSLibrarySQLite", function(obj, which = NULL)
     return(specs)
 })
 
+#' @rdname MSLibrary-class
+#' @export
 setMethod("delete", "MSLibrarySQLite", function(obj, i = NULL, j = NULL, ...)
 {
     if (!is.function(i))
@@ -274,8 +269,8 @@ setMethod("delete", "MSLibrarySQLite", function(obj, i = NULL, j = NULL, ...)
     return(obj)
 })
 
-#' @describeIn MSLibrary Merges two \code{MSLibrarySQLite} objects. The merged records and spectra are written to the
-#'   SQLite file given by \code{dbFile}. See the \code{\link{MSLibrary}} \code{merge} method for details.
+#' @rdname MSLibrary-class
+#' @export
 setMethod("merge", c("MSLibrarySQLite", "MSLibrarySQLite"), function(x, y, dbFile, overwrite = FALSE, chunkSize = 25000L, ...)
 {
     checkmate::assertFlag(overwrite)
@@ -389,12 +384,12 @@ convertMSLibrary <- function(file, algorithm, dbFile, overwrite = FALSE, parseCo
 #'
 #' Constructs a \code{\link{MSLibrarySQLite}} object from a SQLite file previously created by
 #' \code{\link{convertMSLibrary}}. The records metadata is read into memory while the spectra remain on disk and are
-#' read on demand. This is much faster than \code{\link{convertMSLibrary}} because the source file does not need to be
-#' re-parsed or re-curated.
+#' read on demand. This is much faster than other \code{\link{loadMSLibrary}} methods because the source file does not
+#' need to be re-parsed or re-curated.
 #'
 #' @param dbFile The path to a SQLite file created by \code{\link{convertMSLibrary}}.
 #'
-#' @return A \code{\link{MSLibrarySQLite}} object.
+#' @return An \code{\link{MSLibrarySQLite}} object containing the loaded library data.
 #'
 #' @seealso \code{\link{convertMSLibrary}}, \code{\link{MSLibrarySQLite}}
 #'

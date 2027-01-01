@@ -25,8 +25,6 @@ NULL
 #' @template class-hierarchy
 #'
 #' @references \insertRef{Wohlgemuth2016}{patRoon} \cr\cr \addCitations{Rcpp}
-#' 
-#' @seealso \code{\link{loadMSLibrary}}, \code{\link{MSLibraryMem}}, \code{\link{MSLibrarySQLite}}
 #'
 #' @export
 MSLibrary <- setClass("MSLibrary", slots = c(records = "data.table"),
@@ -42,6 +40,9 @@ setMethod("records", "MSLibrary", function(obj) obj@records)
 #'   loaded; use the \code{which} argument to selectively load only the requested records, which is more efficient
 #'   for backends that store spectra on disk.
 #'
+#'   The \code{\link{MSLibraryMem}} subclass returns spectra from memory, while \code{\link{MSLibrarySQLite}}
+#'   reads spectra from disk on demand.
+#'
 #' @param which \code{NULL} (default) to load all spectra, or a \code{character}/\code{numeric} vector selecting the
 #'   records (by \code{DB_ID} name or position) whose spectra should be loaded.
 #' @aliases spectra
@@ -56,7 +57,8 @@ setMethod("length", "MSLibrary", function(x) nrow(records(x)))
 #' @export
 setMethod("names", "MSLibrary", function(x) records(x)$DB_ID)
 
-#' @describeIn MSLibrary Shows summary information for this object.
+#' @describeIn MSLibrary Shows summary information for this object. Derived classes may extend the summary with
+#'   additional class-specific information.
 #' @export
 setMethod("show", "MSLibrary", function(object)
 {
@@ -100,9 +102,12 @@ setMethod("as.data.table", "MSLibrary", function(x)
     return(merge(records(x), allSpecs, by = "DB_ID"))
 })
 
-#' @templateVar where MSLibrary
-#' @templateVar what full records or spectra
-#' @template delete
+#' @describeIn MSLibrary Completely deletes specified full records or spectra.
+#'   The \code{\link{MSLibraryMem}} subclass deletes immediately from memory, while
+#'   \code{\link{MSLibrarySQLite}} queues peak-level deletions to be applied lazily when spectra are read.
+#'
+#' @return \code{delete} returns the object for which the specified data was removed.
+#'
 #' @export
 setMethod("delete", "MSLibrary", function(obj, i = NULL, j = NULL, ...) stop("VIRTUAL"))
 
@@ -462,8 +467,7 @@ setMethod("merge", c("MSLibrary", "MSLibrary"), function(x, y, ...)
 #' @param file A \code{character} string that specifies the the file path to the library.
 #' @param \dots Any parameters to be passed to the selected MS library loading algorithm.
 #'
-#' @return A \code{\link{MSLibrary}} object containing the loaded library data. See the documentation for the derived
-#'   classes for more information: \code{\link{MSLibraryMem}} and \code{\link{MSLibrarySQLite}}.
+#' @return An object derived from \code{\link{MSLibrary}} containing the loaded library data.
 #'
 #' @export
 loadMSLibrary <- function(file, algorithm, ...)

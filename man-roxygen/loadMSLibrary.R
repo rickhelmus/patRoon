@@ -62,8 +62,6 @@
 #'
 #'   }
 #'
-#' @return The loaded data is returned in an \code{\link{MSLibrary}} object.
-#'
 #' @seealso The \code{\link{MSLibrary}} documentation for various methods to post-process the data and
 #'   \code{\link{generateCompoundsLibrary}} for annotation of features with the library data.
 #'

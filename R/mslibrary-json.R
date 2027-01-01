@@ -29,6 +29,8 @@ NULL
 #'   
 #'   The record field names are converted to those used in \file{.msp} files.
 #'
+#' @return An \code{\link{MSLibraryMem}} object containing the loaded library data.
+#' 
 #' @export
 loadMSLibraryMoNAJSON <- function(file, prefCalcChemProps = TRUE, neutralChemProps = FALSE, potAdducts = TRUE,
                                   potAdductsLib = TRUE, absMzDev = defaultLim("mz", "narrow"), calcSPLASH = TRUE,

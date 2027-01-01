@@ -5,25 +5,18 @@
 #' @include mslibrary.R
 NULL
 
-#' Class to store MS library data fully in memory
-#'
-#' Concrete \code{\link{MSLibrary}} subclass that keeps both the records metadata and all
-#' spectra in memory. This is the class returned by \code{\link{loadMSLibraryMSP}} and
-#' \code{\link{loadMSLibraryMoNAJSON}}.
-#'
-#' @param x,obj,object \code{MSLibraryMem} object to be accessed.
-#'
-#' @seealso \code{\link{MSLibrary}}, \code{\link{MSLibrarySQLite}}
+#' @details \code{MSLibraryMem} keeps both the records metadata and all spectra in memory. This is the class returned by
+#'   \code{\link{loadMSLibraryMSP}} and \code{\link{loadMSLibraryMoNAJSON}}.
 #'
 #' @slot spectra A \code{list} with all (annotated) spectra. Each spectrum is stored in a \code{\link{data.table}}. Use
-#'   the \code{spectra} method for access.
+#'   the \code{spectra} method for access (only \code{MSLibraryMem}).
 #'
-#' @templateVar class MSLibraryMem
-#' @template class-hierarchy
-#'
+#' @rdname MSLibrary-class
 #' @export
 MSLibraryMem <- setClass("MSLibraryMem", slots = c(spectra = "list"), contains = "MSLibrary")
 
+#' @rdname MSLibrary-class
+#' @export
 setMethod("show", "MSLibraryMem", function(object)
 {
     callNextMethod()
@@ -42,6 +35,8 @@ setMethod("show", "MSLibraryMem", function(object)
     printf("Total annotated peaks: %d (%.2f%%)\n", totPeaksAnn, if (totPeaks > 0) totPeaksAnn * 100 / totPeaks else 0)
 })
 
+#' @rdname MSLibrary-class
+#' @export
 setMethod("spectra", "MSLibraryMem", function(obj, which = NULL)
 {
     if (is.null(which))
@@ -50,6 +45,8 @@ setMethod("spectra", "MSLibraryMem", function(obj, which = NULL)
     return(pruneList(obj@spectra[which]))
 })
 
+#' @rdname MSLibrary-class
+#' @export
 setMethod("delete", "MSLibraryMem", function(obj, i = NULL, j = NULL, ...)
 {
     if (!is.function(i))
@@ -106,8 +103,8 @@ setMethod("delete", "MSLibraryMem", function(obj, i = NULL, j = NULL, ...)
     return(obj)
 })
 
-#' @describeIn MSLibrary Merges two \code{MSLibraryMem} objects. See the \code{\link{MSLibrary}}
-#'   \code{merge} method for details.
+#' @rdname MSLibrary-class
+#' @export
 setMethod("merge", c("MSLibraryMem", "MSLibraryMem"), function(x, y, ...)
 {
     if (length(x) == 0)

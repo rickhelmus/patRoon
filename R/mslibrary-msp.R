@@ -31,6 +31,8 @@ NULL
 #'   comments or as a regular field, hence, to ensure that loaded data is most complete it is recommend to set
 #'   \code{parseComments=TRUE}.
 #'
+#' @return An \code{\link{MSLibraryMem}} object containing the loaded library data.
+#' 
 #' @note The mass spectrum parser currently only supports space separated entries (MSP formerly also allows other
 #'   formats).
 #'

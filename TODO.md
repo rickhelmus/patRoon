@@ -1,13 +1,11 @@
-- fix docs for \dots, j, delete()
 - cleanup tests
 - keep algorithm in SQLite metadata?
 - is it necessary to store the column order as metadata?
 - better name for convertMSLibrary()? - generateSQLiteLibrary()?
 - delete
-    - pass ... to i+j function
-    - doc that i and j can be functions, and ... are passed to both
     - NEWS/docs: i+j can be a function and other updates
 - SPLASH calculation: update docs (handbook?), NEWS, patRoonInst deps
+- final roxygen doc update
 
 
 ## general

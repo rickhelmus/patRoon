@@ -11,13 +11,24 @@ NULL
 #' Virtual base class to store of MS library data.
 #'
 #' @param x,obj,object \code{MSLibrary} object to be accessed.
+#' @param \dots For \code{delete}: passed to function specified for \code{i}/\code{j} (if they are functions).
 #'
-#' @seealso \code{\link{loadMSLibrary}}, \code{\link{MSLibraryMem}}, \code{\link{MSLibrarySQLite}}
+#'   For \code{[} and \code{merge}: unused.
+#'
+#' @seealso \code{\link{loadMSLibrary}}.
 #'
 #' @slot records A \code{\link{data.table}} with metadata for all records. Use the \code{records} method for access.
 #'
 #' @templateVar seli records
 #' @templateVar selOrderi names()
+#' @templateVar del TRUE
+#' @templateVar deli records
+#' @templateVar deliFun the records table (a \code{data.table})
+#' @templateVar delj peaks
+#' @templateVar deljtype numeric index (row) of the peak
+#' @templateVar delfwhat record
+#' @templateVar delfa the record name (DB_ID), the spectrum table (a \code{data.table})
+#' @templateVar delfr the peak indices (rows) to be removed (specified as an \code{integer} or \code{logical} vector)
 #' @templateVar dollarOpName record
 #' @template sub_sel_del-args
 #'
@@ -67,7 +78,6 @@ setMethod("show", "MSLibrary", function(object)
 })
 
 #' @describeIn MSLibrary Subset on records.
-#' @param \dots Unused.
 #' @export
 setMethod("[", c("MSLibrary", "ANY", "missing", "missing"), function(x, i, ...)
 {
@@ -440,7 +450,6 @@ setMethod("export", "MSLibrary", function(obj, type = "msp", out)
 #' spectra to, and processes the merge in chunks to reduce memory usage.
 #'
 #' @param y The \code{MSLibrary} to be merged with \code{x}.
-#' @param \dots Unused.
 #'
 #' @return \code{merge} returns a merged \code{MSLibrary} object.
 #'

@@ -14,16 +14,12 @@
 #' <% if (exists("optionalji")) fmt <- paste(fmt, optFmt) %>
 #' <% if (exists("optionalj")) fmt <- paste(fmt, "\\code{{j}} is optional.") %>
 #' 
-#' <% if (exists("del")) fmt <- paste0(fmt, "\\cr\\cr For \\code{{delete}}: The data to remove from. \\code{{i}} are the
-#' { deli } as numeric index, logical or character, \\code{{j}} the { delj } as { deljtype }. If either is
-#' \\code{{NULL}} then data for all is removed. \\code{{j}} may also be a function: it will be called for each { delfwhat },
-#' with { delfa } and any other arguments passed as \\code{{\\dots}} to \\code{{delete}}. The return value of this
-#' function specifies { delfr }.") %>
+#' <% if (exists("del")) fmt <- paste0(fmt, "\\cr\\cr For \\code{{delete}}: The data to remove from. \\code{{i}} are the { deli } as numeric index, logical or character", if (exists("deliFun")) ", or a function" else "", ", \\code{{j}} the { delj } as { deljtype }. If either is \\code{{NULL}} then data for all is removed. ", if (exists("deliFun")) "\\code{{i}} may also be a function: it will be called with { deliFun } and any other arguments passed as \\code{{...}} to \\code{{delete}}. The return value specifies which { deli } to remove. " else "", "\\code{{j}} may also be a function: it will be called for each { delfwhat }, with { delfa } and any other arguments passed as \\code{{...}} to \\code{{delete}}. The return value specifies { delfr }.") %>
 #'
 #' <% vars <- if (exists("selj") || exists("del")) "i,j" else "i" %>
 #' <% allsel <- if (exists("selj")) paste(seli, selj, sep = "/") else seli %>
 #' <% allSelOrder <- if (exists("selOrderj")) paste(selOrderi, selOrderj, sep = "/") else selOrderi %>
 #' 
-#' <%=glue::glue(fmt, vars = vars, ops = ops, selj = selj, sel = allsel, selOrder = allSelOrder, delj = delj, delfa1 = delfa1, delfa2 = delfa2, delfr = delfr) %>
+#' <%=glue::glue(fmt, vars = vars, ops = ops, selj = selj, sel = allsel, selOrder = allSelOrder, deli = deli, delj = delj, deljtype = deljtype, delfwhat = delfwhat, delfa = delfa, delfr = delfr, deliFun = deliFun) %>
 #' 
 #' <%=if (exists("dollarOpName")) glue::glue("@param name The { name } name (partially matched).", name = dollarOpName) %>

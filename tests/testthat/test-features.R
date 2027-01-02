@@ -60,14 +60,14 @@ OpenMSFTable <- function(ff) sapply(featureTable(ff), function(fts) fts[, -"ID"]
 SIRFTable <- function(ff) sapply(featureTable(ff), function(fts) fts[, -c("ID", "SIRAlignedFeatureID")], simplify = FALSE)
 
 test_that("verify feature finder output", {
-    expect_known_val(OpenMSFTable(ffOpenMS), "ff-openms", tolerance = 1E-5) # increased tolerance value for win/lin deviations
-    # expect_known_val(featureTable(ffXCMS), "ff-xcms")
-    expect_known_val(featureTable(ffXCMS3), "ff-xcms3")
-    expect_known_val(featureTable(ffEP), "ff-envipick")
-    expect_known_val(featureTable(ffKPIC2), "ff-kpic2")
-    expect_known_val(SIRFTable(ffSIRIUS), "ff-sirius")
+    expect_snapshot_val(OpenMSFTable(ffOpenMS), "ff-openms", tolerance = 1E-5) # increased tolerance value for win/lin deviations
+    # expect_snapshot_val(featureTable(ffXCMS), "ff-xcms")
+    expect_snapshot_val(featureTable(ffXCMS3), "ff-xcms3")
+    expect_snapshot_val(featureTable(ffEP), "ff-envipick")
+    expect_snapshot_val(featureTable(ffKPIC2), "ff-kpic2")
+    expect_snapshot_val(SIRFTable(ffSIRIUS), "ff-sirius")
     
-    expect_known_val(OpenMSFTable(ffOpenMSQ), "ff-openms-qual")
+    expect_snapshot_val(OpenMSFTable(ffOpenMSQ), "ff-openms-qual")
     
     # extraOpts
     expect_equal(OpenMSFTable(ffOpenMS),
@@ -77,43 +77,43 @@ test_that("verify feature finder output", {
     expect_equal(ffSIRIUS, ffSIRIUSImp)
     
     skip_if_not(doDATests())
-    expect_known_val(featureTable(ffDA), "ff-DA")
+    expect_snapshot_val(featureTable(ffDA), "ff-DA")
 })
 
 test_that("verify show output", {
-    expect_known_show(ffOpenMS, "ff-show-openms")
-    # expect_known_show(ffXCMS, "ff-show-xcms")
-    expect_known_show(ffXCMS3, "ff-show-xcms3")
-    expect_known_show(ffEP, "ff-show-envipick")
-    expect_known_show(ffKPIC2, "ff-show-kpic2")
-    expect_known_show(ffSIRIUS, "ff-show-sirius")
+    expect_snapshot_show(ffOpenMS, "ff-show-openms")
+    # expect_snapshot_show(ffXCMS, "ff-show-xcms")
+    expect_snapshot_show(ffXCMS3, "ff-show-xcms3")
+    expect_snapshot_show(ffEP, "ff-show-envipick")
+    expect_snapshot_show(ffKPIC2, "ff-show-kpic2")
+    expect_snapshot_show(ffSIRIUS, "ff-show-sirius")
 
-    expect_known_show(ffOpenMSQ, "ff-show-openms-qual")
+    expect_snapshot_show(ffOpenMSQ, "ff-show-openms-qual")
     
     skip_if_not(doDATests())
-    expect_known_show(ffDA, "ff-DA")
+    expect_snapshot_show(ffDA, "ff-DA")
 })
 
 test_that("piek", {
-    expect_known_val(featureTable(ffPiekBins), "ff-piek-bins")
-    expect_known_val(featureTable(ffPiekSusp), "ff-piek-suspects")
-    expect_known_val(featureTable(ffPiekMS2), "ff-piek-ms2")
-    expect_known_val(featureTable(ffPiekMS2OpenMS), "ff-piek-ms2-openms")
-    expect_known_val(featureTable(ffPiekMS2XCMS3), "ff-piek-ms2-xcms3")
-    expect_known_val(featureTable(ffPiekMS2EP), "ff-piek-ms2-envipick")
-    expect_known_show(ffPiekBinsIMS, "ff-show-piek-bins-ims")
-    expect_known_show(ffPiekSuspIMS, "ff-show-piek-suspects-ims")
-    expect_known_show(ffPiekMS2IMS, "ff-show-piek-ms2-ims")
+    expect_snapshot_val(featureTable(ffPiekBins), "ff-piek-bins")
+    expect_snapshot_val(featureTable(ffPiekSusp), "ff-piek-suspects")
+    expect_snapshot_val(featureTable(ffPiekMS2), "ff-piek-ms2")
+    expect_snapshot_val(featureTable(ffPiekMS2OpenMS), "ff-piek-ms2-openms")
+    expect_snapshot_val(featureTable(ffPiekMS2XCMS3), "ff-piek-ms2-xcms3")
+    expect_snapshot_val(featureTable(ffPiekMS2EP), "ff-piek-ms2-envipick")
+    expect_snapshot_show(ffPiekBinsIMS, "ff-show-piek-bins-ims")
+    expect_snapshot_show(ffPiekSuspIMS, "ff-show-piek-suspects-ims")
+    expect_snapshot_show(ffPiekMS2IMS, "ff-show-piek-ms2-ims")
     
-    expect_known_show(ffPiekBins, "ff-show-piek-bins")
-    expect_known_show(ffPiekSusp, "ff-show-piek-suspects")
-    expect_known_show(ffPiekMS2, "ff-show-piek-ms2")
-    expect_known_show(ffPiekMS2OpenMS, "ff-show-piek-ms2-openms")
-    expect_known_show(ffPiekMS2XCMS3, "ff-show-piek-ms2-xcms3")
-    expect_known_show(ffPiekMS2EP, "ff-show-piek-ms2-envipick")
-    expect_known_val(featureTable(ffPiekBinsIMS), "ff-piek-bins-ims")
-    expect_known_val(featureTable(ffPiekSuspIMS), "ff-piek-suspects-ims")
-    expect_known_val(featureTable(ffPiekMS2IMS), "ff-piek-ms2-ims")
+    expect_snapshot_show(ffPiekBins, "ff-show-piek-bins")
+    expect_snapshot_show(ffPiekSusp, "ff-show-piek-suspects")
+    expect_snapshot_show(ffPiekMS2, "ff-show-piek-ms2")
+    expect_snapshot_show(ffPiekMS2OpenMS, "ff-show-piek-ms2-openms")
+    expect_snapshot_show(ffPiekMS2XCMS3, "ff-show-piek-ms2-xcms3")
+    expect_snapshot_show(ffPiekMS2EP, "ff-show-piek-ms2-envipick")
+    expect_snapshot_val(featureTable(ffPiekBinsIMS), "ff-piek-bins-ims")
+    expect_snapshot_val(featureTable(ffPiekSuspIMS), "ff-piek-suspects-ims")
+    expect_snapshot_val(featureTable(ffPiekMS2IMS), "ff-piek-ms2-ims")
     
     expect_range(as.data.table(ffPiekBins)$mz, c(200, 300+0.02)) # +0.02: bin width
     expect_lte(length(ffPiekSusp), nrow(patRoonData::suspectsPos))
@@ -219,12 +219,10 @@ test_that("delete and filter", {
     expect_true(all(ffOpenMSQFNTab[[names(qr)[1]]] < qr[[c(1, 1)]] | ffOpenMSQFNTab[[names(qr)[1]]] > qr[[c(1, 2)]]))
     expect_true(all(ffOpenMSQFNTab[[names(qr)[2]]] < qr[[c(2, 1)]] | ffOpenMSQFNTab[[names(qr)[2]]] > qr[[c(2, 2)]]))
     
-    expect_known_show(filter(ffOpenMS, absMinIntensity = 500, retentionRange = c(120, Inf),
-                             mzRange = c(100, 400)),
-                      "ff-combi")
-    expect_known_show(filter(ffOpenMS, absMinIntensity = 500, retentionRange = c(120, Inf),
-                             mzRange = c(100, 400), negate = TRUE),
-                      "ff-combi-neg")
+    expect_snapshot_show(filter(ffOpenMS, absMinIntensity = 500, retentionRange = c(120, Inf),
+                             mzRange = c(100, 400)), "ff-combi")
+    expect_snapshot_show(filter(ffOpenMS, absMinIntensity = 500, retentionRange = c(120, Inf),
+                             mzRange = c(100, 400), negate = TRUE), "ff-combi-neg")
     expect_length(filter(ffEmpty, absMinIntensity = 500, retentionRange = c(120, Inf),
                          mzRange = c(100, 400)), 0)
     
@@ -260,12 +258,12 @@ test_that("XCMS conversion", {
     expect_equal(nrow(xcms::peaks(XCMSImpKPIC2)), length(ffKPIC2))
     expect_equal(nrow(xcms::peaks(XCMSImpSIRIUS)), length(ffSIRIUS))
     
-    # expect_known_val(xcms::peaks(XCMSImpXCMS), "ff-xcms_import_xcms")
-    expect_known_val(xcms::peaks(XCMSImpXCMS3), "ff-xcms_import_xcms3")
-    expect_known_val(xcms::peaks(XCMSImpOpenMS), "ff-xcms_import_openms")
-    expect_known_val(xcms::peaks(XCMSImpEP), "ff-xcms_import_ep")
-    expect_known_val(xcms::peaks(XCMSImpKPIC2), "ff-xcms_import_kpic2")
-    expect_known_val(xcms::peaks(XCMSImpSIRIUS), "ff-xcms_import_sirius")
+    # expect_snapshot_val(xcms::peaks(XCMSImpXCMS), "ff-xcms_import_xcms")
+    expect_snapshot_val(xcms::peaks(XCMSImpXCMS3), "ff-xcms_import_xcms3")
+    expect_snapshot_val(xcms::peaks(XCMSImpOpenMS), "ff-xcms_import_openms")
+    expect_snapshot_val(xcms::peaks(XCMSImpEP), "ff-xcms_import_ep")
+    expect_snapshot_val(xcms::peaks(XCMSImpKPIC2), "ff-xcms_import_kpic2")
+    expect_snapshot_val(xcms::peaks(XCMSImpSIRIUS), "ff-xcms_import_sirius")
     
     # expect_equal(featMZs(importFeatures(XCMSImpXCMS, "xcms", anaInfoOne)), featMZs(ffXCMS))
     expect_equal(featMZs(importFeatures(XCMSImpXCMS3, "xcms", anaInfoOne)), featMZs(ffXCMS3))
@@ -291,12 +289,12 @@ test_that("XCMS3 conversion", {
     expect_equal(nrow(xcms::chromPeaks(XCMS3ImpKPIC2)), length(ffKPIC2))
     expect_equal(nrow(xcms::chromPeaks(XCMS3ImpSIRIUS)), length(ffSIRIUS))
     
-    # expect_known_val(xcms::chromPeaks(XCMS3ImpXCMS), "ff-xcms3_import_xcms")
-    expect_known_val(xcms::chromPeaks(XCMS3ImpXCMS3), "ff-xcms3_import_xcms3")
-    expect_known_val(xcms::chromPeaks(XCMS3ImpOpenMS), "ff-xcms3_import_openms")
-    expect_known_val(xcms::chromPeaks(XCMS3ImpEP), "ff-xcms3_import_ep")
-    expect_known_val(xcms::chromPeaks(XCMS3ImpKPIC2), "ff-xcms3_import_kpic2")
-    expect_known_val(xcms::chromPeaks(XCMS3ImpSIRIUS), "ff-xcms3_import_sirius")
+    # expect_snapshot_val(xcms::chromPeaks(XCMS3ImpXCMS), "ff-xcms3_import_xcms")
+    expect_snapshot_val(xcms::chromPeaks(XCMS3ImpXCMS3), "ff-xcms3_import_xcms3")
+    expect_snapshot_val(xcms::chromPeaks(XCMS3ImpOpenMS), "ff-xcms3_import_openms")
+    expect_snapshot_val(xcms::chromPeaks(XCMS3ImpEP), "ff-xcms3_import_ep")
+    expect_snapshot_val(xcms::chromPeaks(XCMS3ImpKPIC2), "ff-xcms3_import_kpic2")
+    expect_snapshot_val(xcms::chromPeaks(XCMS3ImpSIRIUS), "ff-xcms3_import_sirius")
     
     # expect_equal(featMZs(importFeatures(XCMS3ImpXCMS, "xcms3", anaInfoOne)), featMZs(ffXCMS))
     expect_equal(featMZs(importFeatures(XCMS3ImpXCMS3, "xcms3", anaInfoOne)), featMZs(ffXCMS3))

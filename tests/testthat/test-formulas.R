@@ -47,8 +47,8 @@ if (FALSE && doDATests())
 }
 
 test_that("verify formula generation", {
-    expect_known_val(formsGF, "formulas-gf")
-    expect_known_val(formsGFCF, "formulas-gf_cf")
+    expect_snapshot_val(formsGF, "formulas-gf")
+    expect_snapshot_val(formsGFCF, "formulas-gf_cf")
     expect_length(formsGFEmpty, 0)
     expect_length(formsGFEmptyPL, 0)
     expect_length(formsGFEmptyPLMS, 0)
@@ -58,27 +58,27 @@ test_that("verify formula generation", {
               length(formsGFCF))
 
     skip_if_not(doSIRIUS)
-    expect_known_val(formsSIR, "formulas-sir")
+    expect_snapshot_val(formsSIR, "formulas-sir")
     expect_length(formsSIREmpty, 0)
     expect_length(formsSIREmptyPL, 0)
     expect_length(formsSIREmptyPLMS, 0)
-    expect_known_val(formsSIRFPs, "formulas-sir-fps")
+    expect_snapshot_val(formsSIRFPs, "formulas-sir-fps")
 })
 
 test_that("verify formula show output", {
-    expect_known_show(formsGF, "formulas-gf")
-    expect_known_show(formsGFCF, "formulas-gf_cf")
+    expect_snapshot_show(formsGF, "formulas-gf")
+    expect_snapshot_show(formsGFCF, "formulas-gf_cf")
     skip_if_not(doSIRIUS)
-    expect_known_show(formsSIR, "formulas-sir")
-    expect_known_show(formsSIRFPs, "formulas-sir-fps")
+    expect_snapshot_show(formsSIR, "formulas-sir")
+    expect_snapshot_show(formsSIRFPs, "formulas-sir-fps")
 })
 
 # extra separate block: can't have >1 skip statements...
 test_that("verify DA formula generation", {
     # disabled: deprecated
     skip_if_not(doDATests() && FALSE)
-    expect_known_val(formsDA, "formulas-DA")
-    expect_known_show(formsDA, "formulas-DA")
+    expect_snapshot_val(formsDA, "formulas-DA")
+    expect_snapshot_show(formsDA, "formulas-DA")
 })
 
 test_that("basic subsetting", {
@@ -228,8 +228,8 @@ test_that("consensus works", {
     expect_length(doFormCons(formsGF, formsGFEmpty, MSPeakLists = plists), length(formsGF))
 
     skip_if_not(doSIRIUS)
-    expect_known_val(fCons, "formulas-cons")
-    expect_known_show(fCons, "formulas-cons")
+    expect_snapshot_val(fCons, "formulas-cons")
+    expect_snapshot_show(fCons, "formulas-cons")
     expect_setequal(groupNames(doFormCons(formsGF, formsSIR, MSPeakLists = plists)),
                     union(groupNames(formsGF), groupNames(formsSIR)))
     expect_lt(length(doFormCons(formsGF, formsSIR, MSPeakLists = plists, relMinAbundance = 1)), length(fCons))

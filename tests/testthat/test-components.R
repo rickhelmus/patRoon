@@ -43,21 +43,21 @@ compsEmpty2 <- componentsSet(algorithm = "none2", componentInfo = data.table())
 test_that("components generation works", {
     # For RC/CAM: don't store their internal objects as they contain irreproducible file names
     # For RC: don't check attributes as they seem irreproducible
-    expect_known_val(list(componentTable(compsRC), componentInfo(compsRC)), "components-rc",
+    expect_snapshot_val(list(componentTable(compsRC), componentInfo(compsRC)), "components-rc",
                        ignore_attr = TRUE, tolerance = 0.00001)
-    expect_known_val(list(componentTable(compsCAM), componentInfo(compsCAM)), "components-cam")
+    expect_snapshot_val(list(componentTable(compsCAM), componentInfo(compsCAM)), "components-cam")
     # BUG: testthat suddenly cannot compare distance matrices, so use ADT for reference
-    expect_known_val(compsInt, "components-int")
-    expect_known_val(compsSpec, "components-spec")
-    expect_known_val(compsOpenMS, "components-om")
-    expect_known_val(list(componentTable(compsNet), componentInfo(compsNet)), "components-net")
-    expect_known_val(list(componentTable(compsNetCos), componentInfo(compsNetCos)), "components-net-cos")
-    expect_known_val(list(componentTable(compsNetCliques), componentInfo(compsNetCliques)), "components-net-cliques")
-    expect_known_val(list(componentTable(compsNetHCS), componentInfo(compsNetHCS)), "components-net-hcs")
-    expect_known_val(list(componentTable(compsNetHclust), componentInfo(compsNetHclust)), "components-net-hclust")
+    expect_snapshot_val(compsInt, "components-int")
+    expect_snapshot_val(compsSpec, "components-spec")
+    expect_snapshot_val(compsOpenMS, "components-om")
+    expect_snapshot_val(list(componentTable(compsNet), componentInfo(compsNet)), "components-net")
+    expect_snapshot_val(list(componentTable(compsNetCos), componentInfo(compsNetCos)), "components-net-cos")
+    expect_snapshot_val(list(componentTable(compsNetCliques), componentInfo(compsNetCliques)), "components-net-cliques")
+    expect_snapshot_val(list(componentTable(compsNetHCS), componentInfo(compsNetHCS)), "components-net-hcs")
+    expect_snapshot_val(list(componentTable(compsNetHclust), componentInfo(compsNetHclust)), "components-net-hclust")
     # UNDONE: disabled until nontarget package comes back
-    # expect_known_val(list(componentTable(compsNetNT), componentInfo(compsNetNT)), "components-net-nt")
-    expect_known_val(list(componentTable(compsNetMSPL), componentInfo(compsNetMSPL)), "components-net-mspl")
+    # expect_snapshot_val(list(componentTable(compsNetNT), componentInfo(compsNetNT)), "components-net-nt")
+    expect_snapshot_val(list(componentTable(compsNetMSPL), componentInfo(compsNetMSPL)), "components-net-mspl")
     expect_length(compsEmpty, 0)
     expect_length(generateComponents(fGroupsEmpty, "ramclustr"), 0)
     expect_length(generateComponents(fGroupsEmpty, "camera"), 0)
@@ -73,21 +73,21 @@ test_that("components generation works", {
     expect_equal(min(componentInfo(compsOpenMSMS)$size), 3)
     
     # NOTE: can't compare cliqueMS data as it has environments in them that change
-    expect_known_val(list(componentTable(compsClMS), componentInfo(compsClMS)), "components-cm")
+    expect_snapshot_val(list(componentTable(compsClMS), componentInfo(compsClMS)), "components-cm")
 
     expect_lt(min(as.data.table(compsClMSNoAB)$adduct_abundance, na.rm = TRUE),
               min(as.data.table(compsClMS)$adduct_abundance, na.rm = TRUE))
 })
 
 test_that("verify components show", {
-    expect_known_show(compsRC, "components-rc")
-    expect_known_show(compsCAM, "components-cam")
-    expect_known_show(compsInt, "components-int")
-    expect_known_show(compsSpec, "components-spec")
-    expect_known_show(compsOpenMS, "components-om")
-    expect_known_show(compsNet, "components-net")
+    expect_snapshot_show(compsRC, "components-rc")
+    expect_snapshot_show(compsCAM, "components-cam")
+    expect_snapshot_show(compsInt, "components-int")
+    expect_snapshot_show(compsSpec, "components-spec")
+    expect_snapshot_show(compsOpenMS, "components-om")
+    expect_snapshot_show(compsNet, "components-net")
     
-    expect_known_show(compsClMS, "components-cm")
+    expect_snapshot_show(compsClMS, "components-cm")
 })
 
 test_that("basic subsetting", {

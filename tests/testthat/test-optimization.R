@@ -62,39 +62,39 @@ expInfoPrepForComp <- function(...)
 }
 
 test_that("verify feature optimization output", {
-    expect_known_val(expInfoPrepForComp(ffOptOpenMS, 1, 1), "ff-opt-oms")
-    # expect_known_show(ffOptOpenMS, "ff-opt-oms-show")
+    expect_snapshot_val(expInfoPrepForComp(ffOptOpenMS, 1, 1), "ff-opt-oms")
+    # expect_snapshot_show(ffOptOpenMS, "ff-opt-oms-show")
 
-    # expect_known_val(expInfoPrepForComp(ffOptXCMS, 1, 1), "ff-opt-xcms")
-    # expect_known_show(ffOptXCMS, "ff-opt-xcms-show")
+    # expect_snapshot_val(expInfoPrepForComp(ffOptXCMS, 1, 1), "ff-opt-xcms")
+    # expect_snapshot_show(ffOptXCMS, "ff-opt-xcms-show")
 
     expect_length(ffOptEmpty, 1)
 
     skip_if(utils::packageVersion("xcms") < "3.10") # output changed a little with 3.10
-    expect_known_val(expInfoPrepForComp(ffOptXCMS3, 1, 1), "ff-opt-xcms3")
-    # expect_known_show(ffOptXCMS3, "ff-opt-xcms3-show")
+    expect_snapshot_val(expInfoPrepForComp(ffOptXCMS3, 1, 1), "ff-opt-xcms3")
+    # expect_snapshot_show(ffOptXCMS3, "ff-opt-xcms3-show")
     
     # disabling parallelization slightly changes the output, as this is only for coverage testing we simply skip this check
     skip_if(!doPar)
-    expect_known_val(expInfoPrepForComp(ffOptKPIC2, 1, 1), "ff-opt-kpic2")    
-    expect_known_val(expInfoPrepForComp(ffOptEnviPick, 1, 1), "ff-opt-ep")
-    # expect_known_show(ffOptEnviPick, "ff-opt-ep-show")
+    expect_snapshot_val(expInfoPrepForComp(ffOptKPIC2, 1, 1), "ff-opt-kpic2")    
+    expect_snapshot_val(expInfoPrepForComp(ffOptEnviPick, 1, 1), "ff-opt-ep")
+    # expect_snapshot_show(ffOptEnviPick, "ff-opt-ep-show")
 })
 
 test_that("verify feature group optimization output", {
-    expect_known_val(expInfoPrepForComp(fgOptOpenMS, 1, 1), "fg-opt-oms")
-    # expect_known_show(fgOptOpenMS, "fg-opt-oms-show")
+    expect_snapshot_val(expInfoPrepForComp(fgOptOpenMS, 1, 1), "fg-opt-oms")
+    # expect_snapshot_show(fgOptOpenMS, "fg-opt-oms-show")
 
-    # expect_known_val(expInfoPrepForComp(fgOptXCMS, 1, 1), "fg-opt-xcms")
-    # expect_known_show(fgOptXCMS, "fg-opt-xcms-show")
+    # expect_snapshot_val(expInfoPrepForComp(fgOptXCMS, 1, 1), "fg-opt-xcms")
+    # expect_snapshot_show(fgOptXCMS, "fg-opt-xcms-show")
     
     skip_if(utils::packageVersion("xcms") < "4.2") # output changed a little
-    expect_known_val(expInfoPrepForComp(fgOptXCMS3, 1, 1), "fg-opt-xcms3")
-    # expect_known_show(fgOptXCMS3, "fg-opt-xcms3-show")
+    expect_snapshot_val(expInfoPrepForComp(fgOptXCMS3, 1, 1), "fg-opt-xcms3")
+    # expect_snapshot_show(fgOptXCMS3, "fg-opt-xcms3-show")
     
     # disabling parallelization slightly changes the output, as this is only for coverage testing we simply skip this check
     skip_if(!doPar)
-    expect_known_val(expInfoPrepForComp(fgOptKPIC2, 1, 1), "fg-opt-kpic2")
+    expect_snapshot_val(expInfoPrepForComp(fgOptKPIC2, 1, 1), "fg-opt-kpic2")
 })
 
 test_that("default param generators", {

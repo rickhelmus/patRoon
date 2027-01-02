@@ -35,7 +35,7 @@ plistsNoIM@setObjects <- lapply(setObjects(plistsNoIM), function(so) { so@metada
 plistsNoIM@analysisInfo <- data.table() # remove as it is system dependent
 
 test_that("verify generation of MS peak lists", {
-    expect_known_val(plistsNoIM, "plists", tolerance = 1E-7)
+    expect_snapshot_val(plistsNoIM, "plists", tolerance = 1E-7)
     
     plistsTM <- generateMSPeakLists(fGroups, topMost = 1)
     # check if there are at most one feature is used per feature group
@@ -52,17 +52,17 @@ test_that("verify generation of MS peak lists", {
 
     # disabled: deprecated
     skip_if_not(doDATests() && FALSE)
-    expect_known_val(plistsDA, "plists-DA")
-    expect_known_val(plistsDAFMF, "plists-DAFMF")
+    expect_snapshot_val(plistsDA, "plists-DA")
+    expect_snapshot_val(plistsDAFMF, "plists-DAFMF")
 })
 
 test_that("verify show output", {
-    expect_known_show(plists, "plists")
+    expect_snapshot_show(plists, "plists")
 
     # disabled: deprecated
     skip_if_not(doDATests() && FALSE)
-    expect_known_show(plistsDA, "plists-DA")
-    expect_known_show(plistsDAFMF, "plists-DAFMF")
+    expect_snapshot_show(plistsDA, "plists-DA")
+    expect_snapshot_show(plistsDAFMF, "plists-DAFMF")
 })
 
 checkIntLimit <- function(plists, relative, doMin, doMSMS, plistsOrig = NULL)
@@ -529,7 +529,7 @@ doGetBG <- function(ai = getTestAnaInfoNS()[getTestAnaInfoNS()$replicate == "sol
 }
 bg <- doGetBG()
 test_that("BG MSMS", {
-    expect_known_val(bg, "bg-msms", tolerance = 1E-7)
+    expect_snapshot_val(bg, "bg-msms", tolerance = 1E-7)
     checkmate::expect_data_table(bg, any.missing = FALSE)
     checkmate::expect_names(names(bg), must.include = c("mz", "intensity", "abundance_rel_ana", "abundance_abs_ana", 
                                                         "abundance_rel_spec", "abundance_abs_spec"))

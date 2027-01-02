@@ -17,10 +17,10 @@ loadMSPFileWithoutField <- function(field, ...)
 }
 
 test_that("verify library loading", {
-    expect_known_val(mslibraryMSP, "mslibrary-msp")
-    expect_known_val(mslibraryJSON, "mslibrary-json")
-    expect_known_show(mslibraryMSP, "mslibrary-msp")
-    expect_known_show(mslibraryJSON, "mslibrary-json")
+    expect_snapshot_val(mslibraryMSP, "mslibrary-msp")
+    expect_snapshot_val(mslibraryJSON, "mslibrary-json")
+    expect_snapshot_show(mslibraryMSP, "mslibrary-msp")
+    expect_snapshot_show(mslibraryJSON, "mslibrary-json")
 
     expect_length(loadMSLibrary(emptyFile, "msp"), 0)
     expect_length(loadMSLibrary(emptyFile, "json"), 0)

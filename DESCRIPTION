@@ -126,7 +126,7 @@ Suggests:
     KPIC,
     MetaClean,
     MetaCleanData,
-    testthat,
+    testthat (>= 3.3.0),
     rlang,
     vdiffr,
     patRoonData,

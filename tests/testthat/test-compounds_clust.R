@@ -20,13 +20,13 @@ if (hasMetfrag)
 test_that("verify compound cluster generation", {
     skip_if_not(hasMetfrag)
 
-    expect_known_val(compsClust, "compounds-clust")
-    expect_known_show(compsClust, "compounds-clust")
+    expect_snapshot_val(compsClust, "compounds-clust")
+    expect_snapshot_show(compsClust, "compounds-clust")
     # should have clusters for same number of feature groups with compounds
     expect_length(clusters(compsClust), length(annotations(compounds)))
 
     expect_length(compsClustEmpty, 0)
-    expect_known_show(compsClustEmpty, "compounds-clust-empty")
+    expect_snapshot_show(compsClustEmpty, "compounds-clust-empty")
 })
 
 test_that("basic subsetting", {

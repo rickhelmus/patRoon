@@ -37,8 +37,8 @@ fgAMEmpty <- doAssignMobs(fgIMSEmpty)
 fgOpenMSEmptyQ <- calculatePeakQualities(fgOpenMSEmpty)
 
 test_that("verify feature grouping output", {
-    expect_known_val(groupTable(fgOpenMS), "fg-openms")
-    expect_known_val(groupTable(fgXCMS), "fg-xcms")
+    expect_snapshot_val(groupTable(fgOpenMS), "fg-openms")
+    expect_snapshot_val(groupTable(fgXCMS), "fg-xcms")
     
     # extraOpts
     expect_equal(groupTable(fgOpenMS),
@@ -52,25 +52,25 @@ test_that("verify feature grouping output", {
     expect_equal(groupFeatures(fList, "greedy", scoreWeights = c(retention = 100, mz = 1, mobility = 1, intensity = 1)),
                  groupFeatures(fList, "greedy", scoreWeights = c(retention = 100)))
     
-    expect_known_val(groupTable(fgXCMS3), "fg-xcms3")
-    expect_known_val(groupTable(fgKPIC2), "fg-kpic2")
-    expect_known_val(groupTable(fgGreedy), "fg-greedy")
-    expect_known_val(groupTable(fgSIRIUS), "fg-sirius")
-    expect_known_val(groupTable(fgAMInt), "fg-am")
-    expect_known_val(groupTable(fgOpenMSQ), "fg-openms-qual")
+    expect_snapshot_val(groupTable(fgXCMS3), "fg-xcms3")
+    expect_snapshot_val(groupTable(fgKPIC2), "fg-kpic2")
+    expect_snapshot_val(groupTable(fgGreedy), "fg-greedy")
+    expect_snapshot_val(groupTable(fgSIRIUS), "fg-sirius")
+    expect_snapshot_val(groupTable(fgAMInt), "fg-am")
+    expect_snapshot_val(groupTable(fgOpenMSQ), "fg-openms-qual")
     
     expect_equal(fgSIRIUS, fgSIRIUSImp)
 })
 
 test_that("verify show output", {
-    expect_known_show(fgOpenMS, "fg-show-openms")
-    expect_known_show(fgXCMS, "fg-show-xcms")
-    expect_known_show(fgXCMS3, "fg-show-xcms3")
-    expect_known_show(fgKPIC2, "fg-show-kpic2")
-    expect_known_show(fgGreedy, "fg-show-greedy")
-    expect_known_show(fgSIRIUS, "fg-show-sirius")
-    expect_known_show(fgAMInt, "fg-show-am")
-    expect_known_show(fgOpenMSQ, "fg-show-openms-qual")
+    expect_snapshot_show(fgOpenMS, "fg-show-openms")
+    expect_snapshot_show(fgXCMS, "fg-show-xcms")
+    expect_snapshot_show(fgXCMS3, "fg-show-xcms3")
+    expect_snapshot_show(fgKPIC2, "fg-show-kpic2")
+    expect_snapshot_show(fgGreedy, "fg-show-greedy")
+    expect_snapshot_show(fgSIRIUS, "fg-show-sirius")
+    expect_snapshot_show(fgAMInt, "fg-show-am")
+    expect_snapshot_show(fgOpenMSQ, "fg-show-openms-qual")
 })
 
 test_that("assignMobilities", {
@@ -185,12 +185,12 @@ test_that("XCMS conversion", {
     expect_equal(nrow(xcms::groups(XCMSImpGreedy)), length(getExpFG(fgGreedy)))
     expect_equal(nrow(xcms::groups(XCMSImpSIRIUS)), length(getExpFG(fgSIRIUS)))
     
-    expect_known_val(xcms::groups(XCMSImpXCMS), "fg-xcms_import_xcms")
-    expect_known_val(xcms::groups(XCMSImpXCMS3), "fg-xcms_import_xcms3")
-    expect_known_val(xcms::groups(XCMSImpOpenMS), "fg-xcms_import_openms")
-    expect_known_val(xcms::groups(XCMSImpKPIC2), "fg-xcms_import_kpic2")
-    expect_known_val(xcms::groups(XCMSImpGreedy), "fg-xcms_import_greedy")
-    expect_known_val(xcms::groups(XCMSImpSIRIUS), "fg-xcms_import_sirius")
+    expect_snapshot_val(xcms::groups(XCMSImpXCMS), "fg-xcms_import_xcms")
+    expect_snapshot_val(xcms::groups(XCMSImpXCMS3), "fg-xcms_import_xcms3")
+    expect_snapshot_val(xcms::groups(XCMSImpOpenMS), "fg-xcms_import_openms")
+    expect_snapshot_val(xcms::groups(XCMSImpKPIC2), "fg-xcms_import_kpic2")
+    expect_snapshot_val(xcms::groups(XCMSImpGreedy), "fg-xcms_import_greedy")
+    expect_snapshot_val(xcms::groups(XCMSImpSIRIUS), "fg-xcms_import_sirius")
     
     expect_equal(unname(groupTable(importFeatureGroups(XCMSImpXCMS, "xcms", getExpAnaInfo()))),
                  unname(groupTable(getExpFG(fgXCMS))))
@@ -224,13 +224,12 @@ test_that("XCMS3 conversion", {
     expect_equal(nrow(xcms::featureDefinitions(XCMS3ImpGreedy)), length(getExpFG(fgGreedy)))
     expect_equal(nrow(xcms::featureDefinitions(XCMS3ImpSIRIUS)), length(getExpFG(fgSIRIUS)))
     
-    expect_known_val(xcms::featureDefinitions(XCMS3ImpXCMS), "fg-xcms3_import_xcms")
-    expect_known_val(xcms::featureDefinitions(XCMS3ImpXCMS3), "fg-xcms3_import_xcms3")
-    expect_known_val(xcms::featureDefinitions(XCMS3ImpOpenMS), "fg-xcms3_import_openms")
-    expect_known_val(xcms::featureDefinitions(XCMS3ImpKPIC2), "fg-xcms3_import_kpic2")
-    expect_known_val(xcms::featureDefinitions(XCMS3ImpGreedy), "fg-xcms3_import_greedy")
-    expect_known_val(xcms::featureDefinitions(XCMS3ImpSIRIUS)[, names(xcms::featureDefinitions(XCMS3ImpSIRIUS)) != "peakidx"],
-                       "fg-xcms3_import_sirius") # NOTE: peakidx not consistent
+    expect_snapshot_val(xcms::featureDefinitions(XCMS3ImpXCMS), "fg-xcms3_import_xcms")
+    expect_snapshot_val(xcms::featureDefinitions(XCMS3ImpXCMS3), "fg-xcms3_import_xcms3")
+    expect_snapshot_val(xcms::featureDefinitions(XCMS3ImpOpenMS), "fg-xcms3_import_openms")
+    expect_snapshot_val(xcms::featureDefinitions(XCMS3ImpKPIC2), "fg-xcms3_import_kpic2")
+    expect_snapshot_val(xcms::featureDefinitions(XCMS3ImpGreedy), "fg-xcms3_import_greedy")
+    expect_snapshot_val(xcms::featureDefinitions(XCMS3ImpSIRIUS)[, names(xcms::featureDefinitions(XCMS3ImpSIRIUS)) != "peakidx"], "fg-xcms3_import_sirius") # NOTE: peakidx not consistent
     
     expect_equal(unname(groupTable(importFeatureGroups(XCMS3ImpXCMS, "xcms3", getExpAnaInfo()))),
                  unname(groupTable(getExpFG(fgXCMS))))
@@ -506,23 +505,21 @@ test_that("delete and filter", {
     expect_true(all(groupScores(fgOpenMSQFGN)[[names(qr)[2]]] < qr[[c(2, 1)]] |
                         groupScores(fgOpenMSQFGN)[[names(qr)[2]]] > qr[[c(2, 2)]]))
 
-    expect_known_show(filter(fgOpenMS, relMinAnalyses = 0.5), "fgf-minana-rel")
-    expect_known_show(filter(fgOpenMS, absMinAnalyses = 3), "fgf-minana-abs")
-    expect_known_show(filter(fgOpenMS, relMinReplicates = 1), "fgf-minrep-rel")
-    expect_known_show(filter(fgOpenMS, absMinReplicates = 2), "fgf-minrep-abs")
-    expect_known_show(filter(fgOpenMS, relMinFeatures = 0.75), "fgf-minfeat-rel")
-    expect_known_show(filter(fgOpenMS, absMinFeatures = 450), "fgf-minfeat-abs")
-    expect_known_show(filter(fgOpenMS, relMinReplicateAbundance = 1), "fgf-minrepabu-rel")
-    expect_known_show(filter(fgOpenMS, absMinReplicateAbundance = 3), "fgf-minrepabu-abs")
-    expect_known_show(filter(fgOpenMS, maxReplicateIntRSD = 0.5), "fgf-reprsd")
-    expect_known_show(filter(fgOpenMS, maxReplicateIntRSDPres = 0.5), "fgf-reprsdpres")
-    expect_known_show(filter(fgOpenMS, blankThreshold = 5), "fgf-bl")
-    expect_known_show(filter(fgOpenMS, absMinIntensity = 1500, blankThreshold = 5,
-                             retentionRange = c(120, Inf), relMinReplicateAbundance = 1),
-                      "fgf-combi")
-    expect_known_show(filter(fgOpenMS, absMinIntensity = 1500, blankThreshold = 5,
-                             retentionRange = c(120, Inf), relMinReplicateAbundance = 1, negate = TRUE),
-                      "fgf-combi-neg")
+    expect_snapshot_show(filter(fgOpenMS, relMinAnalyses = 0.5), "fgf-minana-rel")
+    expect_snapshot_show(filter(fgOpenMS, absMinAnalyses = 3), "fgf-minana-abs")
+    expect_snapshot_show(filter(fgOpenMS, relMinReplicates = 1), "fgf-minrep-rel")
+    expect_snapshot_show(filter(fgOpenMS, absMinReplicates = 2), "fgf-minrep-abs")
+    expect_snapshot_show(filter(fgOpenMS, relMinFeatures = 0.75), "fgf-minfeat-rel")
+    expect_snapshot_show(filter(fgOpenMS, absMinFeatures = 450), "fgf-minfeat-abs")
+    expect_snapshot_show(filter(fgOpenMS, relMinReplicateAbundance = 1), "fgf-minrepabu-rel")
+    expect_snapshot_show(filter(fgOpenMS, absMinReplicateAbundance = 3), "fgf-minrepabu-abs")
+    expect_snapshot_show(filter(fgOpenMS, maxReplicateIntRSD = 0.5), "fgf-reprsd")
+    expect_snapshot_show(filter(fgOpenMS, maxReplicateIntRSDPres = 0.5), "fgf-reprsdpres")
+    expect_snapshot_show(filter(fgOpenMS, blankThreshold = 5), "fgf-bl")
+    expect_snapshot_show(filter(fgOpenMS, absMinIntensity = 1500, blankThreshold = 5,
+                             retentionRange = c(120, Inf), relMinReplicateAbundance = 1), "fgf-combi")
+    expect_snapshot_show(filter(fgOpenMS, absMinIntensity = 1500, blankThreshold = 5,
+                             retentionRange = c(120, Inf), relMinReplicateAbundance = 1, negate = TRUE), "fgf-combi-neg")
     expect_length(filter(fgOpenMSEmpty, absMinIntensity = 1500, blankThreshold = 5,
                          retentionRange = c(120, Inf), relMinReplicateAbundance = 1), 0)
 })
@@ -630,11 +627,11 @@ fgCompOneEmpty <- comparison(openms = fgOpenMS, xcms = fgXCMSEmpty, groupAlgo = 
 fgCompBothEmpty <- comparison(openms = fgOpenMSEmpty, xcms = fgXCMSEmpty, groupAlgo = "openms")
 
 test_that("verify feature group comparison", {
-    expect_known_val(groupTable(fGCompOpenMS@comparedFGroups), "fg-comp-openms")
-    expect_known_val(groupTable(fGCompXCMS@comparedFGroups), "fg-comp-xcms")
-    expect_known_val(groupTable(fGCompXCMS3@comparedFGroups), "fg-comp-xcms3")
-    expect_known_val(groupTable(fGCompKPIC2@comparedFGroups), "fg-comp-kpic2", ignore_attr = TRUE)
-    expect_known_val(groupTable(fGCompGreedy@comparedFGroups), "fg-comp-greedy")
+    expect_snapshot_val(groupTable(fGCompOpenMS@comparedFGroups), "fg-comp-openms")
+    expect_snapshot_val(groupTable(fGCompXCMS@comparedFGroups), "fg-comp-xcms")
+    expect_snapshot_val(groupTable(fGCompXCMS3@comparedFGroups), "fg-comp-xcms3")
+    expect_snapshot_val(groupTable(fGCompKPIC2@comparedFGroups), "fg-comp-kpic2", ignore_attr = TRUE)
+    expect_snapshot_val(groupTable(fGCompGreedy@comparedFGroups), "fg-comp-greedy")
 
     expect_named(fGCompOpenMS, c("openms", "xcms"))
     expect_named(fGCompXCMS, c("openms", "xcms"))
@@ -923,7 +920,7 @@ test_that("set unsupported functionality", {
                                 groupInfo(fgNSAnn2)[match(ann$group, group)]$mz)))
     })))
 
-    expect_known_val(groupTable(fGConsNS), "fg-comp-cons")
+    expect_snapshot_val(groupTable(fGConsNS), "fg-comp-cons")
     
     expect_lt(length(consensus(fGCompNS, relMinAbundance = 1)), length(fGConsNS))
     

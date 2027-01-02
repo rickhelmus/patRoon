@@ -308,68 +308,76 @@ expect_max_lte <- function(x, thr, na.rm = FALSE) expect_lte(max(x, na.rm = na.r
 expect_max_gt <- function(x, thr, na.rm = FALSE) expect_gt(max(x, na.rm = na.rm), thr)
 expect_max_lt <- function(x, thr, na.rm = FALSE) expect_lt(max(x, na.rm = na.rm), thr)
 
-# NOTE: this mainly is the same as the now deprecated testthat::expect_known_val and snapshots seem a bit clumsy for
-# this.
-expect_known_val <- function(object, file, tolerance = 1E-8, ...)
+# Snapshot expectations for reference values/output. These use testthat file snapshots so that references remain
+# regular (compressed) files that can be inspected directly. Note: names must be unique within each test file.
+# Mismatches are reported with a waldo diff in the failure message; the new reference is written as a .new.rds
+# file that can be accepted with testthat::snapshot_accept() (see also review_val_snapshots()).
+expect_snapshot_val <- function(object, name, tolerance = testthat::testthat_tolerance(), ...)
 {
-    act <- quasi_label(rlang::enquo(object))
-    file <- testFile(file)
-    
-    if (!file.exists(file))
+    dots <- list(...)
+    tf <- tempfile(fileext = ".rds")
+    saveRDS(object, tf)
+    diff <- NULL
+    old_path <- NULL
+    expect_snapshot_file(tf, name = paste0(name, ".rds"), compare = function(old, new)
     {
-        warning("Creating reference value", call. = FALSE)
-        saveRDS(object, file = file)
-        pass()
-    }
-    else
+        # capture the diff and stay quiet here, so that the failure below can include it
+        old_path <<- old
+        diff <<- do.call(waldo::compare, c(list(x = readRDS(old), y = readRDS(new), tolerance = tolerance), dots))
+        return(TRUE)
+    })
+    if (length(diff))
     {
-        ref <- readRDS(file)
-        cmp <- waldo::compare(ref, object, tolerance = tolerance, max_diffs = 25, ...)
-        if (length(cmp) == 0)
-            pass()
-        else
-        {
-            saveRDS(object, file = file)
-            fail(sprintf("reference value of %s has changed\n%s", act$lab, paste0(cmp, collapse = "\n")))
-        }
+        # write the .new file ourselves (same naming as testthat: .new before the extension)
+        new_path <- file.path(dirname(old_path), sub("(\\.[^.]+)$", ".new\\1", basename(old_path)))
+        file.copy(tf, new_path, overwrite = TRUE)
+        fail(sprintf("reference value of %s has changed:\n%s\nRun testthat::snapshot_accept() to accept the new reference.",
+                     name, paste0(diff, collapse = "\n")))
     }
-    
-    invisible(act$val)
+    invisible(object)
 }
 
-expect_known_show <- function(object, file)
+expect_snapshot_show <- function(object, name)
 {
-    act <- quasi_label(rlang::enquo(object))
-    file <- testFile(file, text = TRUE)
-
-    text <- capture_output_lines(show(act$val))
-
+    object <- force(object)
+    text <- capture_output_lines(show(object))
     # remove object size as it may vary even if object remain the same
     text <- text[!grepl("Object size", text)]
+    tf <- tempfile(fileext = ".txt")
+    # collapse to a single string, as was done by the legacy expect_known_show(), so that existing references
+    # could be migrated verbatim
+    cat(paste0(text, collapse = ""), file = tf)
+    expect_snapshot_file(tf, name = paste0(name, ".txt"))
+    invisible(object)
+}
 
-    text <- paste0(text, collapse = "")
-
-    # based on simplified expect_known_output
-    if (!file.exists(file))
+# Print waldo diffs for all pending (not yet accepted) val snapshot updates, i.e. .new.rds files under _snaps.
+# Show (.txt) references are text files and are handled natively by testthat::snapshot_review().
+# After inspecting, accept or reject the updates with testthat::snapshot_accept()/testthat::snapshot_reject().
+review_val_snapshots <- function(path = file.path("tests", "testthat", "_snaps"), tolerance = testthat::testthat_tolerance())
+{
+    new_files <- list.files(path, pattern = "[.]new[.]rds$", recursive = TRUE, full.names = TRUE)
+    if (length(new_files) == 0)
     {
-        warning("Creating reference output", call. = FALSE)
-        cat(text, file = file)
-        pass()
+        message("No pending val snapshot updates.")
+        return(invisible(character()))
     }
-    else
+    for (nf in new_files)
     {
-        ref <- patRoon:::readAllFile(file)
-        cmp <- waldo::compare(text, ref)
+        cat(sprintf("=== %s/%s ===\n", basename(dirname(nf)), basename(nf)))
+        cur <- sub("[.]new[.]rds$", ".rds", nf)
+        if (!file.exists(cur))
+        {
+            cat("new snapshot (no previous reference)\n\n")
+            next
+        }
+        cmp <- waldo::compare(readRDS(cur), readRDS(nf), tolerance = tolerance)
         if (length(cmp) == 0)
-            pass()
-         else
-         {
-             cat(text, file = file)
-             fail(sprintf("reference output of %s has changed\n%s", act$lab, paste0(cmp, collapse = "\n")))
-         }
+            cat("no differences within tolerance\n\n")
+        else
+            cat(paste0(cmp, collapse = "\n"), "\n\n", sep = "")
     }
-
-    invisible(act$val)
+    invisible(new_files)
 }
 
 expect_plot <- function(object)
@@ -547,10 +555,15 @@ testSIRFPSubset <- function(obj)
 
 getOldNewRefs <- function(ref)
 {
-    oldref <- tempfile(fileext = ".Rds")
-    ref <- file.path("tests", "testthat", testFile(ref))
-    executeCommand("git", c("show", paste0("HEAD:", ref)), stdout = oldref)
-    return(list(old = readRDS(oldref), new = readRDS(ref)))
+    # refs are now file snapshots under _snaps/<test file>/<name>.rds; names are unique across test files
+    all <- list.files(file.path("tests", "testthat", "_snaps"), pattern = "[.]rds$", recursive = TRUE, full.names = TRUE)
+    newref <- all[basename(all) == paste0(ref, ".rds")]
+    stopifnot(length(newref) == 1)
+    oldref <- tempfile(fileext = ".rds")
+    status <- executeCommand("git", c("show", paste0("HEAD:", newref)), stdout = oldref)
+    if (status != 0) # not committed at this path yet (e.g. during the migration): use the legacy location
+        executeCommand("git", c("show", paste0("HEAD:tests/testthat/test_data/", ref, ".Rds")), stdout = oldref)
+    return(list(old = readRDS(oldref), new = readRDS(newref)))
 }
 
 compareRef <- function(ref, tol = 0.00001)

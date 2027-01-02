@@ -50,7 +50,7 @@ fGroupsScrNoRTDup <- makeFakeHit(fGroupsScrNoRT)
 
 test_that("suspect screening is OK", {
     checkmate::expect_subset(scr$name, susps$name)
-    expect_known_val(scr, "screening")
+    expect_snapshot_val(scr, "screening")
     expect_setequal(names(fGroupsScr), screenInfo(fGroupsScr)$group)
 
     # check suspects without retention
@@ -155,7 +155,7 @@ getMaxScrCol <- function(ann, col) max(getAllSuspVals(ann, col), na.rm = TRUE)
 test_that("Suspect annotation works", {
     skip_if_not(hasMF)
     
-    expect_known_val(screenInfo(fGroupsAnnMF), "screen-ann-MF")
+    expect_snapshot_val(screenInfo(fGroupsAnnMF), "screen-ann-MF")
     
     expect_equal(minIDLevel(fGroupsAnnNothing), 5)
     expect_equal(minIDLevel(fGroupsOnlyForms), 4)
@@ -184,9 +184,9 @@ if (hasMF)
 test_that("Screen filters", {
     skip_if_not(hasMF)
     
-    expect_known_val(as.data.table(selectedHitsInt, collapseSuspects = NULL), "screen-ann-sel-hits_int")
-    expect_known_val(as.data.table(selectedHitsLev, collapseSuspects = NULL), "screen-ann-sel-hits_lev")
-    expect_known_val(as.data.table(selectedFGroupsLev, collapseSuspects = NULL), "screen-ann-sel-groups")
+    expect_snapshot_val(as.data.table(selectedHitsInt, collapseSuspects = NULL), "screen-ann-sel-hits_int")
+    expect_snapshot_val(as.data.table(selectedHitsLev, collapseSuspects = NULL), "screen-ann-sel-hits_lev")
+    expect_snapshot_val(as.data.table(selectedFGroupsLev, collapseSuspects = NULL), "screen-ann-sel-groups")
     
     # mean intensities should be increased when selecting a group for this suspect
     expect_lt(mean(as.matrix(as.data.table(fGroupsAnnNoRT, collapseSuspects = NULL)[susp_name == "2-Hydroxyquinoline",
@@ -225,9 +225,9 @@ if (hasMF)
 test_that("Negated screen filters", {
     skip_if_not(hasMF)
     
-    expect_known_val(as.data.table(selectedNegHitsInt, collapseSuspects = NULL), "screen-ann-sel-neg-hits_int")
-    expect_known_val(as.data.table(selectedNegHitsLev, collapseSuspects = NULL), "screen-ann-sel-neg-hits_lev")
-    expect_known_val(as.data.table(selectedNegFGroupsLev, collapseSuspects = NULL), "screen-ann-sel-neg-groups")
+    expect_snapshot_val(as.data.table(selectedNegHitsInt, collapseSuspects = NULL), "screen-ann-sel-neg-hits_int")
+    expect_snapshot_val(as.data.table(selectedNegHitsLev, collapseSuspects = NULL), "screen-ann-sel-neg-hits_lev")
+    expect_snapshot_val(as.data.table(selectedNegFGroupsLev, collapseSuspects = NULL), "screen-ann-sel-neg-groups")
     
     # as above, but opposite
     expect_gt(mean(as.matrix(as.data.table(fGroupsAnnNoRT, collapseSuspects = NULL)[susp_name == "2-Hydroxyquinoline",
@@ -326,9 +326,9 @@ test_that("IMS worfklow", {
     fGroupsAMNoSus <- doAssignMobs(fGroupsIMS)
     fGroupsAMSusPost <- screenSuspects(fGroupsAMNoSus, list(suspsPos, suspsNeg), onlyHits = FALSE)
     
-    expect_known_val(as.data.table(fGroupsAM, collapseSuspects = NULL), "susp-ims-am")
-    expect_known_val(as.data.table(fGroupsAMOnlySus, collapseSuspects = NULL), "susp-ims-am_only")
-    expect_known_val(as.data.table(fGroupsAMSusPost, collapseSuspects = NULL), "susp-ims-post")
+    expect_snapshot_val(as.data.table(fGroupsAM, collapseSuspects = NULL), "susp-ims-am")
+    expect_snapshot_val(as.data.table(fGroupsAMOnlySus, collapseSuspects = NULL), "susp-ims-am_only")
+    expect_snapshot_val(as.data.table(fGroupsAMSusPost, collapseSuspects = NULL), "susp-ims-post")
     
     expect_setequal(as.data.table(fGroupsAM, features = TRUE, collapseSuspects = NULL)$mob_assign_method, c(NA, "peak", "suspect"))
     expect_setequal(as.data.table(fGroupsAMOnlySus, features = TRUE, collapseSuspects = NULL)$mob_assign_method, c(NA, "suspect"))
@@ -500,12 +500,12 @@ fGroupsTQNoRT <- filter(fGroupsTQNoRT, blankThreshold = 5, removeBlanks = TRUE)
 
 test_that("TASQ import works", {
     expect_equal(unique(getTQAnalytes(TQFile)), names(fGroupsTQ))
-    expect_known_val(groupTable(fGroupsTQ), "susp-tasq")
-    expect_known_val(groupInfo(fGroupsTQ), "susp-tasq-gi")
-    expect_known_show(fGroupsTQ, "susp-tasq")
+    expect_snapshot_val(groupTable(fGroupsTQ), "susp-tasq")
+    expect_snapshot_val(groupInfo(fGroupsTQ), "susp-tasq-gi")
+    expect_snapshot_show(fGroupsTQ, "susp-tasq")
     
     expect_lt(length(unique(getTQAnalytes(TQFileNoRT))), length(fGroupsTQNoRT))
-    expect_known_val(groupTable(fGroupsTQNoRT), "susp-tasq-nort")
-    expect_known_val(groupInfo(fGroupsTQNoRT), "susp-tasq-nort-gi")
-    expect_known_show(fGroupsTQNoRT, "susp-tasq-nort")
+    expect_snapshot_val(groupTable(fGroupsTQNoRT), "susp-tasq-nort")
+    expect_snapshot_val(groupInfo(fGroupsTQNoRT), "susp-tasq-nort-gi")
+    expect_snapshot_show(fGroupsTQNoRT, "susp-tasq-nort")
 })

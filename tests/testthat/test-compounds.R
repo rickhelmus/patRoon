@@ -40,8 +40,8 @@ compsLibEmptyPL <- doGenComps(fGroups, plistsEmpty, "library", MSLibrary = mslib
 
 test_that("verify MetFragCL compound generation", {
     skip_if_not(doMetFrag)
-    expect_known_val(compsMF, "compounds-mf")
-    expect_known_show(compsMF, "compounds-mf")
+    expect_snapshot_val(compsMF, "compounds-mf")
+    expect_snapshot_show(compsMF, "compounds-mf")
     expect_length(compsMF, length(groupNames(compsMF))) # should be one compound per feature group
     # make sure that all suspect names correspond to identified compounds
     expect_true(all(sapply(names(ct), function(grp) nrow(ct[[grp]]) == 1 && ct[[grp]]$identifier == screenInfo(fGroups)[group == grp]$name)))
@@ -51,16 +51,16 @@ test_that("verify MetFragCL compound generation", {
 
 test_that("verify SIRIUS compound generation", {
     skip_if_not(doSIRIUS)
-    expect_known_val(compsSIR, "compounds-sir")
-    expect_known_show(compsSIR, "compounds-sir")
+    expect_snapshot_val(compsSIR, "compounds-sir")
+    expect_snapshot_show(compsSIR, "compounds-sir")
     expect_length(compsSIREmpty, 0)
     expect_length(compsSIREmptyPL, 0)
     expect_length(doGenComps(fGroups, plistsEmptyMS, "sirius"), 0)
 })
 
 test_that("verify Library compound generation", {
-    expect_known_val(compsLib, "compounds-lib")
-    expect_known_show(compsLib, "compounds-lib")
+    expect_snapshot_val(compsLib, "compounds-lib")
+    expect_snapshot_show(compsLib, "compounds-lib")
     expect_length(compsLibEmpty, 0)
     expect_length(compsLibEmptyPL, 0)
     expect_length(doGenComps(fGroups, plistsEmptyMS, "library", MSLibrary = mslibrary), 0)
@@ -339,8 +339,8 @@ test_that("consensus works", {
     expect_length(doCompCons(comps, compsEmpty, MSPeakLists = plists), length(comps))
 
     skip_if_not(doMetFrag && doSIRIUS)
-    expect_known_val(compsCons, "compounds-cons")
-    expect_known_show(compsCons, "compounds-cons")
+    expect_snapshot_val(compsCons, "compounds-cons")
+    expect_snapshot_show(compsCons, "compounds-cons")
     expect_lt(length(doCompCons(compsMF, compsSIR, MSPeakLists = plists, relMinAbundance = 1)), length(compsCons))
     expect_length(doCompCons(compsMFEmptyPL, compsSIREmptyPL, MSPeakLists = plists), 0)
 
@@ -510,7 +510,7 @@ test_that("IMS tests", {
     expect_equal(as.data.table(compsIMS), as.data.table(compsIMSAMNop)[, !grep("mob|CCS", names(as.data.table(compsIMSAMNop))), with = FALSE])
     
     compsIMSAM <- doCompAM()
-    expect_known_val(compsIMSAM, "compounds-mf-ims")
+    expect_snapshot_val(compsIMSAM, "compounds-mf-ims")
     checkmate::expect_names(names(as.data.table(compsIMSAM)), must.include = paste0(c("mobility", "mobility_mz", "CCS",
                                                                                       "CCS_mz", "d_mob", "d_mob_rel",
                                                                                       "d_CCS", "d_CCS_rel"),
@@ -560,7 +560,7 @@ test_that("IMS tests", {
     
     # verify if CCS data is read from compound database (ie PubChemLite)
     compsIMSDB <- callMF(fGroupsIMS, plistsIMS, db = file.path(getTestDataPath(), "test-mf-db-ccs.csv"))
-    expect_known_val(compsIMSDB, "compounds-mf-ims_ccsdb")
+    expect_snapshot_val(compsIMSDB, "compounds-mf-ims_ccsdb")
     checkmate::expect_names(names(as.data.table(compsIMSDB)), must.include = paste0(c("CCS", "CCS_mz", "d_CCS",
                                                                                       "d_CCS_rel"),
                                                                                     "-positive"))

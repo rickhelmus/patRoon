@@ -2419,7 +2419,7 @@ can then be automatically used for e.g. formula and compound annotation.
     Improved handling of absent analyses in imported results files.
   - Fixed: Automatic *m/z* calculation for suspects
     - Improperly handled electron masses for adducts involving element
-      subtract (e.g. `[M-H]-`), resulting in ~1.5 mDa deviations
+      subtract (e.g. `[M-H]-`), resulting in \~1.5 mDa deviations
     - Adduct conversion didn’t handle multiple molecules
       (e.g. `[2M+H]+`) and multiple charges (e.g. `[M+2H]2+`)
 - Components

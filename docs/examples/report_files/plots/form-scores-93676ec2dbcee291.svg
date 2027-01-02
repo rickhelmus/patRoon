@@ -29,9 +29,9 @@
 <rect x='57.49' y='27.32' width='105.10' height='233.76' style='stroke-width: 0.75; stroke: #A6CEE3; fill: #A6CEE3;' />
 <rect x='183.61' y='14.40' width='105.10' height='246.68' style='stroke-width: 0.75; stroke: #1F78B4; fill: #1F78B4;' />
 <rect x='309.73' y='14.40' width='105.10' height='246.68' style='stroke-width: 0.75; stroke: #B2DF8A; fill: #B2DF8A;' />
-<text transform='translate(114.42,277.95) rotate(-90)' text-anchor='end' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='46.64px' lengthAdjust='spacingAndGlyphs'>isoScore</text>
-<text transform='translate(240.53,277.95) rotate(-90)' text-anchor='end' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='61.88px' lengthAdjust='spacingAndGlyphs'>combMatch</text>
-<text transform='translate(366.65,277.95) rotate(-90)' text-anchor='end' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='67.19px' lengthAdjust='spacingAndGlyphs'>MSMSScore</text>
+<text transform='translate(114.42,277.95) rotate(-90.00)' text-anchor='end' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='46.64px' lengthAdjust='spacingAndGlyphs'>isoScore</text>
+<text transform='translate(240.53,277.95) rotate(-90.00)' text-anchor='end' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='61.88px' lengthAdjust='spacingAndGlyphs'>combMatch</text>
+<text transform='translate(366.65,277.95) rotate(-90.00)' text-anchor='end' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='67.19px' lengthAdjust='spacingAndGlyphs'>MSMSScore</text>
 <line x1='43.20' y1='261.08' x2='43.20' y2='14.40' style='stroke-width: 0.75;' />
 <line x1='43.20' y1='261.08' x2='36.00' y2='261.08' style='stroke-width: 0.75;' />
 <line x1='43.20' y1='211.74' x2='36.00' y2='211.74' style='stroke-width: 0.75;' />

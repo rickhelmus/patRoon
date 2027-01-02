@@ -48,7 +48,7 @@
 </defs>
 <g clip-path='url(#cpMC4wMHw0MjEuNTV8MC4wMHwyODguMDA=)'>
 <text x='238.85' y='283.68' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='19.34px' lengthAdjust='spacingAndGlyphs'>m/z</text>
-<text transform='translate(12.96,115.92) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='44.72px' lengthAdjust='spacingAndGlyphs'>Intensity</text>
+<text transform='translate(12.96,115.92) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='44.72px' lengthAdjust='spacingAndGlyphs'>Intensity</text>
 </g>
 <defs>
   <clipPath id='cpNTkuMDR8NDE4LjY3fDIuODh8MjI4Ljk2'>
@@ -76,10 +76,10 @@
 <line x1='59.04' y1='85.82' x2='51.84' y2='85.82' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='50.61' x2='51.84' y2='50.61' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='15.39' x2='51.84' y2='15.39' style='stroke-width: 0.75;' />
-<text transform='translate(41.76,226.67) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='26.69px' lengthAdjust='spacingAndGlyphs'>2000</text>
-<text transform='translate(41.76,156.24) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='26.69px' lengthAdjust='spacingAndGlyphs'>6000</text>
-<text transform='translate(41.76,85.82) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='33.36px' lengthAdjust='spacingAndGlyphs'>10000</text>
-<text transform='translate(41.76,15.39) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='33.36px' lengthAdjust='spacingAndGlyphs'>14000</text>
+<text transform='translate(41.76,226.67) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='26.69px' lengthAdjust='spacingAndGlyphs'>2000</text>
+<text transform='translate(41.76,156.24) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='26.69px' lengthAdjust='spacingAndGlyphs'>6000</text>
+<text transform='translate(41.76,85.82) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='33.36px' lengthAdjust='spacingAndGlyphs'>10000</text>
+<text transform='translate(41.76,15.39) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Nimbus Sans";' textLength='33.36px' lengthAdjust='spacingAndGlyphs'>14000</text>
 <line x1='426.77' y1='13.68' x2='442.97' y2='13.68' style='stroke-width: 0.75; stroke: #BEBEBE;' />
 <text x='451.07' y='16.96' style='font-size: 9.00px;fill: #BEBEBE; font-family: "Nimbus Sans";' textLength='46.00px' lengthAdjust='spacingAndGlyphs'>unassigned</text>
 </g>

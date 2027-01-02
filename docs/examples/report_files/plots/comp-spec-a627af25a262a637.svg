@@ -46,7 +46,7 @@
 </defs>
 <g clip-path='url(#cpMC4wMHwzNjcuOTh8MC4wMHwyODguMDA=)'>
 <text x='221.43' y='282.24' text-anchor='middle' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='25.78px' lengthAdjust='spacingAndGlyphs'>m/z</text>
-<text transform='translate(17.28,106.56) rotate(-90)' text-anchor='middle' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='59.61px' lengthAdjust='spacingAndGlyphs'>Intensity</text>
+<text transform='translate(17.28,106.56) rotate(-90.00)' text-anchor='middle' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='59.61px' lengthAdjust='spacingAndGlyphs'>Intensity</text>
 </g>
 <defs>
   <clipPath id='cpNzguNzJ8MzY0LjE0fDMuODR8MjA5LjI4'>
@@ -64,21 +64,21 @@
 <line x1='78.72' y1='162.24' x2='69.12' y2='162.24' style='stroke-width: 0.75;' />
 <line x1='78.72' y1='109.26' x2='69.12' y2='109.26' style='stroke-width: 0.75;' />
 <line x1='78.72' y1='56.29' x2='69.12' y2='56.29' style='stroke-width: 0.75;' />
-<text transform='translate(55.68,162.24) rotate(-90)' text-anchor='middle' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='44.91px' lengthAdjust='spacingAndGlyphs'>1e+05</text>
-<text transform='translate(55.68,56.29) rotate(-90)' text-anchor='middle' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='44.91px' lengthAdjust='spacingAndGlyphs'>3e+05</text>
+<text transform='translate(55.68,162.24) rotate(-90.00)' text-anchor='middle' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='44.91px' lengthAdjust='spacingAndGlyphs'>1e+05</text>
+<text transform='translate(55.68,56.29) rotate(-90.00)' text-anchor='middle' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='44.91px' lengthAdjust='spacingAndGlyphs'>3e+05</text>
 </g>
 <g clip-path='url(#cpNzguNzJ8MzY0LjE0fDMuODR8MjA5LjI4)'>
-<text transform='translate(166.13,76.64) rotate(-90)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>C</text>
-<text transform='translate(169.53,65.09) rotate(-90)' style='font-size: 11.20px; font-family: "Nimbus Sans";' textLength='6.22px' lengthAdjust='spacingAndGlyphs'>9</text>
-<text transform='translate(166.13,58.87) rotate(-90)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>H</text>
-<text transform='translate(169.53,47.32) rotate(-90)' style='font-size: 11.20px; font-family: "Nimbus Sans";' textLength='6.22px' lengthAdjust='spacingAndGlyphs'>6</text>
-<text transform='translate(166.13,41.10) rotate(-90)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>N</text>
-<text transform='translate(268.43,75.29) rotate(-90)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>C</text>
-<text transform='translate(271.83,63.75) rotate(-90)' style='font-size: 11.20px; font-family: "Nimbus Sans";' textLength='6.22px' lengthAdjust='spacingAndGlyphs'>9</text>
-<text transform='translate(268.43,57.53) rotate(-90)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>H</text>
-<text transform='translate(271.83,45.98) rotate(-90)' style='font-size: 11.20px; font-family: "Nimbus Sans";' textLength='6.22px' lengthAdjust='spacingAndGlyphs'>8</text>
-<text transform='translate(268.43,39.76) rotate(-90)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>N</text>
-<text transform='translate(268.43,28.21) rotate(-90)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='12.45px' lengthAdjust='spacingAndGlyphs'>O</text>
+<text transform='translate(166.13,76.64) rotate(-90.00)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>C</text>
+<text transform='translate(169.53,65.09) rotate(-90.00)' style='font-size: 11.20px; font-family: "Nimbus Sans";' textLength='6.22px' lengthAdjust='spacingAndGlyphs'>9</text>
+<text transform='translate(166.13,58.87) rotate(-90.00)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>H</text>
+<text transform='translate(169.53,47.32) rotate(-90.00)' style='font-size: 11.20px; font-family: "Nimbus Sans";' textLength='6.22px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text transform='translate(166.13,41.10) rotate(-90.00)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>N</text>
+<text transform='translate(268.43,75.29) rotate(-90.00)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>C</text>
+<text transform='translate(271.83,63.75) rotate(-90.00)' style='font-size: 11.20px; font-family: "Nimbus Sans";' textLength='6.22px' lengthAdjust='spacingAndGlyphs'>9</text>
+<text transform='translate(268.43,57.53) rotate(-90.00)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>H</text>
+<text transform='translate(271.83,45.98) rotate(-90.00)' style='font-size: 11.20px; font-family: "Nimbus Sans";' textLength='6.22px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text transform='translate(268.43,39.76) rotate(-90.00)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='11.55px' lengthAdjust='spacingAndGlyphs'>N</text>
+<text transform='translate(268.43,28.21) rotate(-90.00)' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='12.45px' lengthAdjust='spacingAndGlyphs'>O</text>
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
 <line x1='374.94' y1='18.24' x2='396.54' y2='18.24' style='stroke-width: 0.75; stroke: #A6CEE3;' />

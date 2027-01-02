@@ -33,13 +33,13 @@
 <rect x='313.86' y='114.05' width='49.97' height='0.00' style='stroke-width: 0.75; stroke: #FB9A99; fill: #FB9A99;' />
 <rect x='373.83' y='23.40' width='49.97' height='90.65' style='stroke-width: 0.75; stroke: #E31A1C; fill: #E31A1C;' />
 <rect x='433.80' y='68.72' width='49.97' height='45.33' style='stroke-width: 0.75; stroke: #FDBF6F; fill: #FDBF6F;' />
-<text transform='translate(104.81,134.20) rotate(-90)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='39.08px' lengthAdjust='spacingAndGlyphs'>score</text>
-<text transform='translate(164.78,134.20) rotate(-90)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='69.14px' lengthAdjust='spacingAndGlyphs'>fragScore</text>
-<text transform='translate(224.74,134.20) rotate(-90)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='152.28px' lengthAdjust='spacingAndGlyphs'>individualMoNAScore</text>
-<text transform='translate(284.71,134.20) rotate(-90)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='107.64px' lengthAdjust='spacingAndGlyphs'>numberPatents</text>
-<text transform='translate(344.68,134.20) rotate(-90)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='138.91px' lengthAdjust='spacingAndGlyphs'>pubMedReferences</text>
-<text transform='translate(404.65,134.20) rotate(-90)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='110.59px' lengthAdjust='spacingAndGlyphs'>annoTypeCount</text>
-<text transform='translate(464.61,134.20) rotate(-90)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='94.92px' lengthAdjust='spacingAndGlyphs'>formulaScore</text>
+<text transform='translate(104.81,134.20) rotate(-90.00)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='39.08px' lengthAdjust='spacingAndGlyphs'>score</text>
+<text transform='translate(164.78,134.20) rotate(-90.00)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='69.14px' lengthAdjust='spacingAndGlyphs'>fragScore</text>
+<text transform='translate(224.74,134.20) rotate(-90.00)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='152.28px' lengthAdjust='spacingAndGlyphs'>individualMoNAScore</text>
+<text transform='translate(284.71,134.20) rotate(-90.00)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='107.64px' lengthAdjust='spacingAndGlyphs'>numberPatents</text>
+<text transform='translate(344.68,134.20) rotate(-90.00)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='138.91px' lengthAdjust='spacingAndGlyphs'>pubMedReferences</text>
+<text transform='translate(404.65,134.20) rotate(-90.00)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='110.59px' lengthAdjust='spacingAndGlyphs'>annoTypeCount</text>
+<text transform='translate(464.61,134.20) rotate(-90.00)' text-anchor='end' style='font-size: 16.00px; font-family: "Nimbus Sans";' textLength='94.92px' lengthAdjust='spacingAndGlyphs'>formulaScore</text>
 <line x1='57.60' y1='114.05' x2='57.60' y2='23.40' style='stroke-width: 0.75;' />
 <line x1='57.60' y1='114.05' x2='48.00' y2='114.05' style='stroke-width: 0.75;' />
 <line x1='57.60' y1='91.39' x2='48.00' y2='91.39' style='stroke-width: 0.75;' />
